@@ -10,7 +10,7 @@
 
 2026-12-08 狀態檢查：自 2026-10-05 起 App 來源無新進度（僅 CI 暫停 hosted macOS jobs）；上述 App 狀態與未接受 gates 不變。本輪 owner 要求 F-7 更新 AI Governance：framework pin 15722da → 3c8c22d，`AGENTS.base.md` 受保護 hash 經 F-J 受控同步，F-7 結果為 full_update_completed；導入狀態 full_candidate（宣告 BeatLab timing-authority／scope-boundary validators）。見 D15、D16、D17。
 
-2026-12-08 GX（Issue #5 遊戲體驗）：GX-01 [Game Experience Playbook](docs/design/GAME-EXPERIENCE-PLAYBOOK.md) 草稿完成；GX-02 [基準確認](docs/slices/GX-02-baseline.md) BLOCKED_ON_OWNER：手機為 product-alpha 的 0.1.0（14），本分支為（10），試玩基準 build 待 owner 選定。GX-03～05 未開始；GX-06／07 DEFERRED。見 D18。
+2026-12-08 GX（Issue #5 遊戲體驗）：GX-01 [Game Experience Playbook](docs/design/GAME-EXPERIENCE-PLAYBOOK.md) 草稿完成；GX-02 [基準確認](docs/slices/GX-02-baseline.md)：owner 2026-12-09 選 A，product-alpha build 15 鼓手已重建、簽署、安裝並啟動；Core59／App130 PASS，UI 3 中 2 PASS（最大字級「繼續」不可點，未修）。手機實際操作一輪待 owner。GX-03～05 未開始；GX-06／07 DEFERRED。見 D18。
 
 以下為歷史迭代／拒絕結果，來源與當時交付狀態保留：
 GAME-03 跳島呈現已建置為 0.1.0（6），owner 判斷玩法不足；其後 PHONE-06 已依明確要求安裝供試玩，仍為未接受草稿。GAME-04 改以可玩「恐龍救援跑酷」概念先確認玩法，並建立 `beatlab-rhythm-game-design` 個人 skill。

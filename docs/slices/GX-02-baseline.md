@@ -2,7 +2,7 @@
 
 > 日期：2026-12-08｜方法：[Game Experience Playbook](../design/GAME-EXPERIENCE-PLAYBOOK.md)｜來源：Issue #5 GX 規劃
 > 範圍：只確認現況，不修改 UI、不加功能、不重新設計遊戲。
-> 狀態：**BLOCKED_ON_OWNER** — 試玩基準 build 需 owner 選定；其餘檢查依選定版本補做。
+> 狀態：**AUTOMATED_BASELINE_DONE／WAITING_OWNER_PHONE_CHECK** — 2026-12-09 owner 選定 A（build 15 鼓手）；已安裝並啟動，手機實際操作一輪待 owner。
 
 ## 1. 已確認事實
 
@@ -33,19 +33,49 @@
 | B | 手機現有 build 14 | 免安裝；但視覺已被拒絕 |
 | C | 本分支 build 10（TestFlight 10） | 與治理更新同分支；但落後 109 commits 的玩法變更 |
 
-## 4. 選定後要補的基準檢查（尚未執行）
+## 4. 選定基準：A — build 15 鼓手（2026-12-09）
 
-| 檢查 | 做法 | 狀態 |
+### 4.1 建置與安裝（AI 完成）
+
+| 項目 | 結果 |
+| --- | --- |
+| 來源 | `origin/product-alpha/ui-checkpoint` c83b504；App／Core／project 與鼓手 commit cc6f5e7 無差異 |
+| 原 PHONE-11 簽署包 | 本機已不存在，依原配方重建（不是原包恢復） |
+| 建置 | Debug iphoneos，`com.gavin0099.beatlab`，team P358EB3X9H，只以 command override `CURRENT_PROJECT_VERSION=15`；BUILD SUCCEEDED |
+| 簽署 | `codesign --verify --deep --strict` PASS；development profile 到期 2027-10-22，含 owner iPhone UDID |
+| 安裝 | `devicectl` 原地更新，手機顯示 0.1.0（15）；同 bundle，保留既有進度資料 |
+| 啟動 | `devicectl process launch` 成功；畫面與操作未由 AI 觀察 |
+
+### 4.2 自動檢查（build 15 來源）
+
+| 檢查 | 結果 |
+| --- | --- |
+| `swift test`（Core） | 59 tests，0 failures |
+| App tests（iOS 27.2 simulator，iPhone 17） | 130 tests，0 failures |
+| UI：啟動與首頁／節拍器／練習導覽 | PASS |
+| UI：鼓手實際輸入、暫停、重試、零分結果與不寫入進度 | PASS |
+| UI：鼓手最大字級控制 | **FAIL，重跑仍 FAIL**：暫停後「繼續」按鈕在畫面範圍內但不可點（`isHittable=false`，疑被遮擋）。屬最大字級 accessibility 問題；預設字級試玩不受影響。依 GX-02 範圍不修改，列入後續工程追蹤 |
+| BeatLab validators（timing authority／scope boundary） | 皆 PASS（35 Swift／36 檔；BeatVisualizer `TimelineView` 為展示用警告） |
+
+### 4.3 待 owner 在手機上完成（約 3 分鐘）
+
+| 檢查 | 怎麼看 | 狀態 |
 | --- | --- | --- |
-| 遊戲流程：開始、跟拍、跳躍、結果、重試 | 選定 build 的 UI 流程測試＋手機實際操作一輪 | NOT RUN |
-| 觸控 | 手機實際操作 | NOT RUN |
-| 音畫是否明顯不同步 | 手機實際觀察；精確量測屬 G1，不在 GX-02 範圍 | NOT RUN |
-| 固定試玩條件 | 關卡、BPM、難度、音量、喇叭路徑（建議內建喇叭、不用藍牙） | 待填 |
+| 版本 | 設定或關於頁確認 0.1.0（15）（`devicectl` 已確認安裝版本） | 已由工具確認 |
+| 遊戲流程 | 練習 → 練習設定 → 第三課八分音符「恐龍鼓手」試玩 → 開始、跟拍、結果、重試 | NOT RUN |
+| 觸控 | 左右鼓墊點擊有反應 | NOT RUN |
+| 音畫明顯不同步 | 只看是否「明顯」對不上；精確量測屬 G1 | NOT RUN |
 
-固定條件草案（選定 build 後確認）：第一個可玩關卡、預設 BPM、Beginner 難度、iPhone 16 Pro 內建喇叭、固定音量、深色／淺色模式擇一並記錄。
+### 4.4 固定試玩條件（GX-03 用）
+
+- Build：0.1.0（15），product-alpha c83b504。
+- 入口：練習 → 練習設定 → `comparison.eighth.drummer`（第三課八分音符鼓手試玩）。
+- 難度與速度：試玩入口預設值，不調整。
+- 裝置：owner iPhone 16 Pro，內建喇叭（不用藍牙），固定中等音量，預設字級。
+- 記錄：每位測試者開始前確認以上條件一致。
 
 ## 5. 非宣稱
 
 - 本文件不代表 G1～G4、timing、兒童體驗或發行通過。
-- `swift test` 只覆蓋本分支 Core；不代表 build 14／15 的狀態。
+- simulator 測試不代表真機 timing、音畫同步或兒童體驗；最大字級失敗未修正。
 - 未修改任何 App 程式、build、規則或試玩內容。
