@@ -10,6 +10,8 @@
 
 2026-12-08 狀態檢查：自 2026-10-05 起 App 來源無新進度（僅 CI 暫停 hosted macOS jobs）；上述 App 狀態與未接受 gates 不變。本輪 owner 要求 F-7 更新 AI Governance：framework pin 15722da → 3c8c22d，`AGENTS.base.md` 受保護 hash 經 F-J 受控同步，F-7 結果為 full_update_completed；導入狀態 full_candidate（宣告 BeatLab timing-authority／scope-boundary validators）。見 D15、D16、D17。
 
+2026-12-08 GX（Issue #5 遊戲體驗）：GX-01 [Game Experience Playbook](docs/design/GAME-EXPERIENCE-PLAYBOOK.md) 草稿完成；GX-02 [基準確認](docs/slices/GX-02-baseline.md) BLOCKED_ON_OWNER：手機為 product-alpha 的 0.1.0（14），本分支為（10），試玩基準 build 待 owner 選定。GX-03～05 未開始；GX-06／07 DEFERRED。見 D18。
+
 以下為歷史迭代／拒絕結果，來源與當時交付狀態保留：
 GAME-03 跳島呈現已建置為 0.1.0（6），owner 判斷玩法不足；其後 PHONE-06 已依明確要求安裝供試玩，仍為未接受草稿。GAME-04 改以可玩「恐龍救援跑酷」概念先確認玩法，並建立 `beatlab-rhythm-game-design` 個人 skill。
 GAME-04 畫面被 owner 拒絕；GAME-05 已參考 Nintendo／PlayStation 官方畫面，製作原創森林背景與場景主導的 HUD／操作介面。owner 已拒絕配色與遊戲體驗，尚未套入 App／安裝。GAME-06 先診斷與詢問畫面／核心玩法偏好，替代方向未接受。
@@ -98,6 +100,7 @@ M2～M4 原 backlog 已依 owner 最新授權實作；所有 Apple 與真人驗�
 - D15：2026-12-08 owner 選擇 F-7 選項 A：舊版（15722da）updater 首次更新留下 `sha256.AGENTS.base.md` 舊值而觸發 protected-hash HOLD；首次結果先備份並還原，再以 3c8c22d updater 驗證舊 hash 後受控同步（只改該行，不 refresh 其他 hash）。framework pin = 3c8c22d；F-7 final_status = partially_updated；validator 適用性、runtime、memory workflow 未宣稱。不改 App 程式、timing、scoring 或 gates。
 - D16：2026-12-08 owner 要求完整導入：`contract.yaml` 宣告 `governance/validators/timing_authority_validator.py`（Audio／BeatLabCore 內 Timer／CADisplayLink／TimelineView = violation，Views 內 = warning）與 `scope_boundary_validator.py`（麥克風／錄音 session／相機／Speech／MIDI／CloudKit／帳號／GameKit 權限、framework、entitlement）。pass／fail fixtures 經 `consumer_fixture_runner` 4/4 符合預期；`scripts/run_governance_validators.py` 掃描現有來源 PASS。皆為 advisory 靜態證據，不是 CI enforcement，不代表 G1～G4 或發行。
 - D17：2026-12-08 owner 要求補齊記憶工作流、runtime、CI：新增 `.governance/version_manifest.yaml`（首次導入缺漏；contract schema 保守宣告 1.0.0，verdict = compatible_with_degradation），`external_repo_smoke` 由 controlled_refusal 轉為 ok（證據 `.governance/evidence/runtime-smoke-20261208.json`）；`governance-drift.yml` 擴及 `codex/**` 並加入 validator 掃描、fixture、runtime smoke、memory guard（ubuntu）；以 `memory_record` 寫入 canonical memory。adoption_doctor 的 runtime_capable 依設計恆為 not_checked。不改 App 程式、timing、scoring 或 gates。
+- D18：2026-12-08 owner 授權 GX 先做 GX-01～02（Issue #5 建議）。GX-01 只新增通用 playbook 文件，不加治理程式／validator／schema。GX-02 只讀查詢：`swift test` 50 tests PASS（本分支）；手機 build 14 來自未合併的 `product-alpha/ui-checkpoint`（+109 commits，build 14 視覺已被拒絕、build 15 鼓手候選待安裝）。試玩基準 A（build 15）／B（build 14）／C（build 10）待 owner 決定；GX-03 需真人試玩與監護人同意。
 
 ### Implementation batch evidence
 
