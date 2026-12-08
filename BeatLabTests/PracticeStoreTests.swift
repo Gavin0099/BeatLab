@@ -2641,3 +2641,57 @@ final class RhythmPrototypeTests: XCTestCase {
     }
 
 }
+
+/// DRUM-01: stage effects are driven only by actual matcher results and logical time.
+final class DrummerStageEffectTests: XCTestCase {
+    @MainActor
+    func testSparksJudgementComboAndMissFollowRealResultsAndFreezeWithTime() throws {
+        let targets=[TimingTarget(id:0,time:104,stroke:.right),TimingTarget(id:1,time:104.5,stroke:.right),TimingTarget(id:2,time:105,stroke:.left)]
+        var session=try TimingSession(targets:targets)
+        var now=3.9
+        let scene=DrummerRhythmScene(size:CGSize(width:320,height:420))
+        scene.snapshot={RhythmGameSnapshot(targets:targets,hits:session.hits,epoch:100,duration:20,alignment:0,bpm:60,subdivisions:2)}
+        scene.elapsed={now};scene.didMove(to:SKView());scene.update(0)
+        let judge=try XCTUnwrap(scene.childNode(withName:"judge.right") as? SKLabelNode)
+        let spark=try XCTUnwrap(scene.childNode(withName:"spark.right.0"))
+        let combo=try XCTUnwrap(scene.childNode(withName:"comboNumber") as? SKLabelNode)
+        XCTAssertEqual(judge.alpha,0);XCTAssertEqual(spark.alpha,0);XCTAssertEqual(combo.alpha,0)
+
+        // A real perfect match on the right lane pops "Perfect!" and sparks there only.
+        session.tap(at:104);now=4.05;scene.update(1)
+        XCTAssertEqual(judge.text,"Perfect!");XCTAssertGreaterThan(judge.alpha,0.9);XCTAssertGreaterThan(spark.alpha,0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"judge.left")).alpha,0)
+        let frozen=spark.position
+        scene.update(99999);XCTAssertEqual(spark.position,frozen,"Wall-clock frames cannot move a frozen effect")
+
+        // Two consecutive perfect matches show a combo of 2.
+        session.tap(at:104.5);now=4.6;scene.update(2)
+        XCTAssertEqual(combo.text,"2");XCTAssertGreaterThan(combo.alpha,0.9)
+
+        // The left target expires unplayed: its lane shows the miss cue, then it fades.
+        now=5+TimingSession.matchingWindow+0.1;scene.update(3)
+        XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName:"miss.left")).alpha,0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"miss.right")).alpha,0)
+        now=7;scene.update(4)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"miss.left")).alpha,0)
+        XCTAssertEqual(judge.alpha,0);XCTAssertEqual(spark.alpha,0)
+        XCTAssertEqual(session.summary.matched.count,2,"Scene updates cannot add or remove scores")
+    }
+
+    @MainActor
+    func testExtraPressDoesNotJudgeALaneAndReducedMotionHidesSparks() throws {
+        let targets=[TimingTarget(id:0,time:104,stroke:.right)]
+        var session=try TimingSession(targets:targets)
+        var now=2.0
+        let scene=DrummerRhythmScene(size:CGSize(width:320,height:420))
+        scene.snapshot={RhythmGameSnapshot(targets:targets,hits:session.hits,epoch:100,duration:20,alignment:0,bpm:60,subdivisions:2)}
+        scene.elapsed={now};scene.didMove(to:SKView())
+        session.tap(at:102);scene.update(0)
+        XCTAssertEqual(session.summary.extraCount,1)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"judge.right")).alpha,0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"spark.right.0")).alpha,0)
+        scene.reduced=true;session.tap(at:104);now=4.05;scene.update(1)
+        XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName:"judge.right")).alpha,0.9)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"spark.right.0")).alpha,0,"Reduce Motion keeps judgement text but no flying sparks")
+    }
+}

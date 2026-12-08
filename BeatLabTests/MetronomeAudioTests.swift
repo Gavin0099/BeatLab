@@ -264,3 +264,55 @@ final class RhythmAudioResumeTests: XCTestCase {
         XCTAssertEqual(clock.renderStartFrame,228000); XCTAssertEqual(clock.frameCount,96000)
     }
 }
+
+/// DRUM-01 contract: drummer toms are short, bounded, tapered, mono, hand-specific
+/// and deterministic; the judgement never changes the sound.
+final class DrummerDrumSoundTests: XCTestCase {
+    @MainActor
+    func testDrumBuffersAreShortBoundedHandSpecificAndDeterministic() throws {
+        for rate in [8_000.0, 44_100, 48_000, 96_000, 192_000] {
+            var hands: [Stroke: [Float]] = [:]
+            for stroke in [Stroke.left, .right] {
+                let buffer = try XCTUnwrap(PracticeFeedbackVoice.makeDrumBuffer(stroke: stroke, sampleRate: rate))
+                XCTAssertEqual(buffer.format.channelCount, 1); XCTAssertEqual(buffer.format.sampleRate, rate)
+                let count = Int(buffer.frameLength)
+                XCTAssertLessThanOrEqual(Double(count) / rate, 0.120)
+                let samples = Array(UnsafeBufferPointer(start: try XCTUnwrap(buffer.floatChannelData?.pointee), count: count))
+                XCTAssertTrue(samples.allSatisfy(\.isFinite))
+                XCTAssertEqual(samples.first, 0); XCTAssertEqual(samples.last, 0)
+                XCTAssertLessThanOrEqual(samples.map { abs($0) }.max() ?? 1, 0.35)
+                // Clearly louder than the 0.14-peak legacy click so the hit is felt.
+                XCTAssertGreaterThan(samples.map { abs($0) }.max() ?? 0, 0.15)
+                let again = try XCTUnwrap(PracticeFeedbackVoice.makeDrumBuffer(stroke: stroke, sampleRate: rate))
+                XCTAssertEqual(Array(UnsafeBufferPointer(start: again.floatChannelData!.pointee, count: Int(again.frameLength))), samples)
+                hands[stroke] = samples
+            }
+            XCTAssertNotEqual(hands[.left], hands[.right], "Left and right drums must be distinguishable")
+        }
+        XCTAssertNil(PracticeFeedbackVoice.makeDrumBuffer(stroke: .rest, sampleRate: 48_000))
+        for rate in [Double.nan, .infinity, 0, 7_999, 192_001] {
+            XCTAssertNil(PracticeFeedbackVoice.makeDrumBuffer(stroke: .left, sampleRate: rate))
+        }
+    }
+
+    @MainActor
+    func testDrumPlaysThroughOfflineGraphAndRestIsSilent() throws {
+        let graph = AVAudioEngine()
+        let voice = try XCTUnwrap(PracticeFeedbackVoice(graph: graph, sampleRate: 48_000, gain: 1))
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
+        try graph.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 512)
+        let output = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512))
+        try graph.start()
+        defer { graph.stop(); voice.detach(); graph.disableManualRenderingMode() }
+        XCTAssertFalse(voice.playDrum(.rest))
+        XCTAssertTrue(voice.playDrum(.right))
+        var peak: Float = 0
+        for _ in 0..<4 {
+            XCTAssertEqual(try graph.renderOffline(512, to: output), .success)
+            let samples = UnsafeBufferPointer(start: output.floatChannelData!.pointee, count: Int(output.frameLength))
+            peak = max(peak, samples.map { abs($0) }.max() ?? 0)
+        }
+        XCTAssertGreaterThan(peak, 0.05)
+        voice.setGain(0); XCTAssertFalse(voice.playDrum(.left))
+    }
+}

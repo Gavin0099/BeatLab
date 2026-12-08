@@ -4,6 +4,11 @@ import UIKit
 
 /// Read-only musical stage. Every pose is sampled from the existing logical
 /// audio position; no SKAction, timer, collision or node creates a hit or sound.
+///
+/// DRUM-01 stage pass: a night concert stage with hand-coloured lanes, drum-head
+/// notes, approach rings, spark bursts, judgement pops, a combo counter and a
+/// centred drummer. All effects are pure functions of (now, actual hits), so a
+/// paused session freezes every effect exactly like the drummer's pose.
 final class DrummerRhythmScene: SKScene {
     var snapshot: (() -> RhythmGameSnapshot?)?
     var elapsed: (() -> Double)?
@@ -16,155 +21,328 @@ final class DrummerRhythmScene: SKScene {
     private var notes: [Int: SKShapeNode] = [:]
     private var drumHeads: [SKShapeNode] = []
     private var halos: [SKShapeNode] = []
+    private var approach: [SKShapeNode] = []
     private var lamps: [SKShapeNode] = []
     private var sticks: [SKNode] = []
     private var music: [SKLabelNode] = []
+    private var sparks: [[SKShapeNode]] = []
+    private var judges: [SKLabelNode] = []
+    private var misses: [SKLabelNode] = []
+    private var comboNumber: SKLabelNode?
+    private var comboCaption: SKLabelNode?
     private var actor: SKSpriteNode?
     private var grids: [SKShapeNode] = []
-    private let ink = UIColor(named: "Ink") ?? .darkGray
-    private let green = UIColor(named: "Success") ?? .systemGreen
-    private let gold = UIColor(named: "HomeHero") ?? .systemYellow
-    private let soft = UIColor(named: "AccentSoft") ?? .systemGray6
-    private let white = UIColor(named: "OnAccent") ?? .white
-    private let darkInk = (UIColor(named: "Ink") ?? .darkGray).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+    private let stage = SKCameraNode()
+
+    // Stage palette: always a night stage so effects read clearly in light and dark mode.
+    private let skyTop = UIColor(red: 0.12, green: 0.11, blue: 0.24, alpha: 1)
+    private let skyBottom = UIColor(red: 0.27, green: 0.17, blue: 0.33, alpha: 1)
+    private let leftColor = UIColor(red: 0.20, green: 0.78, blue: 0.80, alpha: 1)
+    private let rightColor = UIColor(red: 1.00, green: 0.55, blue: 0.26, alpha: 1)
+    private let gold = UIColor(red: 1.00, green: 0.84, blue: 0.30, alpha: 1)
+    private let skin = UIColor(red: 0.99, green: 0.95, blue: 0.84, alpha: 1)
+    private let white = UIColor.white
+    private let shadowInk = UIColor(red: 0.08, green: 0.07, blue: 0.14, alpha: 1)
+
     private var hitY: CGFloat { 66 }
     private var topY: CGFloat { max(hitY + 80, size.height - (showActor ? 142 : 46)) }
     private func laneX(_ hand: Stroke) -> CGFloat { size.width * (hand == .left ? 0.25 : 0.75) }
-    override func didMove(to view: SKView) { backgroundColor = UIColor(named: "Canvas") ?? .clear; rebuild() }
-    @discardableResult private func shape(_ path: CGPath, fill: UIColor, stroke: UIColor = .clear, width: CGFloat = 0, name: String? = nil, z: CGFloat = 0) -> SKShapeNode {
-        let node = SKShapeNode(path: path); node.fillColor = fill; node.strokeColor = stroke; node.lineWidth = width; node.name = name; node.zPosition = z; addChild(node); return node
+    private func laneColor(_ hand: Stroke) -> UIColor { hand == .left ? leftColor : rightColor }
+    private func laneIndex(_ hand: Stroke) -> Int { hand == .left ? 0 : 1 }
+
+    override func didMove(to view: SKView) { backgroundColor = skyTop; rebuild() }
+
+    @discardableResult private func shape(_ path: CGPath, fill: UIColor, stroke: UIColor = .clear, width: CGFloat = 0, name: String? = nil, z: CGFloat = 0, parent: SKNode? = nil) -> SKShapeNode {
+        let node = SKShapeNode(path: path); node.fillColor = fill; node.strokeColor = stroke; node.lineWidth = width; node.name = name; node.zPosition = z
+        (parent ?? self).addChild(node); return node
     }
-    private func label(_ text: String, x: CGFloat, y: CGFloat, font: CGFloat, color: UIColor) {
-        let node = SKLabelNode(text: text); node.fontName = "Arial-BoldMT"; node.fontSize = font; node.fontColor = color
-        node.position = CGPoint(x: x, y: y); node.verticalAlignmentMode = .center; node.zPosition = 8; addChild(node)
+    @discardableResult private func label(_ text: String, x: CGFloat, y: CGFloat, font: CGFloat, color: UIColor, z: CGFloat = 8, name: String? = nil) -> SKLabelNode {
+        let node = SKLabelNode(text: text); node.fontName = "AvenirNext-Heavy"; node.fontSize = font; node.fontColor = color
+        node.position = CGPoint(x: x, y: y); node.verticalAlignmentMode = .center; node.zPosition = z; node.name = name; addChild(node); return node
     }
-    private func rebuild() {
-        guard size.width > 0, size.height > 0 else { return }
-        removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; halos = []; lamps = []; sticks = []; music = []; grids = []; actor = nil
-        builtSize = size; builtActor = showActor
-        // One quiet world, rather than an illustration card over a second UI.
-        let backdrop = SKSpriteNode(imageNamed: "RunnerIsland")
-        let ratio = max(size.width / max(backdrop.size.width,1), size.height / max(backdrop.size.height,1))
-        backdrop.size = CGSize(width: backdrop.size.width * ratio, height: backdrop.size.height * ratio)
-        backdrop.position = CGPoint(x: size.width/2, y: size.height/2); backdrop.alpha = 0.12; backdrop.zPosition = -4; addChild(backdrop)
-        let laneWidth = min(114, size.width * 0.36)
-        for hand in [Stroke.left, .right] {
-            let x = laneX(hand)
-            shape(CGPath(roundedRect: CGRect(x: x-laneWidth/2, y: hitY, width: laneWidth, height: topY-hitY+20), cornerWidth: 14, cornerHeight: 14, transform: nil), fill: soft.withAlphaComponent(0.66), z: -2)
-            let rail = CGMutablePath(); rail.move(to: CGPoint(x: x,y:hitY)); rail.addLine(to: CGPoint(x:x,y:topY+16))
-            shape(rail, fill:.clear, stroke:ink.withAlphaComponent(0.14), width:1, z:-1)
-            let halo = shape(CGPath(ellipseIn:CGRect(x:-57,y:-31,width:114,height:62),transform:nil),fill: .clear,stroke:green.withAlphaComponent(0.5),width:2,name:hand == .left ? "strike.left" : "strike.right",z:1)
-            halo.position = CGPoint(x:x,y:hitY);halos.append(halo)
-            let base = shape(CGPath(roundedRect:CGRect(x:x-46,y:16,width:92,height:48),cornerWidth:12,cornerHeight:12,transform:nil), fill:green,z:1)
-            base.name = hand == .left ? "drum.left" : "drum.right"
-            let head = shape(CGPath(ellipseIn:CGRect(x:-46,y:-23,width:92,height:46),transform:nil),fill:gold,stroke:darkInk.withAlphaComponent(0.6),width:2,z:2)
-            head.position=CGPoint(x:x,y:hitY);drumHeads.append(head)
-            shape(CGPath(ellipseIn:CGRect(x:x-36,y:hitY-16,width:72,height:32),transform:nil),fill:.clear,stroke:darkInk.withAlphaComponent(0.22),width:1,z:3)
-            label(hand == .left ? "左 L" : "右 R", x:x, y:34, font:18, color:white)
-        }
-        for _ in 0..<10 { let grid=SKShapeNode();grid.strokeColor=ink.withAlphaComponent(0.08);grid.lineWidth=1;grid.zPosition = -1;addChild(grid);grids.append(grid) }
-        if showActor { buildActor() }
-        else { label("恐龍鼓手",x:size.width/2,y:size.height-20,font:18,color:ink) }
-    }
-    private func buildActor() {
-        let center=CGPoint(x:size.width*0.27,y:size.height-73)
-        let shadow=shape(CGPath(ellipseIn:CGRect(x:center.x-52,y:center.y-43,width:104,height:16),transform:nil),fill:green.withAlphaComponent(0.13),z:0)
-        shadow.name="performerStage"
-        let dino=SKSpriteNode(imageNamed:"HomeDinosaur");dino.name="drummer";dino.size=CGSize(width:102,height:102);dino.position=center;dino.zPosition=1;addChild(dino);actor=dino
-        // The stage kit masks the running legs of the reused mascot. Sticks are
-        // articulated props, not new raster poses or an autonomous run cycle.
-        for index in 0..<2 {
-            let x=center.x + (index == 0 ? -18 : 23)
-            shape(CGPath(roundedRect:CGRect(x:x-21,y:center.y-46,width:42,height:32),cornerWidth:7,cornerHeight:7,transform:nil),fill:green,z:3)
-            shape(CGPath(ellipseIn:CGRect(x:x-22,y:center.y-23,width:44,height:16),transform:nil),fill:gold,stroke:darkInk.withAlphaComponent(0.4),width:1,z:4)
-            let pivot=SKNode();pivot.name=index == 0 ? "stick.left" : "stick.right";pivot.position=CGPoint(x:x+(index == 0 ? 4 : -4),y:center.y-8);pivot.zPosition=5
-            let shaft=SKShapeNode(rect:CGRect(x:-2,y:0,width:4,height:33),cornerRadius:2);shaft.fillColor=darkInk;shaft.strokeColor=gold;shaft.lineWidth=1;pivot.addChild(shaft);addChild(pivot);sticks.append(pivot)
-        }
-        label("奏出小島的節奏",x:size.width*0.72,y:size.height-35,font:min(15,size.width/22),color:ink)
-        for index in 0..<4 {
-            let lamp=shape(CGPath(ellipseIn:CGRect(x:-6,y:-6,width:12,height:12),transform:nil),fill:green.withAlphaComponent(0.15),z:1)
-            lamp.position=CGPoint(x:size.width*0.72+CGFloat(index)*20-30,y:size.height-62);lamp.name="lamp.\(index)";lamps.append(lamp)
-        }
-        label("右手 · 1 & 2 &",x:size.width*0.72,y:size.height-88,font:12,color:ink)
-        for index in 0..<3 {
-            let note=SKLabelNode(text:"♪");note.fontName="Arial-BoldMT";note.fontSize=16;note.fontColor=gold
-            note.alpha=0;note.zPosition=8;note.name="playedMusic.\(index)";addChild(note);music.append(note)
-        }
-    }
-    override func update(_ currentTime: TimeInterval) {
-        guard let value=snapshot?(),let now=elapsed?(),now.isFinite,now >= 0,value.bpm > 0,size.width>0,size.height>0 else { return }
-        if builtSize != size || builtActor != showActor { rebuild() }
-        let ids=value.targets.map(\.id)
-        if ids != targetIDs {
-            notes.values.forEach { $0.removeFromParent() };notes=[:];targetIDs=ids
-            let width=min(78,size.width*0.25)
-            for target in value.targets {
-                let cue=SKShapeNode(rectOf:CGSize(width:width,height:16),cornerRadius:8);cue.name="note.\(target.id)";cue.fillColor=gold;cue.strokeColor=darkInk.withAlphaComponent(0.7);cue.lineWidth=1.5;cue.zPosition=6
-                let highlight=SKShapeNode(rectOf:CGSize(width:width-12,height:3),cornerRadius:1.5);highlight.fillColor=white;highlight.strokeColor = .clear;highlight.alpha=0.7;highlight.position.y=3;cue.addChild(highlight);addChild(cue);notes[target.id]=cue
+    private func gradientTexture(height: CGFloat) -> SKTexture {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 4, height: max(height, 1)))
+        let image = renderer.image { context in
+            let colors = [skyTop.cgColor, skyBottom.cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: max(height, 1)), options: [])
             }
         }
-        let travel=topY-hitY,accepted=value.accepted,missed=value.missed(at:now)
+        return SKTexture(image: image)
+    }
+
+    private func rebuild() {
+        guard size.width > 0, size.height > 0 else { return }
+        removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; halos = []; approach = []; lamps = []; sticks = []
+        music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; comboNumber = nil; comboCaption = nil
+        builtSize = size; builtActor = showActor
+        stage.position = CGPoint(x: size.width / 2, y: size.height / 2); addChild(stage); camera = stage
+
+        // Night stage: gradient sky, a few fixed stars, two spotlights and a warm floor.
+        let sky = SKSpriteNode(texture: gradientTexture(height: size.height), size: size)
+        sky.position = CGPoint(x: size.width / 2, y: size.height / 2); sky.zPosition = -10; addChild(sky)
+        let starSpots: [(CGFloat, CGFloat)] = [(0.08, 0.93), (0.18, 0.80), (0.46, 0.96), (0.62, 0.86), (0.90, 0.92), (0.84, 0.74), (0.05, 0.66), (0.95, 0.58)]
+        for (x, y) in starSpots {
+            shape(CGPath(ellipseIn: CGRect(x: size.width * x - 1.5, y: size.height * y - 1.5, width: 3, height: 3), transform: nil), fill: white.withAlphaComponent(0.55), z: -9)
+        }
+        for side in [CGFloat(0), 1] {
+            let beam = CGMutablePath()
+            let source = CGPoint(x: side == 0 ? -10 : size.width + 10, y: size.height + 10)
+            beam.move(to: source)
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.30 : 0.50), y: hitY - 20))
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.50 : 0.70), y: hitY - 20))
+            beam.closeSubpath()
+            shape(beam, fill: gold.withAlphaComponent(0.07), z: -8)
+        }
+        shape(CGPath(rect: CGRect(x: 0, y: 0, width: size.width, height: hitY + 6), transform: nil), fill: shadowInk.withAlphaComponent(0.55), z: -7)
+        shape(CGPath(rect: CGRect(x: 0, y: hitY + 5, width: size.width, height: 2), transform: nil), fill: gold.withAlphaComponent(0.35), z: -6)
+
+        let laneWidth = min(114, size.width * 0.36)
+        for hand in [Stroke.left, .right] {
+            let x = laneX(hand), color = laneColor(hand)
+            shape(CGPath(roundedRect: CGRect(x: x - laneWidth / 2, y: hitY, width: laneWidth, height: topY - hitY + 20), cornerWidth: 18, cornerHeight: 18, transform: nil),
+                  fill: color.withAlphaComponent(0.10), stroke: color.withAlphaComponent(0.45), width: 2, z: -2)
+            let rail = CGMutablePath(); rail.move(to: CGPoint(x: x, y: hitY)); rail.addLine(to: CGPoint(x: x, y: topY + 16))
+            shape(rail, fill: .clear, stroke: white.withAlphaComponent(0.10), width: 1, z: -1)
+
+            // Approach ring tightens onto the drum head as the next note arrives.
+            let ring = shape(CGPath(ellipseIn: CGRect(x: -50, y: -27, width: 100, height: 54), transform: nil), fill: .clear, stroke: white, width: 3,
+                             name: hand == .left ? "approach.left" : "approach.right", z: 4)
+            ring.position = CGPoint(x: x, y: hitY); ring.alpha = 0; approach.append(ring)
+
+            let halo = shape(CGPath(ellipseIn: CGRect(x: -57, y: -31, width: 114, height: 62), transform: nil), fill: .clear, stroke: color.withAlphaComponent(0.8), width: 3,
+                             name: hand == .left ? "strike.left" : "strike.right", z: 1)
+            halo.position = CGPoint(x: x, y: hitY); halos.append(halo)
+
+            // Drum shell with a rim stripe, a cream head and the hand marker.
+            let base = shape(CGPath(roundedRect: CGRect(x: x - 48, y: 14, width: 96, height: 52), cornerWidth: 12, cornerHeight: 12, transform: nil),
+                             fill: color, stroke: shadowInk.withAlphaComponent(0.5), width: 2, z: 1)
+            base.name = hand == .left ? "drum.left" : "drum.right"
+            for stripe in 0..<3 {
+                let lx = x - 30 + CGFloat(stripe) * 30
+                let line = CGMutablePath(); line.move(to: CGPoint(x: lx, y: 18)); line.addLine(to: CGPoint(x: lx, y: 58))
+                shape(line, fill: .clear, stroke: white.withAlphaComponent(0.35), width: 2, z: 1.5)
+            }
+            let head = shape(CGPath(ellipseIn: CGRect(x: -48, y: -24, width: 96, height: 48), transform: nil), fill: skin, stroke: color, width: 4, z: 2)
+            head.position = CGPoint(x: x, y: hitY); drumHeads.append(head)
+            shape(CGPath(ellipseIn: CGRect(x: x - 34, y: hitY - 15, width: 68, height: 30), transform: nil), fill: .clear, stroke: color.withAlphaComponent(0.35), width: 1.5, z: 3)
+            label(hand == .left ? "左" : "右", x: x, y: 32, font: 22, color: white, z: 3)
+
+            var pool: [SKShapeNode] = []
+            for index in 0..<8 {
+                let spark = shape(CGPath(ellipseIn: CGRect(x: -4, y: -4, width: 8, height: 8), transform: nil), fill: gold,
+                                  name: "spark.\(hand == .left ? "left" : "right").\(index)", z: 9)
+                spark.alpha = 0; pool.append(spark)
+            }
+            sparks.append(pool)
+            let judge = label("", x: x, y: hitY + 46, font: 24, color: gold, z: 10, name: hand == .left ? "judge.left" : "judge.right")
+            let outline = SKLabelNode(); outline.name = "judgeShadow"; outline.fontName = "AvenirNext-Heavy"; outline.fontSize = 24
+            outline.fontColor = shadowInk.withAlphaComponent(0.75); outline.verticalAlignmentMode = .center
+            outline.position = CGPoint(x: 1.5, y: -2); outline.zPosition = -0.5; judge.addChild(outline)
+            judge.alpha = 0; judges.append(judge)
+            let miss = label("漏了", x: x, y: hitY + 40, font: 18, color: white.withAlphaComponent(0.8), z: 10, name: hand == .left ? "miss.left" : "miss.right")
+            miss.alpha = 0; misses.append(miss)
+        }
+        for _ in 0..<10 { let grid = SKShapeNode(); grid.strokeColor = white.withAlphaComponent(0.10); grid.lineWidth = 1; grid.zPosition = -1; addChild(grid); grids.append(grid) }
+
+        let comboY = hitY + (topY - hitY) * 0.55
+        comboNumber = label("", x: size.width / 2, y: comboY, font: 40, color: gold, z: 7, name: "comboNumber")
+        comboCaption = label("連擊", x: size.width / 2, y: comboY - 30, font: 15, color: white.withAlphaComponent(0.85), z: 7, name: "comboCaption")
+        comboNumber?.alpha = 0; comboCaption?.alpha = 0
+
+        if showActor { buildActor() }
+        else { label("恐龍鼓手", x: size.width / 2, y: size.height - 22, font: 18, color: white) }
+    }
+
+    private func buildActor() {
+        let center = CGPoint(x: size.width / 2, y: size.height - 70)
+        // Spotlight pool on the stage floor behind the drummer.
+        let pool = shape(CGPath(ellipseIn: CGRect(x: center.x - 80, y: center.y - 58, width: 160, height: 28), transform: nil), fill: gold.withAlphaComponent(0.22), z: 0)
+        pool.name = "performerStage"
+        let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 116, height: 116)
+        dino.position = center; dino.zPosition = 1; addChild(dino); actor = dino
+        // Front kit masks the running legs of the reused mascot; sticks are articulated props.
+        for index in 0..<2 {
+            let hand: Stroke = index == 0 ? .left : .right
+            let x = center.x + (index == 0 ? -24 : 28)
+            shape(CGPath(roundedRect: CGRect(x: x - 24, y: center.y - 54, width: 48, height: 34), cornerWidth: 8, cornerHeight: 8, transform: nil),
+                  fill: laneColor(hand), stroke: shadowInk.withAlphaComponent(0.5), width: 1.5, z: 3)
+            shape(CGPath(ellipseIn: CGRect(x: x - 25, y: center.y - 28, width: 50, height: 17), transform: nil), fill: skin, stroke: laneColor(hand), width: 2, z: 4)
+            let pivot = SKNode(); pivot.name = index == 0 ? "stick.left" : "stick.right"
+            pivot.position = CGPoint(x: x + (index == 0 ? 4 : -4), y: center.y - 10); pivot.zPosition = 5
+            let shaft = SKShapeNode(rect: CGRect(x: -2.5, y: 0, width: 5, height: 38), cornerRadius: 2.5)
+            shaft.fillColor = UIColor(red: 0.85, green: 0.62, blue: 0.36, alpha: 1); shaft.strokeColor = shadowInk; shaft.lineWidth = 1
+            let tip = SKShapeNode(ellipseOf: CGSize(width: 9, height: 9)); tip.position = CGPoint(x: 0, y: 38)
+            tip.fillColor = skin; tip.strokeColor = shadowInk; tip.lineWidth = 1; shaft.addChild(tip)
+            pivot.addChild(shaft); addChild(pivot); sticks.append(pivot)
+        }
+        // Progress lamps: four stage lights that switch on with real hits.
+        for index in 0..<4 {
+            let lamp = shape(CGPath(ellipseIn: CGRect(x: -7, y: -7, width: 14, height: 14), transform: nil), fill: white.withAlphaComponent(0.12), stroke: gold.withAlphaComponent(0.5), width: 1.5, z: 1)
+            lamp.position = CGPoint(x: 22 + CGFloat(index) * 22, y: size.height - 22); lamp.name = "lamp.\(index)"; lamps.append(lamp)
+        }
+        label("1 & 2 &", x: size.width - 48, y: size.height - 22, font: 13, color: white.withAlphaComponent(0.75))
+        for index in 0..<3 {
+            let note = SKLabelNode(text: "♪"); note.fontName = "AvenirNext-Heavy"; note.fontSize = 18; note.fontColor = gold
+            note.alpha = 0; note.zPosition = 8; note.name = "playedMusic.\(index)"; addChild(note); music.append(note)
+        }
+    }
+
+    private func judgement(_ grade: TimingGrade) -> (String, UIColor) {
+        switch grade {
+        case .perfect: return ("Perfect!", gold)
+        case .early: return ("早一點", UIColor(red: 0.55, green: 0.80, blue: 1, alpha: 1))
+        case .late: return ("晚一點", UIColor(red: 1, green: 0.70, blue: 0.55, alpha: 1))
+        case .extra: return ("多按", white.withAlphaComponent(0.7))
+        }
+    }
+
+    override func update(_ currentTime: TimeInterval) {
+        guard let value = snapshot?(), let now = elapsed?(), now.isFinite, now >= 0, value.bpm > 0, size.width > 0, size.height > 0 else { return }
+        if builtSize != size || builtActor != showActor { rebuild() }
+        let ids = value.targets.map(\.id)
+        if ids != targetIDs {
+            notes.values.forEach { $0.removeFromParent() }; notes = [:]; targetIDs = ids
+            let radius = min(22, size.width * 0.068)
+            for target in value.targets {
+                let color = laneColor(target.stroke)
+                let cue = SKShapeNode(ellipseOf: CGSize(width: radius * 2.6, height: radius * 1.5))
+                cue.name = "note.\(target.id)"; cue.fillColor = color; cue.strokeColor = white; cue.lineWidth = 3; cue.zPosition = 6
+                let inner = SKShapeNode(ellipseOf: CGSize(width: radius * 1.6, height: radius * 0.8))
+                inner.fillColor = skin; inner.strokeColor = .clear; inner.alpha = 0.9; inner.position.y = 1; cue.addChild(inner)
+                addChild(cue); notes[target.id] = cue
+            }
+        }
+        let travel = topY - hitY, accepted = value.accepted, missed = value.missed(at: now)
+        var nearest: [Double] = [.infinity, .infinity]
         for target in value.targets {
-            guard let distance=value.distance(target,elapsed:now),let cue=notes[target.id] else { continue }
-            cue.isHidden=distance>1+1e-10 || accepted.contains(target.id) || missed.contains(target.id)
-            let projected=reduced ? ceil(max(0,distance)*4)/4 : max(0,distance)
-            cue.position=CGPoint(x:laneX(target.stroke),y:hitY+CGFloat(projected)*travel)
-            cue.alpha=reduced && distance>0.10 ? 0.65 : 1
+            guard let distance = value.distance(target, elapsed: now), let cue = notes[target.id] else { continue }
+            cue.isHidden = distance > 1 + 1e-10 || accepted.contains(target.id) || missed.contains(target.id)
+            let projected = reduced ? ceil(max(0, distance) * 4) / 4 : max(0, distance)
+            cue.position = CGPoint(x: laneX(target.stroke), y: hitY + CGFloat(projected) * travel)
+            cue.alpha = reduced && distance > 0.10 ? 0.65 : 1
+            if !cue.isHidden, distance >= -0.05 { nearest[laneIndex(target.stroke)] = min(nearest[laneIndex(target.stroke)], max(0, distance)) }
         }
-        let divisions=min(4,max(1,value.subdivisions)),beat=60/Double(value.bpm)
-        let aligned=(now-value.alignment)/beat*Double(divisions)
-        let phase=reduced ? 0 : aligned-floor(aligned)
-        for (index,grid) in grids.enumerated() {
-            let y=hitY+CGFloat((Double(index)-phase)/Double(2*divisions))*travel
-            grid.isHidden=index>2*divisions+1 || y < hitY || y > topY
-            let path=CGMutablePath()
-            for hand in [Stroke.left,.right] { let x=laneX(hand);path.move(to:CGPoint(x:x-48,y:y));path.addLine(to:CGPoint(x:x+48,y:y)) }
-            grid.path=path
+        // Approach rings: visible for the last quarter of travel, tightening to the head.
+        for (index, ring) in approach.enumerated() {
+            let distance = nearest[index]
+            if distance <= 0.25 {
+                let t = CGFloat(distance / 0.25)
+                ring.setScale(reduced ? 1 : 1 + t * 0.6); ring.alpha = 0.25 + (1 - t) * 0.65
+            } else { ring.alpha = 0 }
         }
-        let last=value.hits.last,age=last.map { value.epoch+now-$0.inputTime } ?? .infinity
-        let pressing=age >= 0 && age < 0.13
-        let hand=pressedStroke?() ?? last?.targetID.flatMap { id in value.targets.first(where:{$0.id==id})?.stroke } ?? .right
-        for (index,head) in drumHeads.enumerated() {
-            let active=pressing && ((index == 0) == (hand == .left))
-            let sink=active && !reduced ? pow(sin(CGFloat(age/0.13) * .pi),2) : 0
-            head.position.y=hitY-3*sink
-            let glowing=age >= 0 && age < 0.3 && ((index == 0) == (hand == .left))
-            let glow=glowing ? 1-CGFloat(age/0.3) : 0
-            halos[index].alpha=0.45+glow*0.55
-            let wave=glowing && !reduced ? pow(sin(CGFloat(age/0.3) * .pi),2) : 0
-            halos[index].setScale(1+wave*0.14)
-            halos[index].strokeColor=glowing && last?.grade == .extra ? ink : green
+        let divisions = min(4, max(1, value.subdivisions)), beat = 60 / Double(value.bpm)
+        let aligned = (now - value.alignment) / beat * Double(divisions)
+        let phase = reduced ? 0 : aligned - floor(aligned)
+        for (index, grid) in grids.enumerated() {
+            let y = hitY + CGFloat((Double(index) - phase) / Double(2 * divisions)) * travel
+            grid.isHidden = index > 2 * divisions + 1 || y < hitY || y > topY
+            let path = CGMutablePath()
+            for hand in [Stroke.left, .right] { let x = laneX(hand); path.move(to: CGPoint(x: x - 48, y: y)); path.addLine(to: CGPoint(x: x + 48, y: y)) }
+            grid.path = path
+        }
+        let last = value.hits.last, age = last.map { value.epoch + now - $0.inputTime } ?? .infinity
+        let pressing = age >= 0 && age < 0.13
+        let hand = pressedStroke?() ?? last?.targetID.flatMap { id in value.targets.first(where: { $0.id == id })?.stroke } ?? .right
+        for (index, head) in drumHeads.enumerated() {
+            let active = pressing && ((index == 0) == (hand == .left))
+            let sink = active && !reduced ? pow(sin(CGFloat(age / 0.13) * .pi), 2) : 0
+            head.position.y = hitY - 3 * sink
+            head.fillColor = active ? white : skin
+            let glowing = age >= 0 && age < 0.3 && ((index == 0) == (hand == .left))
+            let glow = glowing ? 1 - CGFloat(age / 0.3) : 0
+            halos[index].alpha = 0.45 + glow * 0.55
+            let wave = glowing && !reduced ? pow(sin(CGFloat(age / 0.3) * .pi), 2) : 0
+            halos[index].setScale(1 + wave * 0.14)
+            halos[index].strokeColor = glowing && last?.grade == .extra ? white.withAlphaComponent(0.5) : laneColor(index == 0 ? .left : .right).withAlphaComponent(0.8)
         }
         // A miss/extra cannot drive a successful strike or lamp. Read the last
         // actual match so a rapid extra does not erase its continuous rebound.
-        let matched=value.hits.last(where:{$0.targetID != nil})
-        let strikeAge=matched.map { value.epoch+now-$0.inputTime } ?? .infinity
-        let matchedHand=matched?.targetID.flatMap { id in value.targets.first(where:{$0.id==id})?.stroke }
+        let matched = value.hits.last(where: { $0.targetID != nil })
+        let strikeAge = matched.map { value.epoch + now - $0.inputTime } ?? .infinity
+        let matchedHand = matched?.targetID.flatMap { id in value.targets.first(where: { $0.id == id })?.stroke }
         // Smooth velocity at preparation, contact (90ms), and return (360ms).
         // These are visual durations, not judgement windows or latency claims.
-        var motion:Double = 0
+        var motion: Double = 0
         if strikeAge >= 0 && strikeAge < 0.36 && !reduced {
-            let phase=strikeAge/0.36
-            let u=phase < 0.25 ? phase/0.25 : (phase-0.25)/0.75
-            let eased=u*u*(3-2*u)
-            motion=phase < 0.25 ? eased : 1-eased
+            let phase = strikeAge / 0.36
+            let u = phase < 0.25 ? phase / 0.25 : (phase - 0.25) / 0.75
+            let eased = u * u * (3 - 2 * u)
+            motion = phase < 0.25 ? eased : 1 - eased
         }
-        for (index,stick) in sticks.enumerated() {
-            let rest:CGFloat=index == 0 ? 0.35 : -0.35
-            let direction:CGFloat=index == 0 ? 1 : -1
-            stick.zRotation=rest+(((index == 0) == (matchedHand == .left)) ? direction*CGFloat(motion)*2 : 0)
+        for (index, stick) in sticks.enumerated() {
+            let rest: CGFloat = index == 0 ? 0.35 : -0.35
+            let direction: CGFloat = index == 0 ? 1 : -1
+            stick.zRotation = rest + (((index == 0) == (matchedHand == .left)) ? direction * CGFloat(motion) * 2 : 0)
         }
-        actor?.setScale(1+CGFloat(motion)*0.025)
-        for (index,note) in music.enumerated() {
-            let visible=strikeAge >= 0 && strikeAge < 0.36
-            let progress=visible ? CGFloat(strikeAge/0.36) : 0
-            note.alpha=visible ? (1-progress)*(matched?.grade == .perfect ? 1 : 0.7) : 0
-            note.position=CGPoint(x:size.width*0.27+48+CGFloat(index)*14+(reduced ? 0 : progress*12),
-                                  y:size.height-90+(reduced ? 0 : progress*32))
+        actor?.setScale(1 + CGFloat(motion) * 0.04)
+        for (index, note) in music.enumerated() {
+            let visible = strikeAge >= 0 && strikeAge < 0.5
+            let progress = visible ? CGFloat(strikeAge / 0.5) : 0
+            note.alpha = visible ? (1 - progress) * (matched?.grade == .perfect ? 1 : 0.7) : 0
+            note.position = CGPoint(x: size.width / 2 + 52 + CGFloat(index) * 15 + (reduced ? 0 : progress * 14),
+                                    y: size.height - 60 + (reduced ? 0 : progress * 34))
         }
-        for (index,lamp) in lamps.enumerated() {
-            let lit=accepted.count >= max(1,Int(ceil(Double(value.targets.count)*Double(index+1)/4)))
-            lamp.fillColor=lit ? gold : green.withAlphaComponent(0.15)
+        updateLaneEffects(value, now: now)
+        updateCombo(value, now: now)
+        // A tiny stage shake on a perfect strike; none with Reduce Motion.
+        var shake: CGFloat = 0
+        if !reduced, matched?.grade == .perfect, strikeAge >= 0, strikeAge < 0.12 { shake = 2.5 * sin(CGFloat(strikeAge / 0.12) * .pi * 3) }
+        stage.position = CGPoint(x: size.width / 2 + shake, y: size.height / 2)
+        for (index, lamp) in lamps.enumerated() {
+            let lit = accepted.count >= max(1, Int(ceil(Double(value.targets.count) * Double(index + 1) / 4)))
+            lamp.fillColor = lit ? gold : white.withAlphaComponent(0.12)
         }
+    }
+
+    /// Sparks and judgement text for the latest real match in each lane, and a
+    /// short "漏了" for the most recently expired target in each lane.
+    private func updateLaneEffects(_ value: RhythmGameSnapshot, now: Double) {
+        let missed = value.missed(at: now)
+        for hand in [Stroke.left, .right] {
+            let lane = laneIndex(hand), x = laneX(hand)
+            let hit = value.hits.last(where: { hit in hit.targetID.flatMap { id in value.targets.first(where: { $0.id == id })?.stroke } == hand })
+            let age = hit.map { value.epoch + now - $0.inputTime } ?? .infinity
+            let live = age >= 0 && age < 0.45
+            for (index, spark) in sparks[lane].enumerated() {
+                guard live, !reduced, let hit else { spark.alpha = 0; continue }
+                let t = CGFloat(age / 0.45), eased = 1 - (1 - t) * (1 - t)
+                let angle = CGFloat(index) / 8 * 2 * .pi + 0.2
+                spark.position = CGPoint(x: x + cos(angle) * (16 + 54 * eased), y: hitY + 8 + sin(angle) * (10 + 40 * eased))
+                spark.fillColor = hit.grade == .perfect ? gold : laneColor(hand)
+                spark.alpha = 1 - t; spark.setScale(1.2 - 0.6 * t)
+            }
+            let judge = judges[lane]
+            if let hit, age >= 0, age < 0.6 {
+                let (text, color) = judgement(hit.grade)
+                judge.text = text; judge.fontColor = color
+                (judge.childNode(withName: "judgeShadow") as? SKLabelNode)?.text = text
+                let t = CGFloat(age / 0.6)
+                judge.position = CGPoint(x: x, y: hitY + 46 + (reduced ? 0 : 26 * t))
+                judge.setScale(reduced ? 1 : (age < 0.08 ? 1.35 - CGFloat(age / 0.08) * 0.35 : 1))
+                judge.alpha = t < 0.6 ? 1 : (1 - t) / 0.4
+            } else { judge.alpha = 0 }
+            // Most recent expiry in this lane, measured from its window close.
+            let expired = value.targets.filter { $0.stroke == hand && missed.contains($0.id) }
+                .map { value.epoch + now - ($0.time + value.alignment + TimingSession.matchingWindow) }
+                .filter { $0 >= 0 }.min()
+            let miss = misses[lane]
+            if let expired, expired < 0.6, !(live && age < expired) {
+                miss.alpha = 1 - CGFloat(expired / 0.6)
+                miss.position = CGPoint(x: x, y: hitY + 40 - (reduced ? 0 : CGFloat(expired / 0.6) * 14))
+            } else { miss.alpha = 0 }
+        }
+    }
+
+    private func updateCombo(_ value: RhythmGameSnapshot, now: Double) {
+        guard let comboNumber, let comboCaption else { return }
+        let streak = value.perfectStreak(at: now)
+        guard streak >= 2 else { comboNumber.alpha = 0; comboCaption.alpha = 0; return }
+        comboNumber.text = "\(streak)"
+        let lastPerfect = value.hits.last(where: { $0.grade == .perfect && $0.targetID != nil })
+        let age = lastPerfect.map { value.epoch + now - $0.inputTime } ?? .infinity
+        let pop = !reduced && age >= 0 && age < 0.15 ? 1.3 - CGFloat(age / 0.15) * 0.3 : 1
+        comboNumber.setScale(pop); comboNumber.fontColor = streak >= 8 ? gold : white
+        comboNumber.alpha = 0.95; comboCaption.alpha = 0.85
     }
 }

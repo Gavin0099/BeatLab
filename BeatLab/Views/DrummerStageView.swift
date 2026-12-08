@@ -5,6 +5,8 @@ import BeatLabCore
 /// The native trial uses the same audio transport, matcher and UIKit timestamps.
 struct DrummerStageView: View {
     @EnvironmentObject private var practice: PracticeStore
+    @EnvironmentObject private var store: ConfigurationStore
+    @State private var haptic = UIImpactFeedbackGenerator(style: .medium)
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var scene = DrummerRhythmScene(size: CGSize(width: 340, height: 450))
@@ -23,6 +25,7 @@ struct DrummerStageView: View {
         case nil: return "到鼓面就敲"
         }
     }
+    private var cueIsJudgement: Bool { ["Perfect", "早了一點", "晚了一點", "多按一下"].contains(cue) }
     var body: some View {
         VStack(spacing: 8) {
         if textSize.isAccessibilitySize {
@@ -38,7 +41,11 @@ struct DrummerStageView: View {
             if !textSize.isAccessibilitySize {
             Text(cue).font(.caption.bold()).multilineTextAlignment(.center)
                 .frame(width: 106, height: 44).padding(.bottom, 106)
-                .foregroundStyle(BeatLabStyle.ink).allowsHitTesting(false)
+                // The stage pops each judgement on its lane; this line keeps only
+                // listening/miss guidance visible (VoiceOver still reads every cue).
+                .foregroundStyle(.white.opacity(practice.latestHit != nil && cueIsJudgement ? 0 : 0.85))
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .allowsHitTesting(false)
                 .accessibilityIdentifier("jumpCue")
             }
             HStack(spacing: 0) {
@@ -46,10 +53,16 @@ struct DrummerStageView: View {
                 pad(.right)
             }.frame(height: 104)
         }
-        .background(BeatLabStyle.canvas)
+        .background(Color(red: 0.12, green: 0.11, blue: 0.24))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("rhythmGameStage")
-        .onAppear { configure() }
+        .onAppear { configure(); haptic.prepare() }
+        .onChange(of: practice.pressSerial) { serial in
+            // Felt hit feedback for a judged press; honours the user's vibration setting.
+            guard serial > 0, store.configuration.hapticsEnabled, practice.phase == .playing else { return }
+            haptic.impactOccurred(intensity: practice.latestHit?.grade == .perfect ? 1 : 0.6); haptic.prepare()
+        }
         .onChange(of: reduced) { _ in configure() }
         .onChange(of: textSize) { _ in configure() }
     }

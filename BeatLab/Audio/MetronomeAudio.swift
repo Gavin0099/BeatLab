@@ -42,6 +42,7 @@ final class PracticeFeedbackVoice {
     let node = AVAudioPlayerNode()
     private weak var graph: AVAudioEngine?
     private let buffers: [TimingGrade: AVAudioPCMBuffer]
+    private let drums: [Stroke: AVAudioPCMBuffer]
     private var gain: Float
 
     init?(graph: AVAudioEngine, sampleRate: Double, gain: Float) {
@@ -49,12 +50,55 @@ final class PracticeFeedbackVoice {
               let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
               let perfect = Self.makeBuffer(grade: .perfect, sampleRate: sampleRate) else { return nil }
         buffers = [.perfect: perfect, .early: perfect, .late: perfect, .extra: perfect]
+        var drums: [Stroke: AVAudioPCMBuffer] = [:]
+        for stroke in [Stroke.left, .right] { drums[stroke] = Self.makeDrumBuffer(stroke: stroke, sampleRate: sampleRate) }
+        self.drums = drums
         self.gain = gain.isFinite ? min(1, max(0, gain)) : 0
         self.graph = graph
         graph.attach(node)
         graph.connect(node, to: graph.mainMixerNode, format: format)
         node.volume = self.gain
-        node.prepare(withFrameCount: perfect.frameLength)
+        node.prepare(withFrameCount: max(perfect.frameLength, drums.values.map(\.frameLength).max() ?? 0))
+    }
+
+    /// Drummer-stage tom for one hand (DRUM-01). The same sample plays for
+    /// every judgment; left and right differ only in pitch. Deterministic noise
+    /// gives a stick "snap" without randomness between runs.
+    static func makeDrumBuffer(stroke: Stroke, sampleRate: Double) -> AVAudioPCMBuffer? {
+        guard stroke != .rest, sampleRate.isFinite, (8_000...192_000).contains(sampleRate),
+              let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else { return nil }
+        let duration = 0.110
+        let count = Int(sampleRate * duration)
+        guard count > 2, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
+              let samples = buffer.floatChannelData?.pointee else { return nil }
+        buffer.frameLength = AVAudioFrameCount(count)
+        let base = stroke == .left ? 128.0 : 196.0
+        var seed: UInt32 = stroke == .left ? 0x9E37_79B9 : 0x85EB_CA6B
+        var phase = 0.0
+        for index in 0..<count {
+            let time = Double(index) / sampleRate
+            // Pitch drops quickly like a struck drum head.
+            let frequency = base * (1 + 0.9 * exp(-time * 60))
+            phase += 2 * .pi * frequency / sampleRate
+            let body = 0.30 * exp(-time * 32) * sin(phase)
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            let noise = Double(Int32(bitPattern: seed)) / Double(Int32.max)
+            let snap = 0.10 * exp(-time * 220) * noise
+            let fadeIn = min(1, time / 0.0015)
+            let fadeOut = min(1, Double(count - 1 - index) / (sampleRate * 0.012))
+            samples[index] = index == 0 || index == count - 1 ? 0
+                : Float(max(-0.35, min(0.35, (body + snap) * fadeIn * fadeOut)))
+        }
+        return buffer
+    }
+
+    /// Plays the hand's drum for a judged press on the drummer stage only.
+    @discardableResult
+    func playDrum(_ stroke: Stroke) -> Bool {
+        guard graph?.isRunning == true, gain > 0, let buffer = drums[stroke] else { return false }
+        node.scheduleBuffer(buffer, at: nil, options: .interrupts)
+        if !node.isPlaying { node.play() }
+        return true
     }
 
     static func makeBuffer(grade: TimingGrade, sampleRate: Double) -> AVAudioPCMBuffer? {
@@ -357,6 +401,13 @@ final class MetronomeAudio: ObservableObject {
     func playPracticeFeedback(_ grade: TimingGrade) -> Bool {
         guard isPlaying else { return false }
         return feedbackVoice?.play(grade) ?? false
+    }
+
+    /// DRUM-01: drummer-stage hand drum; other lessons keep the click above.
+    @discardableResult
+    func playPracticeDrum(_ stroke: Stroke) -> Bool {
+        guard isPlaying else { return false }
+        return feedbackVoice?.playDrum(stroke) ?? false
     }
 
     func displayBeat(now: Double? = nil) -> DisplayBeat? {

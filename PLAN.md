@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-09 owner 指示：後續產品開發以 `product-alpha` 線為基準（新分支 `product-alpha/drummer-stage`），合入 `codex/bl-001-app-foundation` 的 AI Governance 更新（pin 3c8c22d、validators、version manifest、CI）與 Issue #5 GX-01 playbook／GX-02 基準（細節見該分支 PLAN D15～D18）。治理額外工作暫停。下一個交付：DRUM-01，把第三關恐龍鼓手做成一個完整、好玩、有視覺與打擊回饋的關卡並裝到手機；通過 owner 方向確認後才推到其他九關。GX-02：build 15 已重建、安裝，owner 手機一輪正常。G2 兒童驗收仍保留。
+2026-12-09 owner 指示：後續產品開發以 `product-alpha` 線為基準（新分支 `product-alpha/drummer-stage`），合入 `codex/bl-001-app-foundation` 的 AI Governance 更新（pin 3c8c22d、validators、version manifest、CI）與 Issue #5 GX-01 playbook／GX-02 基準（細節見該分支 PLAN D15～D18）。治理額外工作暫停。[DRUM-01](docs/slices/DRUM-01.md) 已實作並以 build 16 安裝 owner iPhone，待 owner 試玩 GO／FIX／STOP。原目標：把第三關恐龍鼓手做成一個完整、好玩、有視覺與打擊回饋的關卡並裝到手機；通過 owner 方向確認後才推到其他九關。GX-02：build 15 已重建、安裝，owner 手機一輪正常。G2 兒童驗收仍保留。
 
 2026-10-17 heartbeat核對新QA批次407檔兩個位置仍符合hash，local／remote同f1f9a65，來源未變。PHONE-11已完成本機iphoneos Debug 0.1.0(15)候選準備：同116已驗證來源、原bundle／team、command override build15；build／codesign／development profile／owner paired UDID coverage／compiled catalog／privacy／icon與ZIP核對PASS，148檔雙份hash一致。fresh inventory為paired／tunnel disconnected；未嘗試安裝／啟動，不聲稱手機鎖定或已確認安裝阻擋，沒有Apple發行；真機timing/FPS／兒童／玩法接受仍pending。[手機候選切片](docs/slices/PHONE-11.md)。
 

@@ -205,7 +205,10 @@ final class PracticeStore: ObservableObject {
         if accessibility { calibrated = false }
         guard let hit = session?.tap(at: time) else { return }
         pressedStroke = stroke; pressSerial += 1; latestHit = hit
-        if !isCalibrating { feedbackAudio?.playPracticeFeedback(hit.grade) }
+        if !isCalibrating {
+            if presentation == .drummer, let stroke, stroke != .rest { feedbackAudio?.playPracticeDrum(stroke) }
+            else { feedbackAudio?.playPracticeFeedback(hit.grade) }
+        }
     }
     func pause(audio: MetronomeAudio) {
         guard phase == .playing, !isCalibrating,
