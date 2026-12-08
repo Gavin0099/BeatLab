@@ -1,8 +1,11 @@
 name: Governance Drift
 
+# Ubuntu-only governance checks. Hosted macOS jobs stay paused (owner request);
+# nothing here builds or tests the iOS app.
+
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/**']
     paths:
       - "ai-governance-framework"
       - ".gitmodules"
@@ -14,6 +17,10 @@ on:
       - "PLAN.md"
       - "contract.yaml"
       - "governance/**"
+      - "scripts/run_governance_validators.py"
+      - "BeatLab/**"
+      - "Sources/**"
+      - "BeatLab.xcodeproj/**"
   pull_request:
     branches: [main]
     paths:
@@ -27,12 +34,25 @@ on:
       - "PLAN.md"
       - "contract.yaml"
       - "governance/**"
+      - "scripts/run_governance_validators.py"
+      - "BeatLab/**"
+      - "Sources/**"
+      - "BeatLab.xcodeproj/**"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   governance-drift:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PYTHONPATH: ai-governance-framework
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,9 +62,34 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install governance dependencies
+        run: python -m pip install "pyyaml>=6.0"
+
       - name: Run governance drift check
         run: |
           python ai-governance-framework/governance_tools/governance_drift_checker.py \
             --repo . \
             --framework-root ai-governance-framework \
             --format human
+
+      - name: Run BeatLab domain validators on tracked sources
+        run: python scripts/run_governance_validators.py
+
+      - name: Run validator pass/fail fixtures
+        run: |
+          python -m governance_tools.consumer_fixture_runner --repo . --format json > fixture-report.json
+          python - <<'EOF'
+          import json, sys
+          report = json.load(open("fixture-report.json"))
+          print(f"overall_status={report.get('overall_status')} "
+                f"matched={report.get('matched_expectations')} "
+                f"mismatched={report.get('mismatched_expectations')}")
+          if report.get("overall_status") != "all_expected" or report.get("mismatched_expectations"):
+              sys.exit("validator fixtures did not all match their expected result")
+          EOF
+
+      - name: Run governance runtime smoke
+        run: python -m governance_tools.external_repo_smoke --repo . --format human
+
+      - name: Check canonical memory workflow
+        run: python -m governance_tools.memory_workflow --check --repo . --run-guard

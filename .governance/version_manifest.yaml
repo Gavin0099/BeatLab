@@ -1,0 +1,28 @@
+# .governance/version_manifest.yaml
+#
+# BeatLab repo-side governance layout declaration (what is ACTUALLY installed).
+# Compared against ai-governance-framework/governance/runtime/required_versions.yaml
+# by governance_tools.governance_version_check at session start.
+#
+# Basis (2026-12-08, framework pin 3c8c22d):
+# - runtime_entrypoint_version 1.1.0: runtime_hooks/core come from the pinned
+#   submodule, whose own manifest declares 1.1.0.
+# - hook_wiring_version 1.0.0: hook_install_validator reported valid=True.
+# - memory_layout_version 1.0.0: memory/01-04 present; drift check
+#   memory_schema_complete PASS.
+# - artifact_layout_version 1.0.0: artifacts/governance/ written by the version check.
+# - contract_schema_version 1.0.0: .governance/baseline.yaml schema_version is "1";
+#   1.2.0 is NOT claimed until the contract is reviewed against that schema.
+#   Consequence: decision_context_bridge (extended) stays disabled.
+#
+# Update manually only after a verified migration; never from runtime state.
+
+schema_version: "1.0"
+last_updated: "2026-12-08"
+governance_version: "0.4.0"
+
+contract_schema_version: "1.0.0"
+runtime_entrypoint_version: "1.1.0"
+hook_wiring_version: "1.0.0"
+artifact_layout_version: "1.0.0"
+memory_layout_version: "1.0.0"

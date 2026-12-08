@@ -8,7 +8,7 @@
 
 目前內部試玩版為「拍拍冒險」TestFlight 0.1.0（10），已完成 Release 封存、實際上傳包驗證、Apple 處理與「本人試玩」分發。2026-10-05 owner 以手機截圖確認首頁風格，並指出節拍器／練習風格仍不一致；本輪要求功能盤點、後續 slice 與目前進度 commit／branch push。S0～S17 來源、MET-01 控制、GAME-07 runner 與 HOME-01 首頁均保留；G1～G4、物理 timing／兒童體驗／完整 accessibility 未接受。治理 runtime 自動化仍為既有非阻塞 debt。當前功能與切分見 [功能盤點](docs/design/FEATURE-AUDIT-20261005.md)。
 
-2026-12-08 狀態檢查：自 2026-10-05 起 App 來源無新進度（僅 CI 暫停 hosted macOS jobs）；上述 App 狀態與未接受 gates 不變。本輪 owner 要求 F-7 更新 AI Governance：framework pin 15722da → 3c8c22d，`AGENTS.base.md` 受保護 hash 經 F-J 受控同步，F-7 結果為 full_update_completed；導入狀態 full_candidate（宣告 BeatLab timing-authority／scope-boundary validators）。見 D15、D16。
+2026-12-08 狀態檢查：自 2026-10-05 起 App 來源無新進度（僅 CI 暫停 hosted macOS jobs）；上述 App 狀態與未接受 gates 不變。本輪 owner 要求 F-7 更新 AI Governance：framework pin 15722da → 3c8c22d，`AGENTS.base.md` 受保護 hash 經 F-J 受控同步，F-7 結果為 full_update_completed；導入狀態 full_candidate（宣告 BeatLab timing-authority／scope-boundary validators）。見 D15、D16、D17。
 
 以下為歷史迭代／拒絕結果，來源與當時交付狀態保留：
 GAME-03 跳島呈現已建置為 0.1.0（6），owner 判斷玩法不足；其後 PHONE-06 已依明確要求安裝供試玩，仍為未接受草稿。GAME-04 改以可玩「恐龍救援跑酷」概念先確認玩法，並建立 `beatlab-rhythm-game-design` 個人 skill。
@@ -83,7 +83,7 @@ M2～M4 原 backlog 已依 owner 最新授權實作；所有 Apple 與真人驗�
 - Voice 前導靜音影響 onset；S6 校正素材，Both 避免 clipping。
 - 真機長測尚未跑；缺 macOS／真機證據標 NOT RUN，不以 Windows checks 取代。
 - 孩子理解／好玩／replay 意願需 playtest；技術 gate 不等於產品驗證。
-- 治理為 submodule consumer；2026-12-08 F-7 已安裝本機 pre-commit／pre-push hooks 與 agent 指令檔，但僅限本機，不代表 CI／其他機器 enforcement。`contract.yaml` 宣告兩個靜態 advisory validator（D16），僅 pattern scan，不證明 timing 精度或真機行為；runtime 治理與 memory workflow 未驗證。
+- 治理為 submodule consumer；2026-12-08 F-7 已安裝本機 pre-commit／pre-push hooks 與 agent 指令檔，但僅限本機，不代表 CI／其他機器 enforcement。`contract.yaml` 宣告兩個靜態 advisory validator（D16），僅 pattern scan，不證明 timing 精度或真機行為。ubuntu CI 只跑治理檢查（D17），不 build／test iOS；hosted macOS 仍暫停。`decision_context_bridge` 因 contract schema 未宣稱 1.2 而停用。
 
 - G0：runtime smoke、hooks、領域 validator、memory 自動接線為已接受的非阻塞 KNOWN DEBT；不阻塞 BL-001。BL-002A 是第一輪工程量測，BL-006 是正式固定裝置 gate；本次 owner 將兩者延至整批實作後，沒有視為通過。
 
@@ -97,6 +97,7 @@ M2～M4 原 backlog 已依 owner 最新授權實作；所有 Apple 與真人驗�
 - D14：MET-01 每個大拍可循環重音／一般／靜音；整拍的 click／voice／subdivision 輸出一併靜音，transport 不重設。拍點 pattern 與拍號下一小節原子生效；音色下一拍生效。6/8 仍為兩個大拍。設定 v1 只讀載入，使用者編輯才保存 v2；回裝舊版會遇到新版設定鎖定，不自動降版覆寫。
 - D15：2026-12-08 owner 選擇 F-7 選項 A：舊版（15722da）updater 首次更新留下 `sha256.AGENTS.base.md` 舊值而觸發 protected-hash HOLD；首次結果先備份並還原，再以 3c8c22d updater 驗證舊 hash 後受控同步（只改該行，不 refresh 其他 hash）。framework pin = 3c8c22d；F-7 final_status = partially_updated；validator 適用性、runtime、memory workflow 未宣稱。不改 App 程式、timing、scoring 或 gates。
 - D16：2026-12-08 owner 要求完整導入：`contract.yaml` 宣告 `governance/validators/timing_authority_validator.py`（Audio／BeatLabCore 內 Timer／CADisplayLink／TimelineView = violation，Views 內 = warning）與 `scope_boundary_validator.py`（麥克風／錄音 session／相機／Speech／MIDI／CloudKit／帳號／GameKit 權限、framework、entitlement）。pass／fail fixtures 經 `consumer_fixture_runner` 4/4 符合預期；`scripts/run_governance_validators.py` 掃描現有來源 PASS。皆為 advisory 靜態證據，不是 CI enforcement，不代表 G1～G4 或發行。
+- D17：2026-12-08 owner 要求補齊記憶工作流、runtime、CI：新增 `.governance/version_manifest.yaml`（首次導入缺漏；contract schema 保守宣告 1.0.0，verdict = compatible_with_degradation），`external_repo_smoke` 由 controlled_refusal 轉為 ok（證據 `.governance/evidence/runtime-smoke-20261208.json`）；`governance-drift.yml` 擴及 `codex/**` 並加入 validator 掃描、fixture、runtime smoke、memory guard（ubuntu）；以 `memory_record` 寫入 canonical memory。adoption_doctor 的 runtime_capable 依設計恆為 not_checked。不改 App 程式、timing、scoring 或 gates。
 
 ### Implementation batch evidence
 
