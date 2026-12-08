@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "file_contents": {
+      "BeatLab/Audio/MetronomeEngine.swift": "import AVFoundation\n// Never use Timer.scheduledTimer here: the render callback owns timing.\nfinal class Engine { let node = AVAudioSourceNode { _, ts, frames, _ in return noErr } }\n",
+      "BeatLab/Audio/CountVoice.swift": "DispatchQueue.main.asyncAfter(deadline: .now() + 10) { collection.fail() }\n",
+      "BeatLab/Views/BeatPulseView.swift": "import SwiftUI\nstruct Pulse: View { var body: some View { TimelineView(.animation) { _ in Circle() } } }\n"
+    }
+  }
+}

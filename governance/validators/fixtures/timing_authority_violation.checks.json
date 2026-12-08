@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "file_contents": {
+      "BeatLab/Audio/MetronomeEngine.swift": "import AVFoundation\nfinal class Engine { func start() { Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in self.playClick() } } }\n",
+      "Sources/BeatLabCore/Scheduler.swift": "import QuartzCore\nlet link = CADisplayLink(target: self, selector: #selector(tick))\n"
+    }
+  }
+}
