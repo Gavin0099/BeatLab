@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "file_contents": {
+      "BeatLab/Audio/AudioSessionController.swift": "import AVFoundation\n// Microphone (requestRecordPermission) is out of MVP scope.\ntry session.setCategory(.playback, mode: .default)\n",
+      "BeatLab/Views/PracticeView.swift": "XCTAssertTrue(scene.record(hit(0, .perfect), pattern: pattern, bars: 2))\n",
+      "BeatLab/Resources/Info.plist": "<plist><dict><key>CFBundleName</key><string>BeatLab</string></dict></plist>\n"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "file_contents": {
+      "BeatLab/Audio/DrumDetector.swift": "import AVFoundation\nimport CoreMIDI\ntry session.setCategory(.playAndRecord)\nAVAudioSession.sharedInstance().requestRecordPermission { _ in }\n",
+      "BeatLab/Resources/Info.plist": "<plist><dict><key>NSMicrophoneUsageDescription</key><string>detect drums</string></dict></plist>\n",
+      "BeatLab/BeatLab.entitlements": "<plist><dict><key>com.apple.developer.icloud-container-identifiers</key><array/></dict></plist>\n"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "fixtures": [
+    {"file": "timing_authority_compliant.checks.json", "expected_ok": true, "validator": "timing_authority_validator", "expected_rule_ids": ["beatlab-timing-authority"], "description": "Audio render-callback timing, a commented-out Timer mention, an asyncAfter failure timeout and a View-only TimelineView animation are allowed."},
+    {"file": "timing_authority_violation.checks.json", "expected_ok": false, "validator": "timing_authority_validator", "expected_rule_ids": ["beatlab-timing-authority"], "description": "AGENTS policy: no UI Timer for sound scheduling; Timer/CADisplayLink in audio or core scheduling paths must fail."},
+    {"file": "scope_boundary_compliant.checks.json", "expected_ok": true, "validator": "scope_boundary_validator", "expected_rule_ids": ["beatlab-scope-boundary"], "description": "Playback-only session, a commented mention of microphone permission and a non-audio .record( call are allowed."},
+    {"file": "scope_boundary_violation.checks.json", "expected_ok": false, "validator": "scope_boundary_validator", "expected_rule_ids": ["beatlab-scope-boundary"], "description": "AGENTS policy: microphone drum detection, MIDI and cloud are excluded; adding their permissions, frameworks or entitlements must fail."}
+  ]
+}
