@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import BeatLabCore
 
 struct GameResultView: View {
@@ -51,9 +52,21 @@ struct GameResultView: View {
                     } else {
                         VStack(spacing: 8) {
                             HStack(spacing: 12) {
-                                ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
-                                    Image(systemName: index < count ? "person.fill" : "person")
-                                        .foregroundStyle(index < count ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                                ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
+                                    let joined = member.rawValue < count
+                                    if let uiImage = UIImage(named: Self.friendBadgeAssetName(for: member, joined: joined)) {
+                                        ZStack {
+                                            Image(uiImage: uiImage).resizable().scaledToFit()
+                                            if let instImage = UIImage(named: member.instrumentAssetName) {
+                                                Image(uiImage: instImage).resizable().scaledToFit()
+                                            }
+                                        }
+                                        .saturation(joined ? 1 : 0.15).opacity(joined ? 1 : 0.40)
+                                        .frame(width: 28, height: 28)
+                                    } else {
+                                        Image(systemName: joined ? "person.fill" : "person")
+                                            .foregroundStyle(joined ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                                    }
                                 }
                             }.font(.title2)
                             Text(count == 0 ? "森林朋友還在等你的鼓聲" : "森林朋友 \(count)/4 加入了音樂會")
@@ -87,19 +100,40 @@ struct GameResultView: View {
             }
         }.foregroundStyle(concertTheme ? ConcertStageTheme.ink : BeatLabStyle.ink).padding(.vertical, 16)
     }
+    static func friendBadgeAssetName(for member: ForestBandMember, joined: Bool) -> String {
+        joined ? member.happyAssetName : member.baseAssetName
+    }
+
     @ViewBuilder private func friendItems(_ count: Int) -> some View {
-        ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
+        ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
+            let joined = member.rawValue < count
+            let assetName = Self.friendBadgeAssetName(for: member, joined: joined)
             VStack(spacing: 5) {
-                Image(systemName: index < count ? "person.fill" : "person")
-                    .font(.title2)
-                    .foregroundStyle(index < count ? [ConcertStageTheme.gold, ConcertStageTheme.leftHand, ConcertStageTheme.rightHand, ConcertStageTheme.gold][index] : ConcertStageTheme.muted.opacity(0.55))
-                    .frame(width: 44, height: 44)
-                    .background(index < count ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.5), in: Circle())
-                Text(DrummerConcertProgress.friends[index]).font(.caption)
+                ZStack {
+                    Circle().fill(joined ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.5))
+                    if let uiImage = UIImage(named: assetName) {
+                        ZStack {
+                            Image(uiImage: uiImage).resizable().scaledToFit()
+                            if let instImage = UIImage(named: member.instrumentAssetName) {
+                                Image(uiImage: instImage).resizable().scaledToFit()
+                            }
+                        }
+                        .padding(4)
+                        .saturation(joined ? 1 : 0.15)
+                        .opacity(joined ? 1 : 0.40)
+                    } else {
+                        Image(systemName: joined ? "person.fill" : "person")
+                            .font(.title2)
+                            .foregroundStyle(joined ? [ConcertStageTheme.gold, ConcertStageTheme.leftHand, ConcertStageTheme.rightHand, ConcertStageTheme.gold][member.rawValue] : ConcertStageTheme.muted.opacity(0.55))
+                    }
+                    if joined { Circle().stroke(ConcertStageTheme.gold, lineWidth: 2) }
+                }.frame(width: 52, height: 52)
+                Text(member.displayName).font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
         }
     }
+
     @ViewBuilder private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
         if concertTheme { Button(title, action: action).buttonStyle(ConcertPrimaryButtonStyle()) }
         else { Button(title, action: action).buttonStyle(BLPrimaryButtonStyle()) }

@@ -136,4 +136,89 @@ final class DrummerStagePolishTests: XCTestCase {
         XCTAssertEqual(DrummerStageView.missCueText, "接下一拍")
     }
 
+    func testGameResultFriendBadgeAssetNameContract() {
+        for member in ForestBandMember.allCases {
+            XCTAssertEqual(GameResultView.friendBadgeAssetName(for: member, joined: true), member.happyAssetName)
+            XCTAssertEqual(GameResultView.friendBadgeAssetName(for: member, joined: false), member.baseAssetName)
+        }
+    }
+
+    func testAllFourJoinedBandMembersHaveNonOverlappingUpperStageLayout() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            for showActor in [true, false] {
+                let scene = DrummerRhythmScene(size: size)
+                scene.showActor = showActor
+                scene.rigTexture = texture
+                scene.bandRigTexture = { _, _ in self.texture(.body) }
+                scene.isDemo = { true }; scene.demoTime = { 4.25 }
+                scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 2) }
+                scene.concert = { (4, 1.0) }
+                scene.didMove(to: SKView()); scene.update(0); scene.update(1)
+                var positions: [CGPoint] = []
+                for index in 0..<4 {
+                    let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                    let rig = try XCTUnwrap(friend.childNode(withName: "band.rig.\(index)"))
+                    XCTAssertEqual(friend.alpha, 1, accuracy: 0.0001)
+                    XCTAssertFalse(try XCTUnwrap(rig.childNode(withName: "//band.rig.happy")).isHidden)
+                    XCTAssertTrue(try XCTUnwrap(rig.childNode(withName: "//band.rig.base")).isHidden)
+                    XCTAssertNotEqual(try XCTUnwrap(rig.childNode(withName: "//band.rig.instrument")).zRotation, 0)
+                    XCTAssertTrue(friend.position.x.isFinite && friend.position.y.isFinite)
+                    if showActor {
+                        let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+                        let topY = max(176, size.height - (height + 18))
+                        XCTAssertGreaterThan(friend.position.y, topY)
+                        XCTAssertLessThanOrEqual(friend.position.y, size.height - 56)
+                    }
+                    positions.append(friend.position)
+                }
+                if showActor {
+                    for (a, b) in [(0, 1), (2, 3)] {
+                        XCTAssertGreaterThan(hypot(positions[a].x - positions[b].x, positions[a].y - positions[b].y), 40)
+                    }
+                }
+            }
+        }
+    }
+
+    func testRapidConsecutiveHitsKeepAllBandRigsDeterministicAndReduceMotionSafe() throws {
+        let targets = (0..<16).map { TimingTarget(id: $0, time: 100 + Double($0) * 0.25, stroke: $0.isMultiple(of: 2) ? .left : .right) }
+        var session = try TimingSession(targets: targets)
+        var now = 0.0
+        var joined = 4
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.rigTexture = texture; scene.bandRigTexture = { _, _ in self.texture(.body) }
+        scene.elapsed = { now }; scene.concert = { (joined, 1.0) }
+        scene.snapshot = { RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100, duration: 5, alignment: 0, bpm: 120, subdivisions: 2) }
+        scene.didMove(to: SKView())
+        func transforms() throws -> [[CGFloat]] {
+            try (0..<4).map { index in
+                let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                let rig = try XCTUnwrap(friend.childNode(withName: "band.rig.\(index)"))
+                let group = try XCTUnwrap(rig.childNode(withName: "band.rig.group"))
+                let instrument = try XCTUnwrap(rig.childNode(withName: "//band.rig.instrument"))
+                return [friend.position.x, friend.position.y, friend.xScale, friend.yScale, friend.zRotation,
+                        rig.position.x, rig.position.y, rig.xScale, rig.yScale, rig.zRotation,
+                        group.position.x, group.position.y, group.xScale, group.yScale, group.zRotation,
+                        instrument.position.x, instrument.position.y, instrument.xScale, instrument.yScale, instrument.zRotation]
+            }
+        }
+        for step in 0...80 {
+            now = Double(step) * 0.05
+            if step % 5 == 0 && step / 5 < targets.count { session.tap(at: targets[step / 5].time) }
+            scene.update(Double(step))
+            XCTAssertTrue(try transforms().flatMap { $0 }.allSatisfy(\.isFinite))
+        }
+        let frozen = try transforms()
+        scene.update(999); XCTAssertEqual(try transforms(), frozen)
+        scene.reduced = true; now += 0.125; scene.update(1000)
+        for index in 0..<4 {
+            let rig = try XCTUnwrap(scene.childNode(withName: "friend.\(index)/band.rig.\(index)"))
+            XCTAssertEqual(try XCTUnwrap(rig.childNode(withName: "band.rig.group")).position, .zero)
+            XCTAssertEqual(try XCTUnwrap(rig.childNode(withName: "//band.rig.instrument")).zRotation, 0)
+        }
+        joined = 0; now = 0; scene.update(1001)
+        XCTAssertTrue(try transforms().flatMap { $0 }.allSatisfy(\.isFinite))
+        for index in 0..<4 { XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, 0.22, accuracy: 0.0001) }
+    }
+
 }
