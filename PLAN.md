@@ -6,6 +6,8 @@
 
 ## Current Phase
 
+2026-12-09 owner 檢視 Build 22 真機截圖後授權執行 **[DRUM-04K](docs/slices/DRUM-04K.md) — 舞台分層、扇形防遮擋站位、恐龍頭像收集目標與戲劇化加入回饋**（`K1～K2`，基準 `0840bf5`），完成全套回歸與截圖核對後直接上傳 Build 23（`0.1.0 (23)`）至 TestFlight「本人試玩」（保留 Build 21／22 對照；不重製美術、不改音訊／DSP／判分／存檔與其他九關）。
+
 2026-12-09 owner 建立 [Issue #6 — DRUM-04J](https://github.com/Gavin0099/BeatLab/issues/6) 授權以 Build 21（`fb69e4d`）為基準執行 **[DRUM-04J](docs/slices/DRUM-04J.md) — 森林音樂會動態樂器分軌、正確成員身分、光束收斂與結算高潮**（`J0～J7`）：已完成 `J0`（`5d1c336`）、`J3`（`e4951b3`）、`J1`（`5542c11`，8 份離線 48kHz WAV 試聽檔位於 `art-source/DRUM-04-music/drum04j/`）、`J4`（`5f89e4c`）、`J2`（`5536820`，L2 wait-free `DrummerStemMixer` 零 DSP／Core 改動）與 `J5`（`73e7aaa`），並完成 `J6` 整合回歸（Core 59/59、全套無負載 App 188/188、鼓手 UI 3/3、模擬器截圖目視確認光束不進軌道、保護邊界 0 diff）與 Release Build 22（`0.1.0 (22)`，ID `7fd37e37-ec3e-41fb-94fa-807e27eb71be`）經 owner 授權上傳並分發至 TestFlight「本人試玩」內部群組（`IN_BETA_TESTING`，Build 21 `ccd89476-3b2c-4b06-a8a7-793d0a1e3258` 完整保留對照；A/B 試玩清單見 [DRUM-04J-J7-playtest-checklist.md](docs/slices/DRUM-04J-J7-playtest-checklist.md)）。**暫停新增功能、美術改版與治理擴充**；`J7` 真機試玩／GX-05 兒童驗收與 AI 素材商用授權仍為 PENDING，未宣告產品驗收通過。
 
 2026-12-09 owner 實機試玩 TestFlight Build 19（`0.1.0 (19)`，`6992f69`）後接受深色舞台與 HUD 方向，授權追加 **[DRUM-04I](docs/slices/DRUM-04I.md) — 森林樂團成員美術與舞台演出改善**（`I0～I7`＋`I6c`）：已完成全部四位 3 部件透明 PNG 恐龍樂團成員（三角龍木琴／翼龍沙鈴／甲龍鈴鼓／長頸龍弦樂，12 張緊密收邊至 92% 填滿並匯入 `Assets.xcassets`、實測轉軸建檔於 `art-source/DRUM-04I/manifest.json`）、共用配角骨架元件 `ForestBandMemberRig`（`I5`）、上方兩排樂團站位＋夥伴存在感強化（主角微縮 15%、夥伴放大至主角 60～68%、清晰未加入暗場調色、專屬色聚光燈、隨拍飄音符、1.28× 登場彈跳與 4/4 全員金色舞台高潮，`I6`/`I6c`）及 `GameResultView` 真實恐龍徽章（`I6b`）；本機驗證通過（Core 59/59、全套 App 173/173、I6c 鼓手＋Prototype 52/52＋鼓手 UI 3/3、實景截圖目視檢查通過、保護邊界 0 diff）並交付 Release Build 21（`0.1.0 (21)`）內部 TestFlight 試玩。保留既有 75% 加入條件、音訊時間權威、伴奏與判分不變；真機試玩／GX-05 兒童驗收、AI 素材商用授權與後續 `DRUM-04J`（動態樂器分軌）待續。
