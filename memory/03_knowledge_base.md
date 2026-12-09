@@ -28,3 +28,10 @@
 - 初版 result 在 save 失敗時仍會使用 stars 推出下一關；UIUX-01 新增 resultSaved／pending retry，保存前不顯示 persisted unlock。最近的 future-write guard 保留，新增 Mac regression 定義。
 - Future schema 允許 explicit reset；missing catalog 是 resource failure，不應提供會刪 progress 的 reset。Calibration saved／estimate failed／pending save 分開顯示。
 - HTML design reference 的 layouts／contrast 通過不等於 native UI 或 WCAG conformance；actual Apple screenshots／assistive technology 必須另外驗。
+
+## CANDIDATE / UNREVIEWED — Pause panel over UIKit-backed game views (DRUM-02, 2026-12-09)
+
+- Symptom: at the largest Dynamic Type, the drummer pause panel's "繼續" (resumePractice) was drawn on top and inside the viewport, but XCUITest reported it not hittable; the largest-text UI test failed since before DRUM-01.
+- Root cause: the SwiftUI overlay drew above the game stack, but the stack's UIKit-backed children (TapPad UIViewRepresentable, SpriteKit stage) still took hit tests and accessibility hits under the panel. Moving the overlay to an outer container (first attempt) did not change this.
+- Fix: while paused, `.allowsHitTesting(false)` and `.accessibilityHidden(true)` on the game stack before attaching the pause overlay (PracticeComparisonView).
+- Fix commit: cafbfd2. Test evidence: testDrummerMaximumTextControlsAndNoWriteOnExit and testDrummerActualInputPauseRetryAndIsolatedZeroResult PASS on iPhone 17 simulator (iOS 27.2); App unit 144/144 PASS.

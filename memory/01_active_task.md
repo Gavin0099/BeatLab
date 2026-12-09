@@ -125,4 +125,4 @@
 
 - QA-REVALIDATE-01 new local drummer candidate gates pass with407-file independent copy; original retention failure persists, no phone install/release; physical/owner/child/fullAX pending. <!-- memory_record_projection:active-task-summary:903c34709877ca05b0a4a4d5a92edb6d42cb584d6c51603046f4d52f7a98151a -->
 
-- PHONE-11 signed build15 prepared and retained twice; not installed/launched/released. Core/game source unchanged; actual phone trial, owner choice, timing/FPS/child/fullAX pending. <!-- memory_record_projection:active-task-summary:95948f018e97cf5bac3d14fe609203ae541bf6451faddc98a1cc61b4aa33801d -->
+- DRUM-02 implemented locally (cafbfd2): demo bar + stage energy + forest friends; build 17 awaiting phone install and GX-03/05 playtest. <!-- memory_record_projection:active-task-summary:4b038f93bcc0cc672bef48265eff2caedeb03b4d266bb79b0d4fdbfdcaed2485 -->
