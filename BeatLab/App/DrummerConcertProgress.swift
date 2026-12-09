@@ -8,6 +8,20 @@ struct DrummerConcertProgress: Equatable {
     static let friends = ["三角龍", "翼龍", "甲龍", "長頸龍"]
     /// Bar indices (0..<4) whose friend has joined.
     let joinedBars: [Int]
+    /// Bitmask of joined members (bit 0 = Triceratops, bit 1 = Pterodactyl, bit 2 = Ankylosaurus, bit 3 = Brachiosaurus).
+    var joinedMask: UInt8 { Self.mask(forJoinedBars: joinedBars) }
+
+    static func mask(forJoinedBars bars: [Int]) -> UInt8 {
+        var result: UInt8 = 0
+        for bar in bars where (0..<friends.count).contains(bar) {
+            result |= UInt8(1 << bar)
+        }
+        return result
+    }
+
+    static func bars(fromMask mask: UInt8) -> [Int] {
+        (0..<friends.count).filter { (mask & UInt8(1 << $0)) != 0 }
+    }
     /// Active bar (0..<4) currently in progress, if any.
     let currentBarIndex: Int?
     /// Accepted hits so far in `currentBarIndex`.
