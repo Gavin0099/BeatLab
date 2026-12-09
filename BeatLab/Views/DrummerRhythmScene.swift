@@ -17,10 +17,14 @@ final class DrummerRhythmScene: SKScene {
     var demoTime: (() -> Double)?
     var isDemo: (() -> Bool)?
     var pressSerial: (() -> Int)?
+    /// Real earned member bitmask and energy.
+    var concertState: (() -> (joinedMask: UInt8, energy: Double))?
+    /// Count-based fallback for older callers.
     var concert: (() -> (joined: Int, energy: Double))?
     private var lastPress = 0
     private var pressTime = -Double.infinity
-    private var previousJoined = 0
+    private var previousJoinedMask: UInt8 = 0
+    private var lastJoinedMemberIndex: Int?
     private var joinedTime = -Double.infinity
     private var friends: [SKNode] = []
     private var bandRigs: [ForestBandMemberRig?] = []
@@ -116,7 +120,7 @@ final class DrummerRhythmScene: SKScene {
         music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; rig = nil; comboNumber = nil; comboCaption = nil
         friends = []; bandRigs = []; friendJoinTimes = Array(repeating: -.infinity, count: 4)
         stars = []; beams = []; demoNotes = []; demoDots = []
-        previousJoined = 0; joinedTime = -.infinity
+        previousJoinedMask = 0; lastJoinedMemberIndex = nil; joinedTime = -.infinity
         builtSize = size; builtActor = showActor
         stage.position = CGPoint(x: size.width / 2, y: size.height / 2); addChild(stage); camera = stage
 
@@ -361,7 +365,11 @@ final class DrummerRhythmScene: SKScene {
             halos[index].alpha = 0.45 + glow * 0.55
             let wave = glowing && !reduced ? pow(sin(CGFloat(age / 0.3) * .pi), 2) : 0
             halos[index].setScale(1 + wave * 0.14)
-            halos[index].strokeColor = glowing && last?.grade == .extra ? white.withAlphaComponent(0.5) : laneColor(index == 0 ? .left : .right).withAlphaComponent(0.8)
+            if glowing && last?.grade == .perfect && last?.targetID != nil && age < 0.25 {
+                halos[index].strokeColor = gold
+            } else {
+                halos[index].strokeColor = glowing && last?.grade == .extra ? white.withAlphaComponent(0.5) : laneColor(index == 0 ? .left : .right).withAlphaComponent(0.8)
+            }
         }
         // A miss/extra cannot drive a successful strike or lamp. Read the last
         // actual match so a rapid extra does not erase its continuous rebound.
@@ -411,6 +419,10 @@ final class DrummerRhythmScene: SKScene {
         }
         updateLaneEffects(value, now: now)
         updateCombo(value, now: now)
+        if value.perfectStreak(at: now) >= 4, let pool = childNode(withName: "performerStage") {
+            let pulse: CGFloat = reduced ? 0.12 : 0.12 + 0.08 * pow(sin(CGFloat(now) * .pi), 2)
+            pool.alpha = min(1, pool.alpha + pulse)
+        }
         // A tiny stage shake on a perfect strike; none with Reduce Motion.
         var shake: CGFloat = 0
         if !reduced, matched?.grade == .perfect, strikeAge >= 0, strikeAge < 0.12 { shake = 2.5 * sin(CGFloat(strikeAge / 0.12) * .pi * 3) }
@@ -422,25 +434,37 @@ final class DrummerRhythmScene: SKScene {
     }
 
     private func updateConcert(now: Double) {
-        let state = concert?() ?? (joined: 0, energy: 0.0)
-        let energy = CGFloat(state.energy.isFinite ? min(1, max(0, state.energy)) : 0)
+        let mask: UInt8
+        let rawEnergy: Double
+        if let state = concertState?() {
+            mask = state.joinedMask & 0x0F; rawEnergy = state.energy
+        } else if let legacy = concert?() {
+            let count = min(4, max(0, legacy.joined))
+            mask = UInt8((1 << count) - 1); rawEnergy = legacy.energy
+        } else { mask = 0; rawEnergy = 0 }
+        let allJoined = mask == 0x0F
+        let energy = CGFloat(rawEnergy.isFinite ? min(1, max(0, rawEnergy)) : 0)
         childNode(withName: "concert.dimmer")?.alpha = 0.38 - energy * 0.30
-        for beam in beams { beam.alpha = 0.04 + energy * 0.16 + (state.joined >= 4 ? 0.08 : 0) }
+        for beam in beams { beam.alpha = 0.04 + energy * 0.16 + (allJoined ? 0.08 : 0) }
         childNode(withName: "performerStage")?.alpha = 0.45 + energy * 0.35
         for (index, star) in stars.enumerated() {
             let twinkle = reduced ? 1 : 0.75 + 0.25 * sin(CGFloat(now) * 2 + CGFloat(index))
             star.alpha = (0.25 + energy * 0.75) * twinkle
         }
-        let joined = min(4, max(0, state.joined))
-        if joined > previousJoined {
-            joinedTime = now
-            for index in previousJoined..<joined { friendJoinTimes[index] = now }
+        let addedMask = mask & ~previousJoinedMask
+        let removedMask = previousJoinedMask & ~mask
+        for index in 0..<4 {
+            let bit = UInt8(1 << index)
+            if addedMask & bit != 0 {
+                friendJoinTimes[index] = now; joinedTime = now; lastJoinedMemberIndex = index
+            }
+            if removedMask & bit != 0 { friendJoinTimes[index] = -.infinity }
         }
-        if joined < previousJoined {
-            joinedTime = -.infinity
-            for index in joined..<friendJoinTimes.count { friendJoinTimes[index] = -.infinity }
+        if mask == 0 { joinedTime = -.infinity; lastJoinedMemberIndex = nil }
+        else if let index = lastJoinedMemberIndex, mask & UInt8(1 << index) == 0 {
+            lastJoinedMemberIndex = nil; joinedTime = -.infinity
         }
-        previousJoined = joined
+        previousJoinedMask = mask
         let age = now - joinedTime
         let demoTiming = isDemo?() == true ? demo?() : nil
         let game = isDemo?() == true ? nil : snapshot?()
@@ -449,23 +473,23 @@ final class DrummerRhythmScene: SKScene {
         let alignment = game.flatMap { $0.alignment.isFinite ? $0.alignment : nil } ?? 0
         let phase = (now - alignment) / beatDuration
         let beatPhase = CGFloat(phase - floor(phase))
-        childNode(withName: "concert.fullBandGlow")?.alpha = joined == 4 ? (reduced ? 0.26 : 0.22 + 0.08 * pow(sin(beatPhase * .pi), 2)) : 0
+        childNode(withName: "concert.fullBandGlow")?.alpha = allJoined ? (reduced ? 0.26 : 0.22 + 0.08 * pow(sin(beatPhase * .pi), 2)) : 0
         for (index, friend) in friends.enumerated() {
-            let isJoined = index < joined
+            let isJoined = (mask & UInt8(1 << index)) != 0
             friend.alpha = isJoined ? 1 : Self.unjoinedFriendAlpha
             let memberAge = now - friendJoinTimes[index]
             let entrance: CGFloat = (isJoined && memberAge >= 0 && memberAge < 1.0) ? CGFloat(1 - memberAge / 1.0) : 0
             let pulse = pow(sin(beatPhase * .pi), 2)
             let bounce: CGFloat = isJoined && !reduced ? 4 * pulse : 0
             friend.position.y = friendHomePosition(for: index).y + bounce
-            bandRigs[index]?.apply(ForestBandMemberPose(joined: isJoined, beatPhase: beatPhase, entrance: entrance, happy: isJoined && (entrance > 0 || energy >= 0.75 || joined == 4)), reduced: reduced)
+            bandRigs[index]?.apply(ForestBandMemberPose(joined: isJoined, beatPhase: beatPhase, entrance: entrance, happy: isJoined && (entrance > 0 || energy >= 0.75 || allJoined)), reduced: reduced)
             if let halo = friend.childNode(withName: "friend.halo") {
                 halo.isHidden = !isJoined
                 halo.setScale(isJoined && !reduced ? 1 + 0.30 * sin(entrance * .pi) + 0.05 * pulse : 1)
             }
             if let beam = friend.childNode(withName: "friend.beam") {
                 beam.isHidden = !isJoined
-                beam.alpha = isJoined ? (joined == 4 ? 0.32 : 0.22) + (reduced ? 0 : 0.14 * sin(entrance * .pi)) : 0
+                beam.alpha = isJoined ? (allJoined ? 0.32 : 0.22) + (reduced ? 0 : 0.14 * sin(entrance * .pi)) : 0
             }
             friend.childNode(withName: "friend.pad")?.alpha = isJoined ? 1 : 0.45
             if let note = friend.childNode(withName: "friend.note") {
@@ -473,9 +497,9 @@ final class DrummerRhythmScene: SKScene {
                 note.alpha = isJoined && !reduced && showActor ? sin(beatPhase * .pi) : 0
             }
         }
-        if joined == 4 { friendLabel?.text = "森林樂團全員到齊！" }
-        else if joined > 0 {
-            let member = ForestBandMember.allCases[joined - 1]
+        if allJoined { friendLabel?.text = "森林樂團全員到齊！" }
+        else if let index = lastJoinedMemberIndex {
+            let member = ForestBandMember.allCases[index]
             friendLabel?.text = "\(member.displayName)・\(member.instrumentLabel)手加入了！"
         } else { friendLabel?.text = "" }
         friendLabel?.alpha = age >= 0 && age < 1.8 ? 1 : 0
@@ -587,6 +611,7 @@ final class DrummerRhythmScene: SKScene {
                 .map { value.epoch + now - ($0.time + value.alignment + TimingSession.matchingWindow) }
                 .filter { $0 >= 0 }.min()
             let miss = misses[lane]
+            if let expired, expired < age { judge.alpha = 0 }
             if let expired, expired < 0.6, !(live && age < expired) {
                 miss.alpha = 1 - CGFloat(expired / 0.6)
                 miss.position = CGPoint(x: x, y: hitY + 40 - (reduced ? 0 : CGFloat(expired / 0.6) * 14))

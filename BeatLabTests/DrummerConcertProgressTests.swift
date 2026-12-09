@@ -62,4 +62,15 @@ final class DrummerConcertProgressTests: XCTestCase {
         XCTAssertNil(missing.lastJoinedBar)
         XCTAssertEqual(missing.energy, 0)
     }
+    func testSkippedBarIdentityMaskProjectsExactEarnedMembers() throws {
+        let skipped = DrummerConcertProgress(snapshot: try snapshot(Array(8..<14)), elapsed: 11.7)
+        XCTAssertEqual(skipped.joinedBars, [1]); XCTAssertEqual(skipped.joinedMask, 0b0010)
+        XCTAssertEqual(skipped.currentBarIndex, 2); XCTAssertEqual(skipped.nextFriendName, DrummerConcertProgress.friends[2])
+        let alternating = DrummerConcertProgress(snapshot: try snapshot(Array(0..<6) + Array(16..<22)), elapsed: 15.7)
+        XCTAssertEqual(alternating.joinedBars, [0, 2]); XCTAssertEqual(alternating.joinedMask, 0b0101)
+        XCTAssertEqual(alternating.currentBarIndex, 3); XCTAssertEqual(alternating.nextFriendName, DrummerConcertProgress.friends[3])
+        let below = DrummerConcertProgress(snapshot: try snapshot(Array(8..<13)), elapsed: 11.7)
+        XCTAssertEqual(below.joinedMask, 0)
+    }
+
 }

@@ -91,9 +91,9 @@ struct DrummerStageView: View {
         }
         scene.demo = { [weak practice] in practice?.demo }
         scene.demoTime = { [weak practice] in practice?.demoElapsed ?? 0 }
-        scene.concert = { [weak practice] in
+        scene.concertState = { [weak practice] in
             let progress = DrummerConcertProgress(snapshot: practice?.gameSnapshot, elapsed: practice?.presentationElapsed(at: PracticeStore.now()) ?? 0)
-            return (progress.friendsJoined, progress.energy)
+            return (progress.joinedMask, progress.energy)
         }
     }
 }

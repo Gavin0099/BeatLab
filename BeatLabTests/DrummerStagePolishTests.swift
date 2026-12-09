@@ -256,4 +256,55 @@ final class DrummerStagePolishTests: XCTestCase {
         }
     }
 
+    func testSceneLightsExactEarnedMemberOnSkippedBars() throws {
+        var mask: UInt8 = 0b0010
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.isDemo = { true }; scene.demoTime = { 0.5 }; scene.concertState = { (mask, 0.7) }
+        scene.didMove(to: SKView()); scene.update(0)
+        func check(_ index: Int, _ joined: Bool) throws {
+            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, joined ? 1 : DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)/friend.beam")).isHidden, !joined)
+        }
+        try check(0, false); try check(1, true)
+        let label = try XCTUnwrap(scene.childNode(withName: "friend.joined") as? SKLabelNode)
+        XCTAssertTrue(label.text?.contains("翼龍") == true); XCTAssertTrue(label.text?.contains("沙鈴") == true)
+        mask = 0b0101; scene.update(1)
+        for index in 0..<4 { try check(index, index == 0 || index == 2) }
+        let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow"))
+        XCTAssertEqual(glow.alpha, 0)
+        mask = 0b1111; scene.update(2)
+        XCTAssertGreaterThan(glow.alpha, 0.2); XCTAssertEqual(label.text, "森林樂團全員到齊！")
+        mask = 0; scene.update(3)
+        for index in 0..<4 { try check(index, false) }
+    }
+
+    func testPerfectEarlyExtraVisualDifferentiationAndStreakEncouragement() throws {
+        let targets = (0..<5).map { TimingTarget(id: $0, time: 104 + Double($0), stroke: .left) }
+        var session = try TimingSession(targets: targets)
+        var now = 4.05
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.elapsed = { now }; scene.pressedStroke = { .left }
+        scene.snapshot = { RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100, duration: 12, alignment: 0, bpm: 60) }
+        scene.didMove(to: SKView())
+        let halo = try XCTUnwrap(scene.childNode(withName: "strike.left") as? SKShapeNode)
+        let pool = try XCTUnwrap(scene.childNode(withName: "performerStage"))
+        session.tap(at: 104); scene.update(0)
+        let gold = halo.strokeColor
+        session.tap(at: 104.4); now = 4.5; scene.update(1)
+        XCTAssertNotEqual(halo.strokeColor, gold)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "spark.left.0")).alpha, 0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "comboNumber")).alpha, 0)
+        session.tap(at: 104.85); now = 4.9; scene.update(2)
+        XCTAssertNotEqual(halo.strokeColor, gold)
+        var perfects = try TimingSession(targets: targets)
+        for time in [104.0, 105.0, 106.0] { perfects.tap(at: time) }
+        session = perfects; now = 6.3; scene.update(3)
+        let before = pool.alpha
+        perfects.tap(at: 107); session = perfects; now = 7.3; scene.update(4)
+        XCTAssertGreaterThan(pool.alpha, before)
+        let frozen = pool.alpha; scene.update(999); XCTAssertEqual(pool.alpha, frozen)
+        scene.reduced = true; scene.update(6); let staticAlpha = pool.alpha
+        now = 7.4; scene.update(7); XCTAssertEqual(pool.alpha, staticAlpha, accuracy: 0.001)
+    }
+
 }
