@@ -43,4 +43,28 @@
 - 不修改 `Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、既有 75% 加入門檻、判定窗口、星星、存檔與其他九關。
 - 不新增治理框架；未經 Owner 明確核准不執行 TestFlight 上傳、PR 或 merge。
 
-Status：IN_PROGRESS（J0 完成，啟動 Wave 1 平行開發 J1 與 J3）
+## J6 整合回歸、目視檢查與本機 Build 22 封存證據（2026-12-09）
+
+- **切片提交清單（`product-alpha/drummer-stage`，基準 `fb69e4d`）**：
+  - `J0`：`5d1c336` — Build 21 基準凍結、`joinedMask` 契約與 `DRUM-04J` 切片規劃
+  - `J3`：`e4951b3` — 舞台改用真實 `joinedMask` 成員身分＋Perfect／Early／Late／Extra 與 4+ 連擊回饋
+  - `J1`：`5542c11` — 原創 60 BPM 基底＋4 固定增益樂器聲部＋2 秒尾奏＋8 份 48kHz 離線試聽 WAV 與 SHA-256 `manifest.json`（`art-source/DRUM-04-music/drum04j/`）
+  - `J4`：`5f89e4c` — 舞台聚光燈（`concert.beam.*`、`friend.beam`）與 4/4 光暈裁限於 `topY` 演出區上方，軌道零光束穿透
+  - `J2`：`5536820` — L2 wait-free `DrummerStemMixer`（同一 `AVAudioSourceNode`＋`BLDSPReadClock` 游標、4 個直接 raw pointer 零 array indirection、0.5s 音樂邊界＋25ms 線性淡入、暫停續播保相位＋2 秒可跳過結果尾奏）
+  - `J5`：`73e7aaa` — 結算頁改用真實 `concertJoinedBars: Set<Int>` 成員身分（跳小節精準點亮對應恐龍、4/4 全員大合奏標題與金框）且點任一按鈕／離開即刻停止尾奏（零延遲）
+- **保護邊界稽核（`fb69e4d..HEAD`）**：
+  - `Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`ai-governance-framework/**`、`AGENTS.base.md`、正式九關規則／星星／存檔：**0 diff**。
+- **工程回歸（全數一次通過，原始紀錄保存於 `TestResults/DRUM-04J-TF/`）**：
+  - `BeatLabCore`（`swift test`）：**59 / 59 PASS**（0 failures，見 `TestResults/DRUM-04J-TF/core-tests.log`）
+  - 全套無負載 `BeatLabTests`：**188 / 188 PASS**（0 failures，見 `TestResults/DRUM-04J-TF/full-app-tests.log`、`full-app.xcresult`）
+  - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（`testDrummerActualInputPauseRetryAndIsolatedZeroResult`、`testDrummerDemoPlaysThenHandsOverToJudgedRun`、`testDrummerMaximumTextControlsAndNoWriteOnExit`，見 `drummer-ui-tests.log`、`drummer-ui.xcresult`）
+  - 實機模擬器截圖目視檢查（iPhone 17，`TestResults/DRUM-04J-TF/ui-shots/`）：確認演出聚光燈完全收斂於音符軌道上方、雙軌清晰無遮擋、五恐龍構圖完整、`0/4` 結算頁無假成功回饋、最大字級可讀可操作。
+- **本機 Release 候選**：
+  - 封存路徑：`TestResults/DRUM-04J-TF/BeatLab.xcarchive`（`0.1.0 (22)`，`com.gavin0099.beatlab`，Team `P358EB3X9H`）。
+  - **TestFlight 上傳狀態：HOLD（未執行）**，依 Owner 指示另待明確核准，同時保留 TestFlight 上 Build 21（`ccd89476-3b2c-4b06-a8a7-793d0a1e3258`）作為對照基準。
+- **尚未宣告完成（Not Claimed / Pending）**：
+  - `J7` 真機試玩（Build 21 vs Build 22）、真機喇叭混音動態／FPS 與兒童 GX-05 體驗驗收（NOT RUN）
+  - AI 美術素材商用授權確認（未完成）
+  - GitHub Issue #5 / #6 線上留言回報（本機無 `gh` CLI，NOT RUN）
+
+Status：LOCAL_RELEASE_CANDIDATE_READY（J0–J6 完成並通過全套回歸，Build 22 本機封存就緒；待 Owner 授權上傳 TestFlight 並執行 J7 真機與兒童對照驗收）
