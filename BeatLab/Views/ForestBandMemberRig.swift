@@ -145,11 +145,69 @@ final class ForestBandMemberRig: SKNode {
         texture: (ForestBandMember, ForestBandPart) -> SKTexture? = ForestBandMemberRig.bundleTexture
     ) -> ForestBandMemberRig? {
         guard size.isFinite, size > 0 else { return nil }
+        var textures: [ForestBandPart: SKTexture] = [:]
         for part in ForestBandPart.allCases {
-            guard texture(member, part) != nil else { return nil }
+            guard let value = texture(member, part) else { return nil }
+            textures[part] = value
         }
-        return nil
+        let rig = ForestBandMemberRig(member: member)
+        rig.name = "band.rig.\(member.rawValue)"
+        rig.canvasSize = size
+        let layout = ForestBandMemberLayout.layout(for: member)
+        let canvas = CGSize(width: size, height: size)
+        let group = SKNode()
+        group.name = "band.rig.group"
+        rig.addChild(group)
+        rig.bodyGroup = group
+
+        func sprite(_ part: ForestBandPart, name: String, anchor: CGPoint, z: CGFloat) -> SKSpriteNode {
+            let node = SKSpriteNode(texture: textures[part], size: canvas)
+            node.name = "band.rig." + name
+            node.anchorPoint = anchor
+            node.position = CGPoint(x: (anchor.x - 0.5) * size, y: (anchor.y - 0.5) * size)
+            node.zPosition = z
+            group.addChild(node)
+            return node
+        }
+        rig.base = sprite(.base, name: "base", anchor: layout.bodyAnchor, z: 0)
+        rig.happy = sprite(.happy, name: "happy", anchor: layout.bodyAnchor, z: 0)
+        rig.happy?.isHidden = true
+        rig.instrument = sprite(.instrument, name: "instrument", anchor: layout.instrumentPivot, z: 1)
+        rig.apply(ForestBandMemberPose(), reduced: false)
+        return rig
     }
 
-    func apply(_ pose: ForestBandMemberPose, reduced: Bool) {}
+    private var bodyGroup: SKNode?
+    private var base: SKSpriteNode?
+    private var happy: SKSpriteNode?
+    private var instrument: SKSpriteNode?
+    private var canvasSize: CGFloat = 0
+
+    func apply(_ pose: ForestBandMemberPose, reduced: Bool) {
+        let phase = pose.beatPhase.isFinite ? pose.beatPhase - floor(pose.beatPhase) : 0
+        let entrance = pose.entrance.isFinite ? min(1, max(0, pose.entrance)) : 0
+        let showHappy = pose.joined && (pose.happy || entrance > 0)
+        base?.isHidden = showHappy
+        happy?.isHidden = !showHappy
+        guard pose.joined, !reduced else {
+            bodyGroup?.position = .zero
+            bodyGroup?.zRotation = 0
+            bodyGroup?.setScale(1)
+            instrument?.zRotation = 0
+            return
+        }
+        let layout = ForestBandMemberLayout.layout(for: member)
+        let beatPulse = pow(sin(phase * .pi), 2)
+        let beatWave = sin(phase * 2 * .pi)
+        let pop = sin(entrance * .pi)
+        bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.08 * pop)
+        bodyGroup?.zRotation = layout.bodySway * beatWave
+        bodyGroup?.setScale(1 + 0.18 * pop)
+        switch member {
+        case .triceratops: instrument?.zRotation = -layout.instrumentSwing * beatPulse
+        case .pterodactyl: instrument?.zRotation = layout.instrumentSwing * sin(phase * 4 * .pi)
+        case .ankylosaurus: instrument?.zRotation = layout.instrumentSwing * beatPulse
+        case .brachiosaurus: instrument?.zRotation = layout.instrumentSwing * beatWave
+        }
+    }
 }
