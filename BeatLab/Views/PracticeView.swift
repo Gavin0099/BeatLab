@@ -25,7 +25,7 @@ struct PracticeView: View {
 
     private var phaseContent: some View {
         Group {
-        if (practice.phase == .playing || practice.phase == .paused || (practice.phase == .preparing && practice.isResuming)) && !practice.isCalibrating, let lesson = practice.selected {
+        if (practice.phase == .demo || practice.phase == .playing || practice.phase == .paused || (practice.phase == .preparing && practice.isResuming)) && !practice.isCalibrating, let lesson = practice.selected {
             PracticeComparisonView(theme: missionTheme, exit: {
                 practice.cancel(audio: audio, message: "這次挑戰已停止，沒有計入成績。"); showingJourney = true
             })
@@ -42,7 +42,7 @@ struct PracticeView: View {
                         }
                     }
                     switch practice.phase {
-                    case .paused:
+                    case .paused, .demo:
                         EmptyView()
                     case .preparing:
                         BLCard {
@@ -370,7 +370,7 @@ struct PracticeView: View {
                             if let lesson = practice.lessons.dropFirst(2).first {
                                 Button("試玩鼓手舞台") {
                                     showSettings = false; showingJourney = false
-                                    practice.startComparison(lesson, presentation: .drummer, audio: audio)
+                                    practice.startDrummerDemo(lesson, audio: audio)
                                 }.buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("comparison.eighth.drummer")
                             }
                         }
@@ -818,7 +818,9 @@ struct PracticeView: View {
             if practice.isCalibrating { legacyResultPanel(summary) }
             else {
                 GameResultView(celebration: gameCelebration, title: practice.isComparison ? "這段節奏完成了" : practice.stars > 0 ? "節奏挑戰成功！" : "再聽一次，再試一次！",
-                    summary: summary, stars: practice.stars, best: practice.progress.results[practice.selected?.id ?? ""]?.stars ?? 0,
+                    summary: summary, stars: practice.stars,
+                    concertFriends: practice.presentation == .drummer ? DrummerConcertProgress(snapshot: practice.gameSnapshot, elapsed: practice.elapsed).friendsJoined : nil,
+                    best: practice.progress.results[practice.selected?.id ?? ""]?.stars ?? 0,
                     comparison: practice.isComparison, saved: practice.resultSaved, saveFailed: practice.needsSaveRetry,
                     advice: practice.presentation == .drummer ? "再演奏一次，或回練習設定比較同一關的跑酷版。" : practice.isComparison ? "試試另一種操作，看看哪個更容易跟拍。" : resultAdvice(summary),
                     retry: { if let lesson = practice.selected { restartGame(lesson) } },

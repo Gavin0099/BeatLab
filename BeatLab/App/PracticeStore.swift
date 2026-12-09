@@ -6,7 +6,7 @@ import Darwin
 
 @MainActor
 final class PracticeStore: ObservableObject {
-    enum Phase: Equatable { case idle, preparing, playing, paused, finished }
+    enum Phase: Equatable { case idle, demo, preparing, playing, paused, finished }
     @Published private(set) var lessons: [Lesson] = []
     @Published private(set) var progress: PracticeProgress
     @Published private(set) var notice: String?
@@ -28,10 +28,13 @@ final class PracticeStore: ObservableObject {
     @Published private(set) var pressedStroke: Stroke?
     @Published private(set) var pressSerial = 0
     @Published private(set) var isResuming = false
+    /// DRUM-02 (A): the dinosaur's demo bar before the judged run (C2).
+    @Published private(set) var demo: DrummerDemoTiming?
+    @Published private(set) var demoElapsed: Double = 0
     private var audioObservation: AnyCancellable?
     private var projection: PracticeTransportProjection?
     private var frozenElapsed: Double?
-    var isActive: Bool { phase == .playing || phase == .preparing || phase == .paused }
+    var isActive: Bool { phase == .demo || phase == .playing || phase == .preparing || phase == .paused }
     private let repository: ProgressRepository
     private var writable = true
     private var session: TimingSession?
@@ -126,6 +129,15 @@ final class PracticeStore: ObservableObject {
         isComparison = true; isCalibrating = false; isEggMission = IslandLesson.profile(lesson) != nil
         begin(audio: audio, bpm: lesson.bpm)
     }
+    /// DRUM-02 (A), C2 implements: play the demo bar, then the unchanged
+    /// judged run. Stub goes straight to the existing comparison run.
+    func startDrummerDemo(_ lesson: Lesson, audio: MetronomeAudio) {
+        startComparison(lesson, presentation: .drummer, audio: audio)
+    }
+    /// C2 implements: replay the demo bar (only while `phase == .demo`).
+    func replayDrummerDemo(audio: MetronomeAudio) {}
+    /// C2 implements: end the demo now and start the judged run.
+    func skipDrummerDemo(audio: MetronomeAudio) {}
     #endif
     func startCalibration(audio: MetronomeAudio) {
         guard writable, !needsSaveRetry, !isActive else { return }

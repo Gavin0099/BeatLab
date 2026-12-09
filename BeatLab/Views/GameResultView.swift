@@ -6,6 +6,8 @@ struct GameResultView: View {
     let title: String
     let summary: TimingSummary
     let stars: Int
+    /// DRUM-02 (C), C4 renders: forest friends who joined; nil outside the drummer stage.
+    var concertFriends: Int? = nil
     let best: Int
     let comparison: Bool
     let saved: Bool
