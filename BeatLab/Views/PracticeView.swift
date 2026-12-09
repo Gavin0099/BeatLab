@@ -362,7 +362,6 @@ struct PracticeView: View {
                         }
                     }
                     if practice.mode == .standard { calibrationPanel }
-                    #if DEBUG
                     BLCard {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("恐龍鼓手 · 20 秒試玩").font(.headline)
@@ -375,6 +374,7 @@ struct PracticeView: View {
                             }
                         }
                     }
+                    #if DEBUG
                     BLCard {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("操作比較 · 不影響進度").font(.headline)
@@ -857,9 +857,9 @@ struct PracticeView: View {
         return { openPreparation(next) }
     }
     private func restartGame(_ lesson: Lesson) {
-        #if DEBUG
         // DRUM-02: retrying the drummer replays the dinosaur's demo bar (skippable).
         if practice.isComparison, practice.presentation == .drummer { practice.startDrummerDemo(lesson, audio: audio); return }
+        #if DEBUG
         if practice.isComparison { practice.startComparison(lesson, presentation: practice.presentation, audio: audio); return }
         #endif
         startLesson(lesson)

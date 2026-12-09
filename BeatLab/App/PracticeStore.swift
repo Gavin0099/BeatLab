@@ -48,11 +48,9 @@ final class PracticeStore: ObservableObject {
     private var pendingProgress: PracticeProgress?
     private weak var feedbackAudio: MetronomeAudio?
     private weak var demoAudio: MetronomeAudio?
-    #if DEBUG
     var demoPlayer: (MetronomeAudio, [Stroke], Int, Int) -> DrummerDemoTiming? = { audio, steps, subdivision, bpm in
         audio.playDrummerDemo(steps: steps, stepsPerBeat: subdivision, bpm: bpm)
     }
-    #endif
 
     init(repository: ProgressRepository) {
         self.repository = repository
@@ -127,7 +125,6 @@ final class PracticeStore: ObservableObject {
         isEggMission = eggMission && selected.flatMap(IslandLesson.profile) != nil
         begin(audio: audio, bpm: selected!.bpm)
     }
-    #if DEBUG
     func startComparison(_ lesson: Lesson, presentation: RhythmPresentation, audio: MetronomeAudio) {
         guard canPractice, !isActive, !needsSaveRetry, lessons.dropFirst().prefix(2).contains(where: { $0.id == lesson.id }) else { return }
         guard presentation != .drummer || lesson.id == lessons.dropFirst(2).first?.id else { return }
@@ -178,7 +175,6 @@ final class PracticeStore: ObservableObject {
         guard phase == .demo, let lesson = selected else { return }
         finishDemo(lesson, audio: audio)
     }
-    #endif
     func startCalibration(audio: MetronomeAudio) {
         guard writable, !needsSaveRetry, !isActive else { return }
         guard audio.supportsCalibration else { notice = "校正請使用內建喇叭或有線耳機。"; return }

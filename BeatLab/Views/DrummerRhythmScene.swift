@@ -205,10 +205,13 @@ final class DrummerRhythmScene: SKScene {
         // Front kit masks the running legs of the reused mascot; sticks are articulated props.
         for index in 0..<2 {
             let hand: Stroke = index == 0 ? .left : .right
-            let x = center.x + (index == 0 ? -24 : 28)
-            shape(CGPath(roundedRect: CGRect(x: x - 24, y: center.y - 54, width: 48, height: 34), cornerWidth: 8, cornerHeight: 8, transform: nil),
-                  fill: laneColor(hand), stroke: shadowInk.withAlphaComponent(0.5), width: 1.5, z: 3)
-            shape(CGPath(ellipseIn: CGRect(x: x - 25, y: center.y - 28, width: 50, height: 17), transform: nil), fill: skin, stroke: laneColor(hand), width: 2, z: 4)
+            let x = center.x + (rig != nil ? (index == 0 ? -58 : 60) : (index == 0 ? -24 : 28))
+            let shellRect = rig != nil ? CGRect(x: x - 26, y: center.y - 56, width: 52, height: 34) : CGRect(x: x - 24, y: center.y - 54, width: 48, height: 34)
+            let headRect = rig != nil ? CGRect(x: x - 27, y: center.y - 31, width: 54, height: 18) : CGRect(x: x - 25, y: center.y - 28, width: 50, height: 17)
+            let side = index == 0 ? "left" : "right"
+            shape(CGPath(roundedRect: shellRect, cornerWidth: 8, cornerHeight: 8, transform: nil),
+                  fill: laneColor(hand), stroke: shadowInk.withAlphaComponent(0.5), width: 1.5, name: "kit.shell.\(side)", z: 3)
+            shape(CGPath(ellipseIn: headRect, transform: nil), fill: skin, stroke: laneColor(hand), width: 2, name: "kit.head.\(side)", z: 4)
             let pivot = SKNode(); pivot.name = index == 0 ? "stick.left" : "stick.right"
             pivot.position = CGPoint(x: x + (index == 0 ? 4 : -4), y: center.y - 10); pivot.zPosition = 5
             let shaft = SKShapeNode(rect: CGRect(x: -2.5, y: 0, width: 5, height: 38), cornerRadius: 2.5)
@@ -330,11 +333,15 @@ final class DrummerRhythmScene: SKScene {
             let age: Double = value.epoch + now - closedAt
             if age >= 0 && age < latestMissAge { latestMissAge = age }
         }
-        let mood: DrummerRigPose.Mood = latestMissAge < 0.6 && latestMissAge < strikeAge ? .oops :
+        let mood: DrummerRigPose.Mood = latestMissAge < 0.45 && latestMissAge < strikeAge ? .oops :
             (matched != nil && matched?.grade != .extra && strikeAge >= 0 && strikeAge < 0.5 ? .happy : .neutral)
+        let beatPosition = (now - value.alignment) / beat
+        let beatPhase = beatPosition - floor(beatPosition)
+        let idleBounce: CGFloat = reduced ? 0 : 0.22 * pow(sin(CGFloat(beatPhase) * .pi), 2)
+        let strikeBounce = CGFloat(motion) * (matched?.grade == .perfect ? 1 : 0.65)
         rig?.apply(DrummerRigPose(leftStrike: matchedHand == .left ? CGFloat(motion) : 0,
                                   rightStrike: matchedHand == .right ? CGFloat(motion) : 0,
-                                  bounce: CGFloat(motion), mood: mood), reduced: reduced)
+                                  bounce: max(strikeBounce, idleBounce), mood: mood), reduced: reduced)
         for (index, note) in music.enumerated() {
             let visible = strikeAge >= 0 && strikeAge < 0.5
             let progress = visible ? CGFloat(strikeAge / 0.5) : 0
@@ -426,10 +433,20 @@ final class DrummerRhythmScene: SKScene {
             stick.zRotation = rest + (striking && stroke == hand && !reduced ? (index == 0 ? 1 : -1) * 1.5 : 0)
         }
         actor?.setScale(1)
-        let demoMotion: CGFloat = striking ? 1 : 0
+        let window = min(0.28, timing.stepDuration)
+        var demoMotion: CGFloat = 0
+        if !reduced, stroke != .rest, strikeAge >= 0, strikeAge < window {
+            let phase = strikeAge / window
+            let u = phase < 0.25 ? phase / 0.25 : (phase - 0.25) / 0.75
+            let eased = u * u * (3 - 2 * u)
+            demoMotion = CGFloat(phase < 0.25 ? eased : 1 - eased)
+        }
+        let stepPosition = now / timing.stepDuration
+        let stepPhase = stepPosition - floor(stepPosition)
+        let idleBounce: CGFloat = reduced ? 0 : 0.18 * pow(sin(CGFloat(stepPhase) * .pi), 2)
         rig?.apply(DrummerRigPose(leftStrike: stroke == .left ? demoMotion : 0,
                                   rightStrike: stroke == .right ? demoMotion : 0,
-                                  bounce: demoMotion), reduced: reduced)
+                                  bounce: max(idleBounce, demoMotion)), reduced: reduced)
     }
 
     /// Sparks and judgement text for the latest real match in each lane, and a

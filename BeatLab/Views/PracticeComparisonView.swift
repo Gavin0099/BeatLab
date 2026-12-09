@@ -148,6 +148,7 @@ struct PracticeComparisonView: View {
                     guard let lesson = practice.selected else { return }
                     let comparison = practice.isComparison, variant = practice.presentation
                     practice.cancel(audio: audio)
+                    if comparison, variant == .drummer { practice.startComparison(lesson, presentation: .drummer, audio: audio); return }
                     #if DEBUG
                     if comparison { practice.startComparison(lesson, presentation: variant, audio: audio); return }
                     #endif

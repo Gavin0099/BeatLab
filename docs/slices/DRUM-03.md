@@ -62,6 +62,9 @@ Owner 2026-12-09 指示：把第三關目前粗糙的恐龍鼓手，換成由透
 
 - 程式端部件骨架已實作（Codex 實作，sandbox 無法編譯；整合後由 Claude 編譯測試）：`DrummerRig` 組裝六個部件、依擊打旋轉手臂、身體擠壓與頭部彈跳、三種表情切換；示範小節共用同一套手臂；Reduce Motion 下不擺動。缺任何一張圖就自動退回舊 mascot。
 - 本機證據（iPhone 模擬器）：App 單元測試 148 個（含新的 DrummerRigTests 4 個）在整合修正後通過；示範→正式挑戰 UI 測試通過。Core、音訊、判定、計分、存檔、課程資料未改。
-- 尚未有美術：owner 依 `docs/art/DRUM-03-flow-prompts.md` 在 Flow 產生六張部件圖。對位點、手臂旋轉幅度、與鼓的相對位置都要等真圖進來後再調。沒有任何生成圖、截圖或孩子試玩證據。
+- 美術與整合完成（Build 18，TestFlight `0.1.0 (18)`）：Antigravity 產出 6 張 1024×1024 透明 PNG 存於 `art-source/DRUM-03/`；Codex 匯入 `Assets.xcassets/DrumDino*.imageset`（SHA-256 逐位元一致），更新 `DrummerRigLayout` 轉軸、向下擊鼓角度、雙側小鼓位置與手臂層級，並加入 BPM 待機點頭、強弱命中與平滑示範回彈。另經 owner 授權將恐龍鼓手試玩入口與示範／重試移出 `#if DEBUG` 以支援 Release TestFlight 試玩（操作比較 A/B 留在 `#if DEBUG`，正式十關／音訊／判分／存檔不變）。
+- 本機驗證（iPhone 17 模擬器）：Core **59/59 PASS**、App 完整空載重跑 **153/153 PASS**（含 `DrummerRigTests` 9/9；先前初跑 152/153 紀錄保留於 `TestResults/DRUM-03-TF/prior-run/`）、鼓手 UI **3/3 PASS**；Release `BeatLab.xcarchive`（`0.1.0 (18)`）與 `Assets.car` 6/6 素材編譯確認通過。
+- TestFlight 內部交付：已上傳至 App Store Connect App `6819149808` 並分發至「本人試玩」（`IN_BETA_TESTING`，1 位內部測試者，無外部測試／無送審；證據保存於 `TestResults/DRUM-03-TF/asc-testflight-distribution.json`）。
+- Owner 真機試玩回饋（2026-12-09）：確認新版恐龍鼓手「比之前好很多」，方向成立並授權進入 `DRUM-04`（UI 統一與音樂伴奏打磨）。**未驗收／持續追蹤**：兒童 Experience Gate（GX-05）、真機 timing/FPS 量測、以及生成素材 App Store 商用授權條款仍未確認。
 
-Status：IN_PROGRESS
+Status：OWNER_TRIAL_POSITIVE_BASELINE_FROZEN（Build 18 凍結為 DRUM-04 前後比較基準）

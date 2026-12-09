@@ -26,12 +26,12 @@ struct DrummerRigPose: Equatable {
 }
 
 enum DrummerRigLayout {
-    static let body = CGPoint(x: 0.5, y: 0.08)
-    static let head = CGPoint(x: 0.5, y: 0.6)
-    static let armLeft = CGPoint(x: 0.36, y: 0.5)
-    static let armRight = CGPoint(x: 0.64, y: 0.5)
-    static let leftRotation: CGFloat = -0.9
-    static let rightRotation: CGFloat = 0.9
+    static let body = CGPoint(x: 0.50, y: 0.10)
+    static let head = CGPoint(x: 0.504, y: 0.497)
+    static let armLeft = CGPoint(x: 0.396, y: 0.413)
+    static let armRight = CGPoint(x: 0.622, y: 0.413)
+    static let leftRotation: CGFloat = 1.10
+    static let rightRotation: CGFloat = -1.10
     static let squash: CGFloat = 0.05
     static let headBob: CGFloat = 0.05
 }
@@ -65,8 +65,8 @@ final class DrummerRig: SKNode {
         rig.heads = [sprite(.head, anchor: DrummerRigLayout.head, z: 1),
                      sprite(.headHappy, anchor: DrummerRigLayout.head, z: 1),
                      sprite(.headOops, anchor: DrummerRigLayout.head, z: 1)]
-        rig.left = sprite(.armLeft, anchor: DrummerRigLayout.armLeft, z: 2)
-        rig.right = sprite(.armRight, anchor: DrummerRigLayout.armRight, z: 2)
+        rig.left = sprite(.armLeft, anchor: DrummerRigLayout.armLeft, z: 4)
+        rig.right = sprite(.armRight, anchor: DrummerRigLayout.armRight, z: 4)
         rig.canvasHeight = height
         rig.apply(DrummerRigPose(), reduced: false)
         return rig
