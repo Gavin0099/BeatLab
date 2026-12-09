@@ -200,7 +200,7 @@ final class PracticeStore: ObservableObject {
             guard let self, let audio, self.phase == .paused, message != nil else { return }
             self.cancel(audio: audio, message: "音訊已中斷，請重新開始。")
         }
-        audio.start(configuration: configuration, practiceFeedback: !isCalibrating, eggMission: isEggMission && selected.flatMap(IslandLesson.profile) == .first)
+        audio.start(configuration: configuration, practiceFeedback: !isCalibrating, eggMission: isEggMission && selected.flatMap(IslandLesson.profile) == .first, drummerAccompaniment: presentation == .drummer && !isCalibrating)
         task = Task { [weak self, weak audio] in
             guard let self, let audio else { return }
             let deadline = Self.now() + 2

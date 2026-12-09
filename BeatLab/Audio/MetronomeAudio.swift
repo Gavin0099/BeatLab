@@ -200,8 +200,9 @@ final class MetronomeAudio: ObservableObject {
     var practiceFeedbackAvailable: Bool { feedbackVoice != nil }
     var practiceFeedbackIsPlaying: Bool { isPlaying && feedbackVoice?.node.isPlaying == true }
     private(set) var practiceGrooveAvailable = false
+    private(set) var drummerAccompanimentAvailable = false
 
-    func start(configuration: MetronomeConfiguration, practiceFeedback: Bool = false, eggMission: Bool = false) {
+    func start(configuration: MetronomeConfiguration, practiceFeedback: Bool = false, eggMission: Bool = false, drummerAccompaniment: Bool = false) {
         guard !isPlaying else { return }
         stop()
         let session = AVAudioSession.sharedInstance()
@@ -222,7 +223,14 @@ final class MetronomeAudio: ObservableObject {
             }
             kernel = owner
             practicePlaybackKernel = practiceFeedback ? owner : nil
-            if eggMission, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
+            if drummerAccompaniment, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
+               configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
+               configuration.subdivision == .quarter,
+               let samples = DrummerBackingTrack.concertSamples(sampleRate: sampleRate) {
+                drummerAccompanimentAvailable = samples.withUnsafeBufferPointer {
+                    BLDSPSetPracticeBed(owner.pointer, $0.baseAddress, UInt32($0.count), UInt32(sampleRate) * 4)
+                }
+            } else if !drummerAccompaniment, eggMission, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
                configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
                configuration.subdivision == .quarter,
                let samples = PracticeGroove.samples(sampleRate: sampleRate) {
@@ -282,6 +290,7 @@ final class MetronomeAudio: ObservableObject {
         // The callback retains RenderKernel, so an in-flight callback never sees freed state.
         kernel = nil; practicePlaybackKernel = nil; pausedKernel = nil
         practiceGrooveAvailable = false
+        drummerAccompanimentAvailable = false
         isPlaying = false
         status = reason
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -475,7 +484,18 @@ final class MetronomeAudio: ObservableObject {
             let drums = AVAudioPlayerNode(), pulse = AVAudioPlayerNode()
             demoEngine = graph
             demoNodes = [drums, pulse]
-            for node in demoNodes {
+            if bpm == 60, let samples = DrummerBackingTrack.demoSamples(sampleRate: rate),
+               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+               let channel = buffer.floatChannelData?.pointee {
+                buffer.frameLength = AVAudioFrameCount(samples.count)
+                samples.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: $0.count) }
+                let backing = AVAudioPlayerNode()
+                demoNodes.append(backing)
+                graph.attach(backing); graph.connect(backing, to: graph.mainMixerNode, format: format)
+                backing.volume = volume
+                backing.scheduleBuffer(buffer, at: AVAudioTime(sampleTime: 0, atRate: rate))
+            }
+            for node in [drums, pulse] {
                 graph.attach(node); graph.connect(node, to: graph.mainMixerNode, format: format)
                 node.volume = volume
             }
@@ -492,7 +512,7 @@ final class MetronomeAudio: ObservableObject {
             }
             let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.25)
             let start = AVAudioTime(hostTime: host)
-            drums.play(at: start); pulse.play(at: start)
+            demoNodes.forEach { $0.play(at: start) }
             return DrummerDemoTiming(start: AVAudioTime.seconds(forHostTime: host) + session.outputLatency + session.ioBufferDuration,
                                      steps: steps, stepDuration: schedule.stepDuration)
         } catch {
