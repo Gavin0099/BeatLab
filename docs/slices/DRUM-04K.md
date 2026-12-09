@@ -18,4 +18,25 @@
 - `Reduce Motion` 開啟時，夥伴加入跳躍、縮放彈跳與星光綻放維持靜態清晰顯示、零殘影。
 - K1 與 K2 為獨立原子 commit，任一項若真機試玩不理想可單獨 revert 或直接切回 TestFlight Build 21／Build 22。
 
-Status：IN_PROGRESS（啟動 K1 與 K2 平行實作）
+## 整合驗證與 Build 23 TestFlight 交付證據（2026-12-10）
+
+- **切片提交（`product-alpha/drummer-stage`，基準 `0840bf5`）**：
+  - `K0`：`a1596a5` — `DRUM-04K` 切片契約與 `PLAN.md` 同步
+  - `K1`：`041c84c` — HUD 四恐龍小頭像徽章＋「森林樂團 X/4」計數＋「曲目進度」明確標示（`BeatLab/Views/DrummerStageView.swift`、`BeatLabTests/DrummerConcertProgressTests.swift`）
+  - `K2`：`b097bc4` — 扇形不遮擋五恐龍站位、移除左上角冗餘圓燈（`lamp.0..3`）、新增舞台地板與金色邊界線（`stageFloorY = topY + 24`）零軌道光束重疊、夥伴加入放大跳躍＋6 顆星光綻放（`BeatLab/Views/DrummerRhythmScene.swift`、`BeatLabTests/DrummerStagePolishTests.swift`）
+- **保護邊界稽核（`0840bf5..HEAD`）**：
+  - `Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`、正式九關規則／判分／存檔：**0 diff**。
+- **全套工程回歸（原始紀錄保存於 `TestResults/DRUM-04K-TF/`）**：
+  - `BeatLabCore`（`swift test`）：**59 / 59 PASS**（0 failures）
+  - 全套無負載 `BeatLabTests`：**190 / 190 PASS**（0 failures，見 `TestResults/DRUM-04K-TF/full-app-tests.log`）
+  - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（見 `drummer-ui-tests.log`）
+  - iPhone 17 模擬器實景截圖目視檢查（`TestResults/DRUM-04K-TF/ui-shots/`）：確認五恐龍臉與樂器無遮擋、舞台地板金色邊界線與音符軌道零重疊、HUD 四恐龍小頭像＋「森林樂團 X/4」＋「曲目進度」清晰無截斷（含最大字級）。
+- **TestFlight 內部分發（經 Owner 授權）**：
+  - 版本：`com.gavin0099.beatlab` · `0.1.0 (23)` · Build ID `8fea72af-f068-4408-b137-6784697033e6`
+  - 狀態：`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`、`externalBuildState = NOT_APPLICABLE`、繁體中文測試說明已儲存（收據：`TestResults/DRUM-04K-TF/asc-testflight-distribution.json`）
+  - 內部群組 `本人試玩` 保留版本：`["9", "10", "11", "12", "13", "18", "19", "20", "21", "22", "23"]`（**Build 21 與 Build 22 皆完整保留對照**）。
+- **尚未宣告完成（Not Claimed / Pending）**：
+  - 真機試玩（Build 21 vs Build 22 vs Build 23）、真機喇叭混音動態／FPS 與兒童 GX-05 體驗驗收（**PENDING**）
+  - AI 美術素材商用授權確認（**PENDING**）
+
+Status：TESTFLIGHT_OWNER_TRIAL_AVAILABLE（Build 23 已進入 TestFlight「本人試玩」IN_BETA_TESTING，保留 Build 21／22 對照；真機與兒童體驗驗收 PENDING，暫停新增開發）

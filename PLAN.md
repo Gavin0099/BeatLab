@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-09 owner 檢視 Build 22 真機截圖後授權執行 **[DRUM-04K](docs/slices/DRUM-04K.md) — 舞台分層、扇形防遮擋站位、恐龍頭像收集目標與戲劇化加入回饋**（`K1～K2`，基準 `0840bf5`），完成全套回歸與截圖核對後直接上傳 Build 23（`0.1.0 (23)`）至 TestFlight「本人試玩」（保留 Build 21／22 對照；不重製美術、不改音訊／DSP／判分／存檔與其他九關）。
+2026-12-09/10 owner 檢視 Build 22 真機截圖後授權執行 **[DRUM-04K](docs/slices/DRUM-04K.md) — 舞台分層、扇形防遮擋站位、恐龍頭像收集目標與戲劇化加入回饋**（`K0` `a1596a5`、`K1` `041c84c`、`K2` `b097bc4`，基準 `0840bf5`）：已完成全套回歸（Core 59/59、全套無負載 App 190/190、鼓手 UI 3/3、模擬器截圖目視確認五恐龍不遮擋與光束零重疊、保護邊界 0 diff）並交付 Release Build 23（`0.1.0 (23)`，ID `8fea72af-f068-4408-b137-6784697033e6`）至 TestFlight「本人試玩」（`IN_BETA_TESTING`，Build 21／22 皆完整保留對照）。**暫停新增功能、美術改版與治理擴充**；真機與兒童 GX-05 體驗驗收與 AI 素材商用授權仍為 PENDING。
 
 2026-12-09 owner 建立 [Issue #6 — DRUM-04J](https://github.com/Gavin0099/BeatLab/issues/6) 授權以 Build 21（`fb69e4d`）為基準執行 **[DRUM-04J](docs/slices/DRUM-04J.md) — 森林音樂會動態樂器分軌、正確成員身分、光束收斂與結算高潮**（`J0～J7`）：已完成 `J0`（`5d1c336`）、`J3`（`e4951b3`）、`J1`（`5542c11`，8 份離線 48kHz WAV 試聽檔位於 `art-source/DRUM-04-music/drum04j/`）、`J4`（`5f89e4c`）、`J2`（`5536820`，L2 wait-free `DrummerStemMixer` 零 DSP／Core 改動）與 `J5`（`73e7aaa`），並完成 `J6` 整合回歸（Core 59/59、全套無負載 App 188/188、鼓手 UI 3/3、模擬器截圖目視確認光束不進軌道、保護邊界 0 diff）與 Release Build 22（`0.1.0 (22)`，ID `7fd37e37-ec3e-41fb-94fa-807e27eb71be`）經 owner 授權上傳並分發至 TestFlight「本人試玩」內部群組（`IN_BETA_TESTING`，Build 21 `ccd89476-3b2c-4b06-a8a7-793d0a1e3258` 完整保留對照；A/B 試玩清單見 [DRUM-04J-J7-playtest-checklist.md](docs/slices/DRUM-04J-J7-playtest-checklist.md)）。**暫停新增功能、美術改版與治理擴充**；`J7` 真機試玩／GX-05 兒童驗收與 AI 素材商用授權仍為 PENDING，未宣告產品驗收通過。
 
