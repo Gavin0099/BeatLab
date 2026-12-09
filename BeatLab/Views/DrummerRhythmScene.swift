@@ -136,11 +136,12 @@ final class DrummerRhythmScene: SKScene {
             let pupil = SKShapeNode(circleOfRadius: 1.5); pupil.fillColor = shadowInk; pupil.strokeColor = .clear; pupil.position = CGPoint(x: 0.5, y: 0); eye.addChild(pupil)
             addChild(friend); friends.append(friend)
         }
-        friendLabel = label("", x: size.width / 2, y: size.height * 0.64, font: 20, color: gold, name: "friend.joined")
-        demoBanner = label("", x: size.width / 2, y: size.height * 0.72, font: 27, color: white, name: "demo.banner")
+        let bannerY = min(size.height * 0.64, topY - 18)
+        friendLabel = label("", x: size.width / 2, y: bannerY - 42, font: 20, color: gold, name: "friend.joined")
+        demoBanner = label("", x: size.width / 2, y: bannerY, font: 27, color: white, name: "demo.banner")
         for index in 0..<4 {
             let dot = shape(CGPath(ellipseIn: CGRect(x: -5, y: -5, width: 10, height: 10), transform: nil), fill: white, name: "demo.dot.\(index)", z: 8)
-            dot.position = CGPoint(x: size.width / 2 + CGFloat(index * 22 - 33), y: size.height * 0.72 - 27); demoDots.append(dot)
+            dot.position = CGPoint(x: size.width / 2 + CGFloat(index * 22 - 33), y: bannerY - 27); demoDots.append(dot)
         }
         let laneWidth = min(114, size.width * 0.36)
         for hand in [Stroke.left, .right] {

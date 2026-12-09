@@ -40,7 +40,18 @@ struct PracticeView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Color.clear.frame(height: 0).id("practiceTop")
                     if let notice = practice.notice {
-                        BLStatusMessage(text: notice, symbol: "info.circle.fill")
+                        if isDrummerConcertFlow {
+                            Label {
+                                Text(notice).fixedSize(horizontal: false, vertical: true)
+                            } icon: { Image(systemName: "info.circle.fill").accessibilityHidden(true) }
+                            .font(BeatLabStyle.TypeScale.body).foregroundStyle(ConcertStageTheme.muted)
+                            .padding(BeatLabStyle.Spacing.content).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(ConcertStageTheme.surfaceElevated, in: RoundedRectangle(cornerRadius: BeatLabStyle.Radius.control, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: BeatLabStyle.Radius.control, style: .continuous).stroke(ConcertStageTheme.border, lineWidth: 1))
+                            .accessibilityElement(children: .combine)
+                        } else {
+                            BLStatusMessage(text: notice, symbol: "info.circle.fill")
+                        }
                         if practice.progressVersionConflict {
                             Button("重設本機課程進度", role: .destructive) { confirmReset = true }.frame(minHeight: 44)
                         }
@@ -108,6 +119,7 @@ struct PracticeView: View {
             }
         }
         .navigationTitle("練習").navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(isDrummerConcertFlow ? .dark : nil, for: .navigationBar)
         .toolbar(practice.isActive && !practice.isCalibrating ? .hidden : .visible, for: .navigationBar)
         .sheet(isPresented: $showLessons) { lessonBrowser }
         .sheet(isPresented: $showSettings) { practiceSettings }
