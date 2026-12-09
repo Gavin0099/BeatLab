@@ -170,6 +170,30 @@ final class DrummerStagePolishTests: XCTestCase {
         XCTAssertEqual(DrummerStageView.missCueText, "接下一拍")
     }
 
+    func testGameResultViewResolvesExactMemberIdentityForSkippedAndFullBand() {
+        func resolve(_ bars: Set<Int>?, _ count: Int?) -> Set<Int>? {
+            GameResultView.resolvedJoinedBars(joinedBars: bars, fallbackCount: count)
+        }
+        XCTAssertNil(resolve(nil, nil))
+        let empty = resolve([], 0)!
+        XCTAssertEqual(empty, [])
+        XCTAssertEqual(GameResultView.concertHeadline(for: empty), "森林朋友等著和你一起演奏！")
+        let skipped = resolve([1], 1)!
+        XCTAssertEqual(skipped, [1]); XCTAssertTrue(skipped.contains(1)); XCTAssertFalse(skipped.contains(0))
+        XCTAssertEqual(GameResultView.concertHeadline(for: skipped), "太棒了！森林朋友來一起演奏！")
+        let noncontiguous = resolve([0, 2], nil)!
+        XCTAssertEqual(noncontiguous, [0, 2])
+        XCTAssertTrue(noncontiguous.contains(0)); XCTAssertTrue(noncontiguous.contains(2))
+        XCTAssertFalse(noncontiguous.contains(1)); XCTAssertFalse(noncontiguous.contains(3))
+        let full = resolve([0, 1, 2, 3], nil)!
+        XCTAssertEqual(full, [0, 1, 2, 3])
+        XCTAssertEqual(GameResultView.concertHeadline(for: full), "森林樂團全員大合奏完成！")
+        XCTAssertEqual(resolve([-1, 1, 4, 99], nil), [1])
+        XCTAssertEqual(resolve(nil, 2), [0, 1])
+        XCTAssertEqual(resolve(nil, -3), [])
+        XCTAssertEqual(resolve(nil, 9), [0, 1, 2, 3])
+    }
+
     func testGameResultFriendBadgeAssetNameContract() {
         for member in ForestBandMember.allCases {
             XCTAssertEqual(GameResultView.friendBadgeAssetName(for: member, joined: true), member.happyAssetName)

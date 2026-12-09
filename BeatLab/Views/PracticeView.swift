@@ -142,7 +142,7 @@ struct PracticeView: View {
         .onChange(of: reduceMotion) { enabled in
             if enabled { hopTask?.cancel(); hopHeight = 0 }
         }
-        .onDisappear { hopTask?.cancel(); hopTask = nil; hopHeight = 0 }
+        .onDisappear { audio.stopDrummerFinale(); hopTask?.cancel(); hopTask = nil; hopHeight = 0 }
         .onChange(of: preparationRequest) { _ in showingJourney = false }
         .confirmationDialog("重設會清除星星、解鎖與對齊設定。節拍器設定會保留。", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("清除課程進度", role: .destructive) { practice.resetProgress(); showingJourney = true }
@@ -845,19 +845,22 @@ struct PracticeView: View {
         }
     }
     private func resultPanel(_ summary: TimingSummary) -> some View {
-        Group {
+        let concertProgress = practice.presentation == .drummer ? DrummerConcertProgress(snapshot: practice.gameSnapshot, elapsed: practice.elapsed) : nil
+        return Group {
             if practice.isCalibrating { legacyResultPanel(summary) }
             else {
                 GameResultView(celebration: gameCelebration, title: practice.isComparison ? "這段節奏完成了" : practice.stars > 0 ? "節奏挑戰成功！" : "再聽一次，再試一次！",
                     summary: summary, stars: practice.stars,
                     concertTheme: practice.presentation == .drummer,
-                    concertFriends: practice.presentation == .drummer ? DrummerConcertProgress(snapshot: practice.gameSnapshot, elapsed: practice.elapsed).friendsJoined : nil,
+                    concertFriends: concertProgress?.friendsJoined,
+                    concertJoinedBars: concertProgress.map { Set($0.joinedBars) },
                     best: practice.progress.results[practice.selected?.id ?? ""]?.stars ?? 0,
                     comparison: practice.isComparison, saved: practice.resultSaved, saveFailed: practice.needsSaveRetry,
                     advice: practice.presentation == .drummer ? "再演奏一次，或回練習設定比較同一關的跑酷版。" : practice.isComparison ? "試試另一種操作，看看哪個更容易跟拍。" : resultAdvice(summary),
-                    retry: { if let lesson = practice.selected { restartGame(lesson) } },
-                    next: gameNextAction, retrySave: { practice.retrySave() }, discard: { confirmDiscard = true },
+                    retry: { audio.stopDrummerFinale(); if let lesson = practice.selected { restartGame(lesson) } },
+                    next: gameNextAction, retrySave: { practice.retrySave() }, discard: { audio.stopDrummerFinale(); confirmDiscard = true },
                     journey: {
+                        audio.stopDrummerFinale()
                         if practice.isComparison { practice.cancel(audio: audio); if let lesson = practice.recommended { practice.select(lesson) } }
                         else if let lesson = practice.selected ?? practice.recommended { practice.select(lesson) }
                         showingJourney = true
@@ -868,14 +871,16 @@ struct PracticeView: View {
     }
     private var gameCelebration: AnyView {
         if practice.presentation == .drummer {
+            let allBandJoined = DrummerConcertProgress(snapshot: practice.gameSnapshot, elapsed: practice.elapsed).joinedMask == 0x0F
+            let celebrateFullBand = allBandJoined && practice.stars > 0
             return AnyView(VStack(spacing: 8) {
                 ZStack {
-                    Circle().fill(ConcertStageTheme.gold.opacity(0.18)).frame(width: 150, height: 150).blur(radius: 12)
+                    Circle().fill(ConcertStageTheme.gold.opacity(celebrateFullBand ? 0.28 : 0.18)).frame(width: 150, height: 150).blur(radius: 12)
                     ForEach(["DrumDinoBody", practice.stars > 0 ? "DrumDinoHeadHappy" : "DrumDinoHead", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
                         Image(asset).resizable().scaledToFit()
                     }.frame(width: 160, height: 160)
                 }.accessibilityHidden(true)
-                Text(practice.stars > 0 ? "森林音樂會太棒了！" : "恐龍陪你，再試一次！")
+                Text(celebrateFullBand ? "森林樂團大合奏太棒了！" : practice.stars > 0 ? "森林音樂會太棒了！" : "恐龍陪你，再試一次！")
                     .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity).padding(.vertical, 12))
         }
@@ -887,11 +892,11 @@ struct PracticeView: View {
         #if DEBUG
         if practice.isComparison, practice.selected?.id == practice.lessons.dropFirst().first?.id,
            let next = practice.lessons.dropFirst(2).first {
-            return { practice.startComparison(next, presentation: practice.presentation, audio: audio) }
+            return { audio.stopDrummerFinale(); practice.startComparison(next, presentation: practice.presentation, audio: audio) }
         }
         #endif
         guard !practice.isComparison, practice.resultSaved, let next = nextLesson else { return nil }
-        return { openPreparation(next) }
+        return { audio.stopDrummerFinale(); openPreparation(next) }
     }
     private func restartGame(_ lesson: Lesson) {
         // DRUM-02: retrying the drummer replays the dinosaur's demo bar (skippable).

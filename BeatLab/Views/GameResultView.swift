@@ -10,6 +10,7 @@ struct GameResultView: View {
     /// DRUM-02 (C), C4 renders: forest friends who joined; nil outside the drummer stage.
     var concertTheme: Bool = false
     var concertFriends: Int? = nil
+    var concertJoinedBars: Set<Int>? = nil
     let best: Int
     let comparison: Bool
     let saved: Bool
@@ -32,28 +33,29 @@ struct GameResultView: View {
                 }
             }.accessibilityElement(children: .ignore).accessibilityLabel("這次得到 \(stars) 顆星")
                 .accessibilityIdentifier("practiceStars")
-            if let concertFriends {
-                let count = min(max(concertFriends, 0), DrummerConcertProgress.friends.count)
+            if let joinedSet = Self.resolvedJoinedBars(joinedBars: concertJoinedBars, fallbackCount: concertFriends) {
+                let count = joinedSet.count
+                let allJoined = count == ForestBandMember.allCases.count
                 Group {
                     if concertTheme {
                         VStack(spacing: 12) {
-                            Text(count == 0 ? "森林朋友等著和你一起演奏！" : "太棒了！森林朋友來一起演奏！")
+                            Text(Self.concertHeadline(for: joinedSet))
                                 .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             Text("森林朋友 \(count)/4 加入了音樂會")
                                 .font(.subheadline).foregroundStyle(ConcertStageTheme.muted)
                                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 12) { friendItems(count) }
-                                VStack(spacing: 12) { friendItems(count) }
+                                HStack(spacing: 12) { friendItems(joinedSet) }
+                                VStack(spacing: 12) { friendItems(joinedSet) }
                             }
                         }.padding(16).frame(maxWidth: .infinity)
                             .background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 20))
-                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(ConcertStageTheme.border, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(allJoined ? ConcertStageTheme.gold.opacity(0.75) : ConcertStageTheme.border, lineWidth: allJoined ? 1.5 : 1))
                     } else {
                         VStack(spacing: 8) {
                             HStack(spacing: 12) {
                                 ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
-                                    let joined = member.rawValue < count
+                                    let joined = joinedSet.contains(member.rawValue)
                                     if let uiImage = UIImage(named: Self.friendBadgeAssetName(for: member, joined: joined)) {
                                         ZStack {
                                             Image(uiImage: uiImage).resizable().scaledToFit()
@@ -100,13 +102,28 @@ struct GameResultView: View {
             }
         }.foregroundStyle(concertTheme ? ConcertStageTheme.ink : BeatLabStyle.ink).padding(.vertical, 16)
     }
+    static func resolvedJoinedBars(joinedBars: Set<Int>?, fallbackCount: Int?) -> Set<Int>? {
+        if let joinedBars { return Set(joinedBars.filter { (0..<ForestBandMember.allCases.count).contains($0) }) }
+        if let fallbackCount {
+            let count = min(max(fallbackCount, 0), ForestBandMember.allCases.count)
+            return Set(0..<count)
+        }
+        return nil
+    }
+
+    static func concertHeadline(for joinedBars: Set<Int>) -> String {
+        if joinedBars.isEmpty { return "森林朋友等著和你一起演奏！" }
+        if joinedBars.count == ForestBandMember.allCases.count { return "森林樂團全員大合奏完成！" }
+        return "太棒了！森林朋友來一起演奏！"
+    }
+
     static func friendBadgeAssetName(for member: ForestBandMember, joined: Bool) -> String {
         joined ? member.happyAssetName : member.baseAssetName
     }
 
-    @ViewBuilder private func friendItems(_ count: Int) -> some View {
+    @ViewBuilder private func friendItems(_ joinedSet: Set<Int>) -> some View {
         ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
-            let joined = member.rawValue < count
+            let joined = joinedSet.contains(member.rawValue)
             let assetName = Self.friendBadgeAssetName(for: member, joined: joined)
             VStack(spacing: 5) {
                 ZStack {
