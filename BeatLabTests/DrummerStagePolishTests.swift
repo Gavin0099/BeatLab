@@ -6,6 +6,39 @@ import BeatLabCore
 
 @MainActor
 final class DrummerStagePolishTests: XCTestCase {
+    func testDecorativeSpotlightsAndFullBandGlowStayStrictlyAboveNoteLanes() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            let scene = DrummerRhythmScene(size: size)
+            scene.showActor = true
+            scene.concertState = { (0x0F, 1.0) }
+            scene.didMove(to: SKView()); scene.update(0)
+            let rigHeight = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let topY = max(66 + 110, size.height - (rigHeight + 18))
+            for index in 0..<2 {
+                let beam = try XCTUnwrap(scene.childNode(withName: "concert.beam.\(index)") as? SKShapeNode)
+                XCTAssertEqual(try XCTUnwrap(beam.path).boundingBox.minY, topY + 6, accuracy: 0.001)
+                XCTAssertEqual(beam.alpha, 0.24, accuracy: 0.001)
+            }
+            let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow") as? SKShapeNode)
+            XCTAssertGreaterThanOrEqual(glow.position.y + (try XCTUnwrap(glow.path)).boundingBox.minY, topY - 4)
+            for index in 0..<4 {
+                let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                let beam = try XCTUnwrap(friend.childNode(withName: "friend.beam") as? SKShapeNode)
+                XCTAssertGreaterThanOrEqual(friend.position.y + (try XCTUnwrap(beam.path)).boundingBox.minY, topY)
+            }
+            for (side, fraction) in [("left", CGFloat(0.25)), ("right", CGFloat(0.75))] {
+                let approach = try XCTUnwrap(scene.childNode(withName: "approach.\(side)"))
+                XCTAssertEqual(approach.position.x, size.width * fraction, accuracy: 0.001)
+                XCTAssertEqual(approach.position.y, 66, accuracy: 0.001)
+                let drum = try XCTUnwrap(scene.childNode(withName: "drum.\(side)") as? SKShapeNode)
+                let bounds = try XCTUnwrap(drum.path).boundingBox
+                XCTAssertEqual(bounds.midX, size.width * fraction, accuracy: 0.001)
+                XCTAssertEqual(bounds.minY, 14, accuracy: 0.001)
+                XCTAssertEqual(bounds.maxY, 66, accuracy: 0.001)
+            }
+        }
+    }
+
     func testConcertProgressRemainingPlaceholder() {
         let empty = DrummerConcertProgress(snapshot: nil, elapsed: 0)
         XCTAssertNil(empty.currentBarIndex)

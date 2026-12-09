@@ -136,8 +136,8 @@ final class DrummerRhythmScene: SKScene {
             let beam = CGMutablePath()
             let source = CGPoint(x: side == 0 ? -10 : size.width + 10, y: size.height + 10)
             beam.move(to: source)
-            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.30 : 0.50), y: hitY - 20))
-            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.50 : 0.70), y: hitY - 20))
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.14 : 0.48), y: topY + 6))
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.52 : 0.86), y: topY + 6))
             beam.closeSubpath()
             beams.append(shape(beam, fill: gold, name: "concert.beam.\(beams.count)", z: -8))
         }
@@ -146,8 +146,8 @@ final class DrummerRhythmScene: SKScene {
 
         let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
-        let glow = SKShapeNode(ellipseOf: CGSize(width: size.width * 0.9, height: rigHeight * 0.8))
-        glow.name = "concert.fullBandGlow"; glow.position = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54)
+        let glow = SKShapeNode(ellipseOf: CGSize(width: size.width * 0.9, height: min(rigHeight * 0.78, (size.height - topY) * 0.90)))
+        glow.name = "concert.fullBandGlow"; glow.position = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.50)
         glow.fillColor = gold.withAlphaComponent(0.45); glow.strokeColor = .clear; glow.zPosition = -6.5; glow.alpha = 0; addChild(glow)
         for member in ForestBandMember.allCases {
             let index = member.rawValue
@@ -159,8 +159,9 @@ final class DrummerRhythmScene: SKScene {
             pad.name = "friend.pad"; pad.position.y = -bandSize * 0.38; pad.fillColor = color.withAlphaComponent(0.18)
             pad.strokeColor = color.withAlphaComponent(0.40); pad.zPosition = -1.2; friend.addChild(pad)
             let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: bandSize * 0.95))
-            cone.addLine(to: CGPoint(x: -bandSize * 0.42, y: -bandSize * 0.42))
-            cone.addLine(to: CGPoint(x: bandSize * 0.42, y: -bandSize * 0.42)); cone.closeSubpath()
+            let beamBottomY = max(-bandSize * 0.42, (topY + 4) - friend.position.y)
+            cone.addLine(to: CGPoint(x: -bandSize * 0.42, y: beamBottomY))
+            cone.addLine(to: CGPoint(x: bandSize * 0.42, y: beamBottomY)); cone.closeSubpath()
             let beam = shape(cone, fill: color.withAlphaComponent(0.22), name: "friend.beam", z: -1.5, parent: friend)
             beam.isHidden = true
             let halo = SKShapeNode(circleOfRadius: bandSize * 0.46); halo.name = "friend.halo"
@@ -445,7 +446,7 @@ final class DrummerRhythmScene: SKScene {
         let allJoined = mask == 0x0F
         let energy = CGFloat(rawEnergy.isFinite ? min(1, max(0, rawEnergy)) : 0)
         childNode(withName: "concert.dimmer")?.alpha = 0.38 - energy * 0.30
-        for beam in beams { beam.alpha = 0.04 + energy * 0.16 + (allJoined ? 0.08 : 0) }
+        for beam in beams { beam.alpha = 0.04 + energy * 0.14 + (allJoined ? 0.06 : 0) }
         childNode(withName: "performerStage")?.alpha = 0.45 + energy * 0.35
         for (index, star) in stars.enumerated() {
             let twinkle = reduced ? 1 : 0.75 + 0.25 * sin(CGFloat(now) * 2 + CGFloat(index))
