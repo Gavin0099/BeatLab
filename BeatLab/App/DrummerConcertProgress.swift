@@ -6,6 +6,21 @@ import BeatLabCore
 struct DrummerConcertProgress: Equatable {
     /// Forest friends who join the band, one per completed bar.
     static let friends = ["三角龍", "翼龍", "甲龍", "長頸龍"]
+    /// Bar indices (0..<4) whose friend has joined.
+    let joinedBars: [Int]
+    /// Active bar (0..<4) currently in progress, if any.
+    let currentBarIndex: Int?
+    /// Accepted hits so far in `currentBarIndex`.
+    let currentBarAccepted: Int
+    /// Minimum accepted hits needed in `currentBarIndex` for the next friend (ceil 75%).
+    let currentBarRequired: Int
+    /// Remaining hits needed in `currentBarIndex` to earn the next friend.
+    var currentBarRemaining: Int { max(0, currentBarRequired - currentBarAccepted) }
+    /// Name of the forest friend waiting for `currentBarIndex`, if any.
+    var nextFriendName: String? {
+        guard let bar = currentBarIndex, Self.friends.indices.contains(bar) else { return nil }
+        return Self.friends[bar]
+    }
     /// Bars that have ended with enough accepted targets (C4 defines the rule).
     let friendsJoined: Int
     /// Bar index (0-based) of the most recent friend to join, if any.
@@ -17,6 +32,7 @@ struct DrummerConcertProgress: Equatable {
     init(snapshot: RhythmGameSnapshot?, elapsed: Double) {
         guard let snapshot, elapsed.isFinite, snapshot.bpm > 0,
               snapshot.epoch.isFinite, snapshot.alignment.isFinite else {
+            joinedBars = []; currentBarIndex = nil; currentBarAccepted = 0; currentBarRequired = 0
             friendsJoined = 0; lastJoinedBar = nil; energy = 0
             return
         }
@@ -26,6 +42,9 @@ struct DrummerConcertProgress: Equatable {
         let accepted = snapshot.accepted
         let targets = snapshot.targets.filter { $0.time.isFinite }
         var joined: [Int] = []
+        var activeBar: Int? = nil
+        var activeAccepted = 0
+        var activeRequired = 0
         for bar in 0..<Self.friends.count {
             let start = snapshot.epoch + countIn + Double(bar) * barDuration
             let barTargets = targets.filter {
@@ -35,11 +54,20 @@ struct DrummerConcertProgress: Equatable {
             let end = barTargets.map(\.time).max().map {
                 $0 + snapshot.alignment + TimingSession.matchingWindow
             } ?? (start + barDuration)
+            let barHits = barTargets.filter({ accepted.contains($0.id) }).count
             if now > end + 1e-10, !barTargets.isEmpty,
-               barTargets.filter({ accepted.contains($0.id) }).count * 4 >= barTargets.count * 3 {
+               barHits * 4 >= barTargets.count * 3 {
                 joined.append(bar)
+            } else if activeBar == nil, now <= end + 1e-10, !barTargets.isEmpty {
+                activeBar = bar
+                activeAccepted = barHits
+                activeRequired = (barTargets.count * 3 + 3) / 4
             }
         }
+        joinedBars = joined
+        currentBarIndex = activeBar
+        currentBarAccepted = activeAccepted
+        currentBarRequired = activeRequired
         friendsJoined = joined.count
         lastJoinedBar = joined.last
         let due = targets.filter {

@@ -159,3 +159,65 @@ struct HomeAdventureButtonStyle: ButtonStyle {
         BLPrimaryButtonBody(configuration: configuration)
     }
 }
+
+/// DRUM-04A shared night-concert design tokens for the drummer stage experience.
+/// Home, Metronome, and the formal journey remain on the warm-forest BeatLabStyle;
+/// the drummer concert flow (demo, play, pause, result) shares these tokens read-only.
+enum ConcertStageTheme {
+    static let skyTop = Color(red: 0.12, green: 0.11, blue: 0.24)
+    static let skyBottom = Color(red: 0.25, green: 0.16, blue: 0.32)
+    static let surface = Color(red: 0.17, green: 0.15, blue: 0.31)
+    static let surfaceElevated = Color(red: 0.22, green: 0.19, blue: 0.39)
+    static let border = Color.white.opacity(0.16)
+    static let ink = Color.white
+    static let muted = Color.white.opacity(0.74)
+    static let leftHand = Color(red: 0.20, green: 0.78, blue: 0.80)
+    static let rightHand = Color(red: 1.00, green: 0.55, blue: 0.26)
+    static let gold = Color(red: 1.00, green: 0.84, blue: 0.30)
+    static let goldInk = Color(red: 0.12, green: 0.11, blue: 0.22)
+    static let drumSkin = Color(red: 0.99, green: 0.95, blue: 0.84)
+    static let shadowInk = Color(red: 0.08, green: 0.07, blue: 0.14)
+
+    static let backgroundGradient = LinearGradient(
+        colors: [skyTop, skyBottom],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+}
+
+struct ConcertPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ConcertPrimaryButtonBody(configuration: configuration)
+    }
+}
+
+private struct ConcertPrimaryButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        configuration.label.font(BeatLabStyle.TypeScale.action).multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 24)
+            .padding(.horizontal, BeatLabStyle.Spacing.content).padding(.vertical, BeatLabStyle.Spacing.content)
+            .foregroundStyle(enabled ? ConcertStageTheme.goldInk : ConcertStageTheme.muted)
+            .background(enabled ? ConcertStageTheme.gold : ConcertStageTheme.surfaceElevated,
+                        in: RoundedRectangle(cornerRadius: BeatLabStyle.Radius.primary, style: .continuous))
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+    }
+}
+
+struct ConcertSecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(BeatLabStyle.TypeScale.secondaryAction).multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 22)
+            .padding(.horizontal, BeatLabStyle.Spacing.regular).padding(.vertical, BeatLabStyle.Spacing.regular)
+            .foregroundStyle(enabled ? ConcertStageTheme.ink : ConcertStageTheme.muted)
+            .background(ConcertStageTheme.surfaceElevated,
+                        in: RoundedRectangle(cornerRadius: BeatLabStyle.Radius.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: BeatLabStyle.Radius.control, style: .continuous)
+                .stroke(ConcertStageTheme.border, lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
