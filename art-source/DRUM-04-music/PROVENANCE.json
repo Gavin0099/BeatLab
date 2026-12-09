@@ -1,0 +1,134 @@
+{
+  "generator": "art-source/DRUM-04-music/synthesize_candidates.py",
+  "provenance": "Original procedural mathematical synthesis; no third-party samples or AI music APIs.",
+  "files": [
+    {
+      "path": "candidate_a_forest_xylophone.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.118255615234375,
+      "rms": 0.024251916832214105,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "2a578fadf8437002b743e1bfd9429baee36ad34df7dc00ed51c3a0f2995a2deb"
+    },
+    {
+      "path": "stems/candidate_a_melody.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.0577392578125,
+      "rms": 0.017525861614444634,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "2b1d7f5507e6be170c7e142b8ecab36e4f696c490a3194ce0a7f98539a6ab5c0"
+    },
+    {
+      "path": "stems/candidate_a_bass.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.04302978515625,
+      "rms": 0.009479809040219897,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "091df35fd235b8f034fe2b4c89df4726dda9401d75dd4184453fcf0b0cfbaeda"
+    },
+    {
+      "path": "stems/candidate_a_chords.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.028839111328125,
+      "rms": 0.01132212380136372,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "8c5cca6af22250c51c5ca60a8cc8d6268b3e88da813b0eedd4f3cc1d7ed28b77"
+    },
+    {
+      "path": "stems/candidate_a_groove.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.00836181640625,
+      "rms": 0.0004295772155609412,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "f4a9cd0fcd462f19af2385666f629a352ab235c511a68daefd722b850cca9219"
+    },
+    {
+      "path": "candidate_a_demo_1bar.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 4.0,
+      "frames": 192000,
+      "peak": 0.118255615234375,
+      "rms": 0.024664749518776934,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "8783be4c760742560cfcd11e42362986fd5452b105ec02e8747787310d8ee858"
+    },
+    {
+      "path": "candidate_b_dino_parade.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.112060546875,
+      "rms": 0.02602037761219944,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "c22e7316040836cf7d94ceb2408b2e53797086825c51ba2162d939e50994bf98"
+    },
+    {
+      "path": "candidate_c_starlight_concert.wav",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "frames": 768000,
+      "peak": 0.125457763671875,
+      "rms": 0.025553874655465447,
+      "dc_offset": 0.0,
+      "loop_boundary_amplitude": [
+        0.0,
+        0.0
+      ],
+      "sha256": "fd1ab0322a492822b546fa52800a2723c24aaf8f2c2c9bbaedcd3d2920502d46"
+    }
+  ]
+}
