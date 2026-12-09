@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-09 owner 實機試玩 TestFlight Build 18（`0.1.0 (18)`，凍結基準 `b486d2c`，[DRUM-03](docs/slices/DRUM-03.md)）後回饋新版六部件骨架恐龍「比之前好很多」，授權進入 **[DRUM-04](docs/slices/DRUM-04.md) — 鼓手舞台完整體驗打磨**（`DRUM-04A～H`）：凍結 Build 18 基準與共用 `ConcertStageTheme` 設計語言，平行推進全螢幕夜間舞台 UI（04B）、SpriteKit 角色與演出回饋（04C）、原創 60 BPM 森林木琴樂團伴奏素材（04D）、重用 `BLDSPSetPracticeBed` 的 L2 音訊伴奏整合（04E）、前後流程與結算統一（04F），整合回歸與 Release 候選建置（04G），最後與 Build 18 進行真機與兒童 Experience Gate 比較（04H）。正式九關、DSP／Core 判分與存檔規則不變；素材商用授權與 GX-05 仍待驗收。
+2026-12-09 owner 實機試玩 TestFlight Build 18（`0.1.0 (18)`，凍結基準 `b486d2c`，[DRUM-03](docs/slices/DRUM-03.md)）後回饋新版六部件骨架恐龍「比之前好很多」，授權進入 **[DRUM-04](docs/slices/DRUM-04.md) — 鼓手舞台完整體驗打磨**（`DRUM-04A～H`）：已完成 `DRUM-04A`（`6ba152b`）與 5 個獨立 worktree 平行實作（`04B` `32b5cb4`、`04C` `a73d0b6`、`04D` `71c9ce4`、`04E` `2142a5c`、`04F` `3c2f0a9`）及 `DRUM-04G` 整合回歸（Core 59/59、App 160/161 修正舊 `topY` 後聚焦 32/32 PASS、鼓手 UI 3/3 PASS、Release `0.1.0 (19)` 封存並上傳內部 TestFlight）。正式九關、DSP／Core 判分與存檔規則不變；`DRUM-04H`（Build 18 vs 19 真機與兒童 GX-05 對照）及恐龍素材商用授權仍待驗收。
 
 2026-12-09 owner 指示：後續產品開發以 `product-alpha` 線為基準（新分支 `product-alpha/drummer-stage`），合入 `codex/bl-001-app-foundation` 的 AI Governance 更新（pin 3c8c22d、validators、version manifest、CI）與 Issue #5 GX-01 playbook／GX-02 基準（細節見該分支 PLAN D15～D18）。治理額外工作暫停。[DRUM-01](docs/slices/DRUM-01.md) 已實作並以 build 16 安裝 owner iPhone，待 owner 試玩 GO／FIX／STOP。原目標：把第三關恐龍鼓手做成一個完整、好玩、有視覺與打擊回饋的關卡並裝到手機；通過 owner 方向確認後才推到其他九關。GX-02：build 15 已重建、安裝，owner 手機一輪正常。G2 兒童驗收仍保留。
 

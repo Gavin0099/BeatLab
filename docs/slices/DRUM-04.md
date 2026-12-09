@@ -41,4 +41,22 @@ Orchestrator（Antigravity）先於 `DRUM-04A` 凍結 Build 18、共用設計 to
 - **驗證**：`swift test`（Core 59/59）、`BeatLabTests` 完整套件（含新增 `DrummerAccompanimentTests`、`DrummerStagePolishTests`、更新後 `DrummerRigTests`）、`BeatLabUITests` 鼓手 3 項與既有失敗對照、Release `BeatLab.xcarchive`（Build 19）＋ `Assets.car`／離線音訊峰值／無爆音檢查＋內部 TestFlight「本人試玩」分發驗證。
 - **回退**：各包獨立 branch／commit，整合前可獨立捨棄單一工作包；Build 18（`b486d2c` 與 TestFlight `0.1.0 (18)`）全程保留可隨時回退與對照。
 
-Status：IN_PROGRESS（DRUM-04A 基準凍結完成，進入 B～F 平行實作）
+## DRUM-04G 整合與驗證結果（2026-12-09）
+
+- **基準與平行實作（獨立 worktree，0 檔案重疊，皆經 `model_select_dispatch --dry-run --platform codex` 路由 `T2 / gpt-6.1-terra / medium`）**：
+  - Build 18 凍結基準：`b486d2c`；`DRUM-04A` 共用設計 tokens／進度投影／契約：`6ba152b`
+  - `DRUM-04B`（UI Shell／HUD／暫停面板）：`32b5cb4`
+  - `DRUM-04C`（SpriteKit 比例／響應式雙側小鼓／森林朋友演出）：`a73d0b6`
+  - `DRUM-04D`（3 首 60 BPM 4/4 原創伴奏候選＋A 四軌分軌＋1 小節示範＋`PROVENANCE.json`）：`71c9ce4`
+  - `DRUM-04E`（L2 音訊伴奏同步整合，重用 `BLDSPSetPracticeBed`，0 改動 `Sources/BeatLabDSP` 與 `Sources/BeatLabCore`）：`2142a5c`
+  - `DRUM-04F`（夜間音樂會準備／結算／恐龍慶祝／四位森林朋友卡片）：`3c2f0a9`
+  - `DRUM-04G`（目視檢查修正示範文字位置與深色結算頁導覽／提示對比、對齊 `RhythmPrototypeTests` `topY` 預期）：`670cbdd`、`7397ac5`
+- **禁止修改邊界確認**：`git diff b486d2c` 對 `Sources/`、`PracticeGroove.swift`、`CountVoice.swift`、`DrummerDemoAudio.swift`、`HomeView.swift`、`MetronomeView.swift`、其他場景與治理檔案皆為 **0 變動**。
+- **本機驗證（iPhone 17 模擬器）**：
+  - Core：`swift test` **59/59 PASS**（0 failures）。
+  - App 完整套件：`BeatLabTests` 初跑 **160/161 PASS**（唯一失敗為既有 `RhythmPrototypeTests.testDrummerNotesPreviewAtRealFixedStrikeAndExpireWithoutScoring` 沿用舊固定 `topY = 278`，原始失敗紀錄保留於 `TestResults/DRUM-04-TF/xcodebuild_unit_full.log`）；對齊為新響應式 `topY = 258`（保留 `0.0001` 精準度）後，重驗 `RhythmPrototypeTests`（15/15）＋`DrummerRigTests`（9/9）＋`DrummerStagePolishTests`（5/5）＋`DrummerAccompanimentTests`（3/3）共 **32/32 PASS**。
+  - 鼓手單元聚焦（8 套件）：**29/29 PASS**；鼓手 UI 測試：**3/3 PASS**；並實際目視檢視 7 張 iPhone 17 模擬器實景截圖（保存於 `TestResults/DRUM-04-TF/ui_screenshots/`）。
+  - Release 封存與上傳：`0.1.0 (19)`（`com.gavin0099.beatlab` / `拍拍冒險`）封存成功、`Assets.car` 6/6 `DrumDino*` 與 `PrivacyInfo.xcprivacy` 驗證通過，已透過 `xcodebuild -exportArchive -allowProvisioningUpdates`（`testFlightInternalTestingOnly = true`）上傳成功。
+- **未驗收項目（`DRUM-04H`）**：實體 iPhone 上 Build 18 vs Build 19 的 UI 一致性、音樂伴奏聽感／同步、敲擊手感、60 FPS、兒童理解度與重玩意願（GX-05 Experience Gate），以及 DRUM-03 恐龍美術素材的 App Store 商用授權條款均待實機與 owner 確認（DRUM-04D 伴奏為本機純數學離線合成原創音訊，無第三方版權取樣）。
+
+Status：IMPLEMENTED_AND_UPLOADED_PENDING_OWNER_TRIAL（DRUM-04A～G 完成，待 DRUM-04H 真機與兒童對照驗收）
