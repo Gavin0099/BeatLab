@@ -23,6 +23,10 @@ struct PracticeView: View {
     @State private var hasAppeared = false
     @AccessibilityFocusState private var resultFocused: Bool
 
+    private var isDrummerConcertFlow: Bool {
+        practice.presentation == .drummer && practice.phase != .idle && !practice.isCalibrating
+    }
+
     private var phaseContent: some View {
         Group {
         if (practice.phase == .demo || practice.phase == .playing || practice.phase == .paused || (practice.phase == .preparing && practice.isResuming)) && !practice.isCalibrating, let lesson = practice.selected {
@@ -45,10 +49,18 @@ struct PracticeView: View {
                     case .paused, .demo:
                         EmptyView()
                     case .preparing:
-                        BLCard {
+                        if isDrummerConcertFlow {
                             VStack(spacing: 20) {
-                                ProgressView("準備拍子，馬上開始…").frame(maxWidth: .infinity)
-                                Button("取消這次練習") { practice.cancel(audio: audio); showingJourney = true }.buttonStyle(BLSecondaryButtonStyle())
+                                ProgressView("森林音樂會準備中…").tint(ConcertStageTheme.gold).frame(maxWidth: .infinity)
+                                Button("取消這次練習") { practice.cancel(audio: audio); showingJourney = true }
+                                    .buttonStyle(ConcertSecondaryButtonStyle())
+                            }.padding(20).background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 20))
+                        } else {
+                            BLCard {
+                                VStack(spacing: 20) {
+                                    ProgressView("準備拍子，馬上開始…").frame(maxWidth: .infinity)
+                                    Button("取消這次練習") { practice.cancel(audio: audio); showingJourney = true }.buttonStyle(BLSecondaryButtonStyle())
+                                }
                             }
                         }
                     case .playing:
@@ -77,7 +89,12 @@ struct PracticeView: View {
         }
     }
     var body: some View {
-        phaseContent.background(BeatLabStyle.canvas).foregroundStyle(BeatLabStyle.ink)
+        phaseContent
+            .background {
+                if isDrummerConcertFlow { ConcertStageTheme.backgroundGradient.ignoresSafeArea() }
+                else { BeatLabStyle.canvas.ignoresSafeArea() }
+            }
+            .foregroundStyle(isDrummerConcertFlow ? ConcertStageTheme.ink : BeatLabStyle.ink)
         .onChange(of: practice.phase) { phase in
             hopTask?.cancel(); hopTask = nil; hopHeight = 0
             if phase == .preparing || phase == .idle { jump = RhythmJumpPresentation(); reward = RhythmRewardPresentation() }
@@ -362,18 +379,20 @@ struct PracticeView: View {
                         }
                     }
                     if practice.mode == .standard { calibrationPanel }
-                    BLCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("恐龍鼓手 · 20 秒試玩").font(.headline)
-                            Text("第三關原譜：右手連續八分音符。音符抵達鼓面就敲，恐龍陪你演奏；只判時機，不判實際手別。試玩不保存進度。").font(.subheadline)
-                            if let lesson = practice.lessons.dropFirst(2).first {
-                                Button("試玩鼓手舞台") {
-                                    showSettings = false; showingJourney = false
-                                    practice.startDrummerDemo(lesson, audio: audio)
-                                }.buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("comparison.eighth.drummer")
-                            }
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("恐龍鼓手 · 20 秒試玩", systemImage: "music.mic").font(.headline)
+                            .foregroundStyle(ConcertStageTheme.gold)
+                        Text("森林木琴樂團陪伴恐龍鼓手演奏第三關原譜：右手連續八分音符。音符抵達鼓面就敲；只判時機，不判實際手別。試玩不保存進度。")
+                            .font(.subheadline).foregroundStyle(ConcertStageTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let lesson = practice.lessons.dropFirst(2).first {
+                            Button("試玩鼓手舞台") {
+                                showSettings = false; showingJourney = false
+                                practice.startDrummerDemo(lesson, audio: audio)
+                            }.buttonStyle(ConcertPrimaryButtonStyle()).accessibilityIdentifier("comparison.eighth.drummer")
                         }
-                    }
+                    }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(ConcertStageTheme.backgroundGradient, in: RoundedRectangle(cornerRadius: 20))
                     #if DEBUG
                     BLCard {
                         VStack(alignment: .leading, spacing: 12) {
@@ -819,6 +838,7 @@ struct PracticeView: View {
             else {
                 GameResultView(celebration: gameCelebration, title: practice.isComparison ? "這段節奏完成了" : practice.stars > 0 ? "節奏挑戰成功！" : "再聽一次，再試一次！",
                     summary: summary, stars: practice.stars,
+                    concertTheme: practice.presentation == .drummer,
                     concertFriends: practice.presentation == .drummer ? DrummerConcertProgress(snapshot: practice.gameSnapshot, elapsed: practice.elapsed).friendsJoined : nil,
                     best: practice.progress.results[practice.selected?.id ?? ""]?.stars ?? 0,
                     comparison: practice.isComparison, saved: practice.resultSaved, saveFailed: practice.needsSaveRetry,
@@ -836,10 +856,15 @@ struct PracticeView: View {
     }
     private var gameCelebration: AnyView {
         if practice.presentation == .drummer {
-            return AnyView(HStack(spacing: 16) {
-                Image("HomeDinosaur").resizable().scaledToFit().frame(width: 96, height: 112).accessibilityHidden(true)
-                Text(practice.stars > 0 ? "小島聽見你的節奏了！" : "恐龍陪你，再聽一次。")
-                    .font(.headline).fixedSize(horizontal: false, vertical: true)
+            return AnyView(VStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(ConcertStageTheme.gold.opacity(0.18)).frame(width: 150, height: 150).blur(radius: 12)
+                    ForEach(["DrumDinoBody", practice.stars > 0 ? "DrumDinoHeadHappy" : "DrumDinoHead", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
+                        Image(asset).resizable().scaledToFit()
+                    }.frame(width: 160, height: 160)
+                }.accessibilityHidden(true)
+                Text(practice.stars > 0 ? "森林音樂會太棒了！" : "恐龍陪你，再試一次！")
+                    .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity).padding(.vertical, 12))
         }
         return AnyView(EggMissionScene(theme: missionTheme, elapsed: practice.elapsed,
@@ -976,8 +1001,18 @@ struct PracticeView: View {
             .accessibilityElement(children: .combine)
     }
     private func technicalSummary(_ summary: TimingSummary) -> some View {
-        BLCard {
-            DisclosureGroup("查看這次練習細節") {
+        Group {
+            if isDrummerConcertFlow {
+                technicalDetails(summary).padding(20)
+                    .background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(ConcertStageTheme.border, lineWidth: 1))
+            } else {
+                BLCard { technicalDetails(summary) }
+            }
+        }
+    }
+    private func technicalDetails(_ summary: TimingSummary) -> some View {
+        DisclosureGroup("查看這次練習細節") {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("漏拍 \(summary.missedCount) · 多打 \(summary.extraCount)")
                     if practice.calibrated, let mae = summary.meanAbsoluteError,
@@ -988,9 +1023,8 @@ struct PracticeView: View {
                     if let json = practice.diagnosticJSON {
                         ShareLink(item: json) { Label("匯出這次練習資料", systemImage: "square.and.arrow.up") }.frame(minHeight: 44)
                     }
-                }.font(.subheadline).foregroundStyle(BeatLabStyle.muted).padding(.top, 14)
+                }.font(.subheadline).foregroundStyle(isDrummerConcertFlow ? ConcertStageTheme.muted : BeatLabStyle.muted).padding(.top, 14)
             }.font(.headline)
-        }
     }
     private var calibrationPanel: some View {
         BLCard {

@@ -7,6 +7,7 @@ struct GameResultView: View {
     let summary: TimingSummary
     let stars: Int
     /// DRUM-02 (C), C4 renders: forest friends who joined; nil outside the drummer stage.
+    var concertTheme: Bool = false
     var concertFriends: Int? = nil
     let best: Int
     let comparison: Bool
@@ -21,50 +22,91 @@ struct GameResultView: View {
     var body: some View {
         VStack(spacing: 20) {
             celebration
-            Text(title).font(.system(.title, design: .rounded).bold()).multilineTextAlignment(.center)
+            Text(title).font(.system(.title, design: .rounded).bold()).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("practiceSummary")
             HStack(spacing: 12) {
                 ForEach(0..<3, id: \.self) { index in
                     Image(systemName: index < stars ? "star.fill" : "star")
-                        .font(.largeTitle).foregroundStyle(index < stars ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                        .font(.largeTitle).foregroundStyle(index < stars ? (concertTheme ? ConcertStageTheme.gold : BeatLabStyle.rhythmYellow) : (concertTheme ? ConcertStageTheme.muted : BeatLabStyle.muted))
                 }
             }.accessibilityElement(children: .ignore).accessibilityLabel("這次得到 \(stars) 顆星")
                 .accessibilityIdentifier("practiceStars")
             if let concertFriends {
                 let count = min(max(concertFriends, 0), DrummerConcertProgress.friends.count)
-                VStack(spacing: 8) {
-                    HStack(spacing: 12) {
-                        ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
-                            Image(systemName: index < count ? "person.fill" : "person")
-                                .foregroundStyle(index < count ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                Group {
+                    if concertTheme {
+                        VStack(spacing: 12) {
+                            Text(count == 0 ? "森林朋友等著和你一起演奏！" : "太棒了！森林朋友來一起演奏！")
+                                .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            Text("森林朋友 \(count)/4 加入了音樂會")
+                                .font(.subheadline).foregroundStyle(ConcertStageTheme.muted)
+                                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) { friendItems(count) }
+                                VStack(spacing: 12) { friendItems(count) }
+                            }
+                        }.padding(16).frame(maxWidth: .infinity)
+                            .background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 20))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(ConcertStageTheme.border, lineWidth: 1))
+                    } else {
+                        VStack(spacing: 8) {
+                            HStack(spacing: 12) {
+                                ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
+                                    Image(systemName: index < count ? "person.fill" : "person")
+                                        .foregroundStyle(index < count ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                                }
+                            }.font(.title2)
+                            Text(count == 0 ? "森林朋友還在等你的鼓聲" : "森林朋友 \(count)/4 加入了音樂會")
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                    }.font(.title2)
-                    Text(count == 0 ? "森林朋友還在等你的鼓聲" : "森林朋友 \(count)/4 加入了音樂會")
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("森林朋友 \(count) 位加入了音樂會，共 4 位")
                 .accessibilityIdentifier("concertFriends")
             }
             Text(comparison ? "比較試玩 · 星星不保存" : saveFailed ? "成績等待保存" : saved ? (stars > 0 ? "星星已保存 · 最佳 \(best) 星" : "這次已記錄，再挑戰一次") : "這次沒有保存")
-                .font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                .font(.subheadline).foregroundStyle(concertTheme ? ConcertStageTheme.muted : BeatLabStyle.muted)
+                .fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack { stats }
                 VStack { stats }
-            }.padding(16).background(BeatLabStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-            Text(advice).multilineTextAlignment(.center).font(.headline)
+            }.padding(16).background(concertTheme ? ConcertStageTheme.surface : BeatLabStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(concertTheme ? ConcertStageTheme.border : Color.clear, lineWidth: 1))
+            Text(advice).multilineTextAlignment(.center).font(.headline).fixedSize(horizontal: false, vertical: true)
             if saveFailed {
-                Button("重試保存", action: retrySave).buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("retryProgressSave")
+                primaryButton("重試保存", action: retrySave).accessibilityIdentifier("retryProgressSave")
                 Button("不保存，離開結果", action: discard).frame(minHeight: 44).accessibilityIdentifier("discardProgress")
             } else {
                 if let next {
-                    Button(comparison ? "試玩下一段" : "挑戰下一關", action: next).buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("nextLesson")
+                    primaryButton(comparison ? "試玩下一段" : "挑戰下一關", action: next).accessibilityIdentifier("nextLesson")
                 }
-                Button("再挑戰一次", action: retry).buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("retryLesson")
-                Button("回到關卡", action: journey).buttonStyle(BLSecondaryButtonStyle()).accessibilityIdentifier("returnToJourney")
+                primaryButton("再挑戰一次", action: retry).accessibilityIdentifier("retryLesson")
+                secondaryButton("回到關卡", action: journey).accessibilityIdentifier("returnToJourney")
             }
-        }.foregroundStyle(BeatLabStyle.ink).padding(.vertical, 16)
+        }.foregroundStyle(concertTheme ? ConcertStageTheme.ink : BeatLabStyle.ink).padding(.vertical, 16)
+    }
+    @ViewBuilder private func friendItems(_ count: Int) -> some View {
+        ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
+            VStack(spacing: 5) {
+                Image(systemName: index < count ? "person.fill" : "person")
+                    .font(.title2)
+                    .foregroundStyle(index < count ? [ConcertStageTheme.gold, ConcertStageTheme.leftHand, ConcertStageTheme.rightHand, ConcertStageTheme.gold][index] : ConcertStageTheme.muted.opacity(0.55))
+                    .frame(width: 44, height: 44)
+                    .background(index < count ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.5), in: Circle())
+                Text(DrummerConcertProgress.friends[index]).font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }.frame(maxWidth: .infinity)
+        }
+    }
+    @ViewBuilder private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+        if concertTheme { Button(title, action: action).buttonStyle(ConcertPrimaryButtonStyle()) }
+        else { Button(title, action: action).buttonStyle(BLPrimaryButtonStyle()) }
+    }
+    @ViewBuilder private func secondaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+        if concertTheme { Button(title, action: action).buttonStyle(ConcertSecondaryButtonStyle()) }
+        else { Button(title, action: action).buttonStyle(BLSecondaryButtonStyle()) }
     }
     @ViewBuilder private var stats: some View {
         metric("命中", "\(summary.matched.count)/\(summary.targetCount)")
@@ -74,7 +116,7 @@ struct GameResultView: View {
     private func metric(_ label: String, _ value: String) -> some View {
         VStack(spacing: 4) {
             Text(value).font(.title2.bold()).monospacedDigit()
-            Text(label).font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+            Text(label).font(.subheadline).foregroundStyle(concertTheme ? ConcertStageTheme.muted : BeatLabStyle.muted)
         }.frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }
 }
