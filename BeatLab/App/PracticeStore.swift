@@ -31,6 +31,7 @@ final class PracticeStore: ObservableObject {
     /// DRUM-02 (A): the dinosaur's demo bar before the judged run (C2).
     @Published private(set) var demo: DrummerDemoTiming?
     @Published private(set) var demoElapsed: Double = 0
+    private var lastDrummerAudioMask: UInt8 = 0
     private var audioObservation: AnyCancellable?
     private var projection: PracticeTransportProjection?
     private var frozenElapsed: Double?
@@ -143,6 +144,7 @@ final class PracticeStore: ObservableObject {
         playDemo(lesson, audio: audio)
     }
     private func playDemo(_ lesson: Lesson, audio: MetronomeAudio) {
+        audio.stopDrummerFinale()
         generation += 1; task?.cancel(); task = nil
         guard let timing = demoPlayer(audio, lesson.pattern.steps, lesson.pattern.stepsPerBeat, lesson.bpm) else {
             demo = nil; demoElapsed = 0; demoAudio = nil
@@ -182,6 +184,7 @@ final class PracticeStore: ObservableObject {
         begin(audio: audio, bpm: 60)
     }
     private func begin(audio: MetronomeAudio, bpm: Int) {
+        lastDrummerAudioMask = 0
         projection = nil; frozenElapsed = nil; isResuming = false; pressedStroke = nil; pressSerial = 0
         feedbackAudio = nil
         generation += 1; task?.cancel()
@@ -238,6 +241,12 @@ final class PracticeStore: ObservableObject {
             let host = Self.now()
             let time = projection?.logicalTime(at: host) ?? (projection == nil ? host : epoch + elapsed)
             elapsed = presentationElapsed(at: host)
+            if presentation == .drummer && !isCalibrating {
+                let mask = DrummerConcertProgress(snapshot: gameSnapshot, elapsed: elapsed).joinedMask
+                if mask != lastDrummerAudioMask {
+                    lastDrummerAudioMask = mask; audio.updateDrummerBandMask(mask)
+                }
+            }
             if let projection, host >= projection.resumeHost { isResuming = false }
             if time >= endTime { finish(audio: audio); return }
             try? await Task.sleep(nanoseconds: 30_000_000)
@@ -313,6 +322,7 @@ final class PracticeStore: ObservableObject {
     }
     var liveSummary: TimingSummary? { session?.summary }
     func cancel(audio: MetronomeAudio, message: String? = nil) {
+        lastDrummerAudioMask = 0
         if phase == .demo { demoAudio?.stopDrummerDemo() }
         demoAudio = nil; demo = nil; demoElapsed = 0
         audioObservation = nil
@@ -325,6 +335,9 @@ final class PracticeStore: ObservableObject {
     private func finish(audio: MetronomeAudio) {
         feedbackAudio = nil
         guard let session else { cancel(audio: audio); return }
+        let finalDrummerMask: UInt8 = presentation == .drummer && !isCalibrating
+            ? DrummerConcertProgress(snapshot: gameSnapshot, elapsed: endTime - epoch).joinedMask : 0
+        lastDrummerAudioMask = 0
         audio.stop(); restoreOptions(audio)
         summary = session.summary; phase = .finished
         if isCalibrating {
@@ -339,13 +352,18 @@ final class PracticeStore: ObservableObject {
             } catch { notice = "這次跟拍不夠穩定，校正未保存。準備好後再試一次。" }
         } else if let selected {
             stars = selected.stars(session.summary)
-            if isComparison { resultSaved = false; needsSaveRetry = false; notice = "比較試玩不保存星星或解鎖。"; return }
+            if isComparison {
+                resultSaved = false; needsSaveRetry = false; notice = "比較試玩不保存星星或解鎖。"
+                if finalDrummerMask != 0 { _ = audio.playDrummerFinale(mask: finalDrummerMask) }
+                return
+            }
             var next = progress; next.record(selected, summary: session.summary)
             resultSaved = save(next)
             if !resultSaved { pendingProgress = next; needsSaveRetry = true }
             else { notice = nil }
             self.selected = lessons.first { $0.id == selected.id } ?? selected
         }
+        if finalDrummerMask != 0 { _ = audio.playDrummerFinale(mask: finalDrummerMask) }
     }
     private func restoreOptions(_ audio: MetronomeAudio) {
         guard let options = savedOptions else { return }; savedOptions = nil

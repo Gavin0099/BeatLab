@@ -4,6 +4,7 @@ import AudioToolbox
 import Combine
 import UIKit
 import Darwin
+import os.lock
 import BeatLabCore
 import BeatLabDSP
 
@@ -16,6 +17,76 @@ final class RenderKernel: @unchecked Sendable {
     deinit { BLDSPDestroy(pointer) }
 }
 
+/// Render-owned gain state; control updates never wait on the audio thread.
+final class DrummerStemMixer: @unchecked Sendable {
+    private let basePtr: UnsafeMutablePointer<Float>
+    private let stem0: UnsafeMutablePointer<Float>
+    private let stem1: UnsafeMutablePointer<Float>
+    private let stem2: UnsafeMutablePointer<Float>
+    private let stem3: UnsafeMutablePointer<Float>
+    let frameCount: Int
+    let startFrame: Int64
+    let boundaryFrames: Int64
+    let rampFrames: Float
+    private var lock = os_unfair_lock()
+    private var requestedMask: UInt8 = 0
+    private var requestedGain: Float
+    private var cachedMask: UInt8 = 0
+    private var cachedGain: Float
+    private var committedMask: UInt8 = 0
+    private var stemGains: (Float, Float, Float, Float) = (0, 0, 0, 0)
+
+    init(stems: DrummerBandStems, startFrame: Int64, gain: Float) {
+        frameCount = stems.base.count
+        self.startFrame = startFrame
+        boundaryFrames = max(1, Int64((stems.sampleRate * 0.5).rounded()))
+        rampFrames = max(1, Float((stems.sampleRate * 0.025).rounded()))
+        let initialGain = gain.isFinite ? min(1, max(0, gain)) : 0
+        requestedGain = initialGain; cachedGain = initialGain
+        let count = stems.base.count
+        func copy(_ samples: [Float]) -> UnsafeMutablePointer<Float> {
+            let ptr = UnsafeMutablePointer<Float>.allocate(capacity: count)
+            samples.withUnsafeBufferPointer { ptr.initialize(from: $0.baseAddress!, count: count) }
+            return ptr
+        }
+        basePtr = copy(stems.base)
+        stem0 = copy(stems.stems[0])
+        stem1 = copy(stems.stems[1])
+        stem2 = copy(stems.stems[2])
+        stem3 = copy(stems.stems[3])
+    }
+    deinit {
+        for ptr in [basePtr, stem0, stem1, stem2, stem3] {
+            ptr.deinitialize(count: frameCount); ptr.deallocate()
+        }
+    }
+    func setMask(_ mask: UInt8) {
+        os_unfair_lock_lock(&lock); requestedMask = mask & 0x0f; os_unfair_lock_unlock(&lock)
+    }
+    func setGain(_ gain: Float) {
+        os_unfair_lock_lock(&lock); requestedGain = gain.isFinite ? min(1, max(0, gain)) : 0; os_unfair_lock_unlock(&lock)
+    }
+    func mix(into output: UnsafeMutablePointer<Float>, startFrame renderStart: Int64, count: UInt32) {
+        if os_unfair_lock_trylock(&lock) {
+            cachedMask = requestedMask; cachedGain = requestedGain
+            os_unfair_lock_unlock(&lock)
+        }
+        let step = 1 / rampFrames
+        for i in 0..<Int(count) {
+            let frame = renderStart + Int64(i)
+            guard frame >= startFrame, frame - startFrame < Int64(frameCount) else { continue }
+            let offset = Int(frame - startFrame)
+            if committedMask != cachedMask && (frame - startFrame) % boundaryFrames == 0 { committedMask = cachedMask }
+            stemGains.0 = committedMask & 1 != 0 ? min(1, stemGains.0 + step) : max(0, stemGains.0 - step)
+            stemGains.1 = committedMask & 2 != 0 ? min(1, stemGains.1 + step) : max(0, stemGains.1 - step)
+            stemGains.2 = committedMask & 4 != 0 ? min(1, stemGains.2 + step) : max(0, stemGains.2 - step)
+            stemGains.3 = committedMask & 8 != 0 ? min(1, stemGains.3 + step) : max(0, stemGains.3 - step)
+            let bed = basePtr[offset] + stemGains.0 * stem0[offset] + stemGains.1 * stem1[offset] + stemGains.2 * stem2[offset] + stemGains.3 * stem3[offset]
+            output[i] = max(-1, min(1, output[i] + bed * cachedGain))
+        }
+    }
+}
+
 /// One render thread owns this state. Four beats are rendered in samples,
 /// then the original kernel resumes at its unchanged next frame.
 final class PracticeResumeBridge: @unchecked Sendable {
@@ -23,7 +94,9 @@ final class PracticeResumeBridge: @unchecked Sendable {
     let countIn: RenderKernel
     var remaining: UInt32
     let ticksPerFrame: Double
-    init(original: RenderKernel, countIn: RenderKernel, frames: UInt32, rate: Double) {
+    let stemMixer: DrummerStemMixer?
+    init(original: RenderKernel, countIn: RenderKernel, frames: UInt32, rate: Double, stemMixer: DrummerStemMixer? = nil) {
+        self.stemMixer = stemMixer
         self.original = original; self.countIn = countIn; remaining = frames; ticksPerFrame = Double(AVAudioTime.hostTime(forSeconds: 1)) / rate
     }
     func render(_ output: UnsafeMutablePointer<Float>, count: UInt32, host: UInt64) {
@@ -31,7 +104,10 @@ final class PracticeResumeBridge: @unchecked Sendable {
         if prefix > 0 { BLDSPRender(countIn.pointer, output, prefix, host); remaining -= prefix }
         if prefix < count {
             let tailHost = host + UInt64((Double(prefix) * ticksPerFrame).rounded())
-            BLDSPRender(original.pointer, output.advanced(by: Int(prefix)), count - prefix, tailHost)
+            let tail = output.advanced(by: Int(prefix))
+            BLDSPRender(original.pointer, tail, count - prefix, tailHost)
+            var clock = BLClock()
+            if BLDSPReadClock(original.pointer, &clock) { stemMixer?.mix(into: tail, startFrame: clock.renderStartFrame, count: count - prefix) }
         }
     }
 }
@@ -172,6 +248,11 @@ final class MetronomeAudio: ObservableObject {
     private var kernel: RenderKernel?
     private var observers: [NSObjectProtocol] = []
     private var latencyEstimate: Double = 0
+    private var drummerStemMixer: DrummerStemMixer?
+    private(set) var drummerDynamicStemsAvailable = false
+    private(set) var drummerBandMask: UInt8 = 0
+    private var finaleEngine: AVAudioEngine?
+    private var finaleNode: AVAudioPlayerNode?
     private var demoEngine: AVAudioEngine?
     private var demoNodes: [AVAudioPlayerNode] = []
     private var demoTapVoice: PracticeFeedbackVoice?
@@ -192,6 +273,7 @@ final class MetronomeAudio: ObservableObject {
     deinit {
         // App root owns this object for its lifetime; stop graph before freeing C state.
         demoEngine?.stop()
+        finaleEngine?.stop()
         engine?.stop()
         if let node = source { engine?.detach(node) }
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
@@ -225,10 +307,14 @@ final class MetronomeAudio: ObservableObject {
             practicePlaybackKernel = practiceFeedback ? owner : nil
             if drummerAccompaniment, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
                configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
-               configuration.subdivision == .quarter,
-               let samples = DrummerBackingTrack.concertSamples(sampleRate: sampleRate) {
-                drummerAccompanimentAvailable = samples.withUnsafeBufferPointer {
-                    BLDSPSetPracticeBed(owner.pointer, $0.baseAddress, UInt32($0.count), UInt32(sampleRate) * 4)
+               configuration.subdivision == .quarter {
+                if let stems = DrummerBackingTrack.bandStems(sampleRate: sampleRate) {
+                    drummerStemMixer = DrummerStemMixer(stems: stems, startFrame: Int64(sampleRate) * 4, gain: volume)
+                    drummerAccompanimentAvailable = true; drummerDynamicStemsAvailable = true
+                } else if let samples = DrummerBackingTrack.concertSamples(sampleRate: sampleRate) {
+                    drummerAccompanimentAvailable = samples.withUnsafeBufferPointer {
+                        BLDSPSetPracticeBed(owner.pointer, $0.baseAddress, UInt32($0.count), UInt32(sampleRate) * 4)
+                    }
                 }
             } else if !drummerAccompaniment, eggMission, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
                configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
@@ -248,6 +334,7 @@ final class MetronomeAudio: ObservableObject {
             _ = BLDSPSetPracticeOptions(owner.pointer, Int32(sound.rawValue), Int32(gapBars), Int32(ladderBars))
             requestedTempo = configuration.tempo.bpm
             let graph = AVAudioEngine()
+            let stemMixer = drummerStemMixer
             let node = AVAudioSourceNode(format: format) { silence, timestamp, count, bufferList in
                 let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
                 guard buffers.count == 1, let data = buffers[0].mData else {
@@ -257,7 +344,10 @@ final class MetronomeAudio: ObservableObject {
                     silence.pointee = true
                     return noErr
                 }
-                BLDSPRender(owner.pointer, data.assumingMemoryBound(to: Float.self), count, timestamp.pointee.mHostTime)
+                let ptr = data.assumingMemoryBound(to: Float.self)
+                BLDSPRender(owner.pointer, ptr, count, timestamp.pointee.mHostTime)
+                var clock = BLClock()
+                if BLDSPReadClock(owner.pointer, &clock) { stemMixer?.mix(into: ptr, startFrame: clock.renderStartFrame, count: count) }
                 silence.pointee = false
                 return noErr
             }
@@ -280,7 +370,7 @@ final class MetronomeAudio: ObservableObject {
     }
 
     func stop(reason: String? = nil) {
-        stopDrummerDemo()
+        stopDrummerDemo(); stopDrummerFinale()
         // stop() closes rendering before detached node releases its callback capture.
         engine?.stop()
         feedbackVoice?.detach(); feedbackVoice = nil
@@ -291,6 +381,7 @@ final class MetronomeAudio: ObservableObject {
         kernel = nil; practicePlaybackKernel = nil; pausedKernel = nil
         practiceGrooveAvailable = false
         drummerAccompanimentAvailable = false
+        drummerStemMixer = nil; drummerBandMask = 0; drummerDynamicStemsAvailable = false
         isPlaying = false
         status = reason
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -316,7 +407,7 @@ final class MetronomeAudio: ObservableObject {
               let countIn = RenderKernel(rate: UInt32(sampleRate), settings: Self.settings(config)),
               let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else { return nil }
         let frames = UInt32((4 * 60 / Double(bpm) * sampleRate).rounded())
-        let bridge = PracticeResumeBridge(original: original, countIn: countIn, frames: frames, rate: sampleRate)
+        let bridge = PracticeResumeBridge(original: original, countIn: countIn, frames: frames, rate: sampleRate, stemMixer: drummerStemMixer)
         BLDSPSetGain(countIn.pointer, volume)
         engine?.stop(); feedbackVoice?.detach()
         if let source { engine?.detach(source) }
@@ -336,6 +427,10 @@ final class MetronomeAudio: ObservableObject {
     }
 
     func request(_ configuration: MetronomeConfiguration) {
+        if configuration.tempo.bpm != 60 || configuration.timeSignature != .fourFour || configuration.subdivision != .quarter {
+            drummerStemMixer?.setGain(0); drummerStemMixer = nil
+            drummerDynamicStemsAvailable = false; drummerAccompanimentAvailable = false
+        }
         var settings = Self.settings(configuration)
         if configuration.tempo.bpm != requestedTempo { setLadder(0) }
         else if ladderBars > 0, let kernel { settings.bpm = BLDSPRequestedSettings(kernel.pointer).bpm }
@@ -409,6 +504,8 @@ final class MetronomeAudio: ObservableObject {
         if let kernel { BLDSPSetGain(kernel.pointer, volume) }
         if let practicePlaybackKernel { BLDSPSetGain(practicePlaybackKernel.pointer, volume) }
         feedbackVoice?.setGain(volume)
+        drummerStemMixer?.setGain(volume)
+        finaleNode?.volume = volume
         demoNodes.forEach { $0.volume = volume }
         demoTapVoice?.setGain(volume)
     }
@@ -468,7 +565,7 @@ final class MetronomeAudio: ObservableObject {
         // Do not interrupt an active judged transport.
         guard !isPlaying, pausedKernel == nil,
               Self.demoSchedule(steps: steps, stepsPerBeat: stepsPerBeat, bpm: bpm, sampleRate: 48_000) != nil else { return nil }
-        stopDrummerDemo()
+        stopDrummerDemo(); stopDrummerFinale()
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playback, mode: .default)
@@ -521,6 +618,46 @@ final class MetronomeAudio: ObservableObject {
         }
     }
 
+    func updateDrummerBandMask(_ mask: UInt8) {
+        drummerBandMask = mask & 0x0f
+        drummerStemMixer?.setMask(drummerBandMask)
+    }
+
+    @discardableResult
+    func playDrummerFinale(mask: UInt8) -> Bool {
+        guard !isPlaying, pausedKernel == nil, mask & 0x0f != 0, volume > 0 else { return false }
+        stopDrummerFinale()
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default)
+            try session.setActive(true)
+            let rate = session.sampleRate
+            guard let stems = DrummerBackingTrack.bandStems(sampleRate: rate),
+                  let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else { throw AudioFailure.unsupportedRoute }
+            let samples = stems.mixCoda(mask: mask & 0x0f)
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+                  let channel = buffer.floatChannelData?.pointee else { throw AudioFailure.unsupportedRoute }
+            buffer.frameLength = AVAudioFrameCount(samples.count)
+            samples.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: $0.count) }
+            let graph = AVAudioEngine(), node = AVAudioPlayerNode()
+            finaleEngine = graph; finaleNode = node
+            graph.attach(node); graph.connect(node, to: graph.mainMixerNode, format: format)
+            node.volume = volume; graph.prepare(); try graph.start()
+            node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self, weak node] _ in
+                Task { @MainActor [weak self, weak node] in
+                    guard let self, self.finaleNode === node else { return }
+                    self.stopDrummerFinale()
+                }
+            }
+            node.play()
+            return true
+        } catch { stopDrummerFinale(); return false }
+    }
+    func stopDrummerFinale() {
+        finaleNode?.stop(); finaleEngine?.stop()
+        finaleNode = nil; finaleEngine = nil
+    }
+
     func stopDrummerDemo() {
         demoNodes.forEach { $0.stop() }
         demoTapVoice?.detach(); demoTapVoice = nil
@@ -550,9 +687,9 @@ final class MetronomeAudio: ObservableObject {
         }
         // A paused practice still owns a live graph/kernel. An environment
         // change invalidates it even though it is not currently rendering.
-        guard isPlaying || pausedKernel != nil || demoEngine != nil else { return }
+        guard isPlaying || pausedKernel != nil || demoEngine != nil || finaleEngine != nil else { return }
         if note.name == Notification.Name.AVAudioEngineConfigurationChange,
-           let changed = note.object as? AVAudioEngine, changed !== engine && changed !== demoEngine { return }
+           let changed = note.object as? AVAudioEngine, changed !== engine && changed !== demoEngine && changed !== finaleEngine { return }
         if note.name == AVAudioSession.interruptionNotification,
            let kind = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
            kind != AVAudioSession.InterruptionType.began.rawValue { return }
