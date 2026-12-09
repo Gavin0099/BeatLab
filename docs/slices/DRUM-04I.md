@@ -45,4 +45,13 @@
 - 不修改 `Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Audio/**`、`BeatLab/App/**`（保留既有 75% 加入門檻、音訊伴奏、判分、星星與存檔權威）。
 - 不新增付費 API、不擴充其他九關、不新增治理框架、不開放外部 TestFlight 或送審 App Store。
 
-Status：IN_PROGRESS（DRUM-04I0 完成，進入 DRUM-04I1 三角龍試作）
+## 進度與驗證紀錄（2026-12-09）
+
+- **DRUM-04I0**（`2a58fb8`）：DONE — 契約凍結、`ForestBandMemberRig.swift`／`ForestBandMemberRigTests.swift` 預登錄、`project.pbxproj` 與 `PLAN.md` 同步。
+- **DRUM-04I5**（`5e6b9fb`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — 共用 3 部件 `ForestBandMemberRig`（確定性節拍擺動、登場放大、開心表情切換、Reduce Motion 歸零、缺件降級）與 6 項單元測試。
+- **DRUM-04I6**（`6e34e63`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — 4 位森林朋友移至上方演出區、接入 `ForestBandMemberRig` 與幾何備援、漏拍提示去重改為單行膠囊 `接下一拍`；整合目視截圖發現 `friend.1`/`friend.3` 與頂部進度燈／`1 & 2 &` 重疊後已下修安全邊距並補上邊界回歸測試。
+- **DRUM-04I1**（三角龍試作門檻）：DONE — 已產出並目視驗證 3 張 1024×1024 透明無白邊 PNG（`art-source/DRUM-04I/triceratops/BandTriceratops{Base,Happy,Instrument}.png`）與實測轉軸 `(0.393, 0.426)`，匯入 `Assets.xcassets/BandTriceratops*.imageset`（SHA-256 核對一致），模擬器實景截圖與主角恐龍風格一致且無重疊。
+- **DRUM-04I2～I4**（翼龍／甲龍／長頸龍美術）：PAUSED_QUOTA — 產出三角龍原圖後，內建 `image-generator`（`gemini-nano-banana-3`）回報 `HTTP 429 RESOURCE_EXHAUSTED`（約 1 小時 24 分後重置）。依「不開付費 API」與「先確認三角龍試作品質再做其餘三隻」原則，暫停於 I1 試作門檻等待重置或 owner 提供原圖。
+- **DRUM-04I7**（全員匯入、完整回歸與 Build 20 TestFlight）：PENDING（待 I2～I4 完成）。
+
+Status：IN_PROGRESS（DRUM-04I0 / I1 / I5 / I6 完成並通過本機測試與模擬器截圖檢查；待 I2～I4 補齊其餘三隻恐龍原圖後進入 I7 與 Build 20）

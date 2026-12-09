@@ -90,8 +90,8 @@ struct ForestBandMemberLayout: Equatable {
         case .triceratops:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.14),
-                instrumentPivot: CGPoint(x: 0.50, y: 0.42),
-                instrumentSwing: 0.24,
+                instrumentPivot: CGPoint(x: 0.393, y: 0.426),
+                instrumentSwing: -0.34,
                 bodyBob: 0.04,
                 bodySway: 0.04
             )

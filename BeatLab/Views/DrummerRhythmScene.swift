@@ -75,10 +75,10 @@ final class DrummerRhythmScene: SKScene {
         }
         let heroCenterY = size.height - rigHeight * 0.52
         switch index {
-        case 0: return CGPoint(x: max(28, size.width * 0.13), y: max(topY + 34, heroCenterY - rigHeight * 0.16))
-        case 1: return CGPoint(x: max(36, size.width * 0.21), y: min(size.height - 46, heroCenterY + rigHeight * 0.26))
-        case 2: return CGPoint(x: min(size.width - 28, size.width * 0.87), y: max(topY + 34, heroCenterY - rigHeight * 0.16))
-        default: return CGPoint(x: min(size.width - 36, size.width * 0.79), y: min(size.height - 46, heroCenterY + rigHeight * 0.26))
+        case 0: return CGPoint(x: max(30, size.width * 0.12), y: max(topY + 26, heroCenterY - rigHeight * 0.22))
+        case 1: return CGPoint(x: max(44, size.width * 0.23), y: min(size.height - 62, heroCenterY + rigHeight * 0.14))
+        case 2: return CGPoint(x: min(size.width - 30, size.width * 0.88), y: max(topY + 26, heroCenterY - rigHeight * 0.22))
+        default: return CGPoint(x: min(size.width - 44, size.width * 0.77), y: min(size.height - 62, heroCenterY + rigHeight * 0.14))
         }
     }
     private func laneX(_ hand: Stroke) -> CGFloat { size.width * (hand == .left ? 0.25 : 0.75) }

@@ -96,6 +96,7 @@ final class DrummerStagePolishTests: XCTestCase {
             for index in 0..<4 {
                 let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
                 XCTAssertGreaterThan(friend.position.y, topY)
+                XCTAssertLessThanOrEqual(friend.position.y, size.height - 60)
                 if index < 2 { XCTAssertLessThan(friend.position.x, size.width / 2) }
                 else { XCTAssertGreaterThan(friend.position.x, size.width / 2) }
                 if index == 0 || index == 2 {
