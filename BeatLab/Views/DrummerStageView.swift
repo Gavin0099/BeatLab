@@ -100,6 +100,13 @@ struct DrummerStageView: View {
 
 /// Prototype-only HUD: tempo is supporting information, not the visual focus.
 struct DrummerHUD: View {
+    static func collectionLabel(joinedCount: Int) -> String {
+        "森林樂團 \(min(4, max(0, joinedCount)))/4"
+    }
+    static func memberAvatarAssetName(for member: ForestBandMember, joined: Bool) -> String {
+        joined ? member.happyAssetName : member.baseAssetName
+    }
+    static let songProgressLabel = "曲目進度"
     let lesson: Lesson
     let snapshot: RhythmGameSnapshot?
     let elapsed: Double
@@ -132,19 +139,19 @@ struct DrummerHUD: View {
                     VStack(spacing: 4) { demoButtons }
                 }
             }
-            HStack(spacing: 6) {
-                ForEach(0..<4, id: \.self) { index in
-                    let joined = progress.joinedBars.contains(index)
-                    let active = progress.currentBarIndex == index && !joined
-                    Image(systemName: ["star.fill", "music.note", "sparkles", "music.note.list"][index])
-                        .font(.caption.bold()).frame(width: 28, height: 28)
-                        .foregroundStyle(joined || active ? ConcertStageTheme.gold : ConcertStageTheme.muted.opacity(0.45))
-                        .background(ConcertStageTheme.surfaceElevated.opacity(joined || active ? 1 : 0.45), in: Circle())
-                        .overlay(Circle().stroke(active ? ConcertStageTheme.gold : .clear, lineWidth: 2))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    avatars
+                    collectionBadge
+                    Text(friendCue).font(.caption.bold()).fixedSize()
                 }
-                Text(friendCue).font(.caption.bold()).foregroundStyle(ConcertStageTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 4) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { avatars; collectionBadge }
+                        VStack(alignment: .leading, spacing: 4) { avatars; collectionBadge }
+                    }
+                    Text(friendCue).font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
+                }.frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
@@ -160,9 +167,43 @@ struct DrummerHUD: View {
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(ConcertStageTheme.surfaceElevated, in: Capsule())
             }.foregroundStyle(ConcertStageTheme.muted)
-            ProgressView(value: min(1,max(0,elapsed/max(snapshot?.duration ?? 1,1))))
-                .tint(ConcertStageTheme.gold).accessibilityLabel("練習進度")
+            HStack(spacing: 6) {
+                Text(Self.songProgressLabel).font(.caption2).foregroundStyle(ConcertStageTheme.muted)
+                    .fixedSize()
+                ProgressView(value: min(1,max(0,elapsed/max(snapshot?.duration ?? 1,1))))
+                    .tint(ConcertStageTheme.gold).accessibilityLabel(Self.songProgressLabel)
+            }
         }.foregroundStyle(ConcertStageTheme.ink)
+    }
+    private var avatars: some View {
+        HStack(spacing: 6) {
+            ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
+                let joined = progress.joinedBars.contains(member.rawValue)
+                let active = progress.currentBarIndex == member.rawValue && !joined
+                ZStack {
+                    Circle().fill(joined ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.55))
+                    if let uiImage = UIImage(named: Self.memberAvatarAssetName(for: member, joined: joined)) {
+                        ZStack {
+                            Image(uiImage: uiImage).resizable().scaledToFit()
+                            if let instrument = UIImage(named: member.instrumentAssetName) {
+                                Image(uiImage: instrument).resizable().scaledToFit()
+                            }
+                        }.padding(2.5).saturation(joined ? 1 : 0.15).opacity(joined ? 1 : 0.45)
+                    } else {
+                        Image(systemName: ["star.fill", "music.note", "sparkles", "music.note.list"][member.rawValue])
+                            .font(.caption.bold()).foregroundStyle(joined || active ? ConcertStageTheme.gold : ConcertStageTheme.muted)
+                    }
+                    Circle().stroke(joined ? ConcertStageTheme.gold : active ? ConcertStageTheme.gold.opacity(0.85) : ConcertStageTheme.border.opacity(0.6), lineWidth: joined ? 2 : active ? 1.5 : 1)
+                }.frame(width: textSize.isAccessibilitySize ? 28 : 30, height: textSize.isAccessibilitySize ? 28 : 30)
+            }
+        }
+    }
+    private var collectionBadge: some View {
+        Text(Self.collectionLabel(joinedCount: progress.friendsJoined))
+            .font(.caption2.bold()).fixedSize()
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .foregroundStyle(ConcertStageTheme.gold)
+            .background(ConcertStageTheme.gold.opacity(0.15), in: Capsule())
     }
     private func control(_ image: String, label: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

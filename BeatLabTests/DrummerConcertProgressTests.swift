@@ -4,6 +4,16 @@ import BeatLabCore
 
 @MainActor
 final class DrummerConcertProgressTests: XCTestCase {
+    func testDrummerHUDCollectionLabelAvatarAssetAndSongProgressContract() {
+        for (count, expected) in [(-1, "森林樂團 0/4"), (0, "森林樂團 0/4"), (1, "森林樂團 1/4"), (4, "森林樂團 4/4"), (9, "森林樂團 4/4")] {
+            XCTAssertEqual(DrummerHUD.collectionLabel(joinedCount: count), expected)
+        }
+        for member in ForestBandMember.allCases {
+            XCTAssertEqual(DrummerHUD.memberAvatarAssetName(for: member, joined: true), member.happyAssetName)
+            XCTAssertEqual(DrummerHUD.memberAvatarAssetName(for: member, joined: false), member.baseAssetName)
+        }
+        XCTAssertEqual(DrummerHUD.songProgressLabel, "曲目進度")
+    }
     private func snapshot(_ ids: [Int], alignment: Double = 0, late: Int? = nil) throws -> RhythmGameSnapshot {
         let targets = (0..<32).map { TimingTarget(id: $0, time: 104 + Double($0) * 0.5, stroke: .right) }
         var session = try TimingSession(targets: targets, calibrationOffset: alignment)
