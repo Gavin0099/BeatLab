@@ -100,30 +100,32 @@ final class DrummerRigTests: XCTestCase {
     }
 
     func testFrontKitPlacementAndLayering() throws {
-        for hasRig in [false, true] {
-            let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
-            scene.rigTexture = { hasRig ? self.texture($0) : nil }
-            scene.didMove(to: SKView())
-            for (side, x) in [("left", hasRig ? CGFloat(102) : 136), ("right", hasRig ? CGFloat(220) : 188)] {
-                let head = try XCTUnwrap(scene.childNode(withName: "kit.head.\(side)") as? SKShapeNode)
-                let shell = try XCTUnwrap(scene.childNode(withName: "kit.shell.\(side)") as? SKShapeNode)
-                let headRect = try XCTUnwrap(head.path).boundingBox
-                let shellRect = try XCTUnwrap(shell.path).boundingBox
-                XCTAssertEqual(headRect.midX, x, accuracy: 0.001)
-                XCTAssertEqual(headRect.width, hasRig ? 54 : 50, accuracy: 0.001)
-                XCTAssertEqual(headRect.minY, hasRig ? 319 : 322, accuracy: 0.001)
-                XCTAssertEqual(headRect.height, hasRig ? 18 : 17, accuracy: 0.001)
-                XCTAssertEqual(shellRect.midX, x, accuracy: 0.001)
-                XCTAssertEqual(shellRect.width, hasRig ? 52 : 48, accuracy: 0.001)
-                XCTAssertEqual(shellRect.minY, hasRig ? 294 : 296, accuracy: 0.001)
-                XCTAssertEqual(shellRect.height, 34, accuracy: 0.001)
-                XCTAssertEqual(head.zPosition, 4)
-                XCTAssertEqual(shell.zPosition, 3)
-                if hasRig {
-                    let wrapper = try XCTUnwrap(scene.childNode(withName: "drummer"))
-                    let armName = side == "left" ? "armLeft" : "armRight"
-                    let arm = try XCTUnwrap(scene.childNode(withName: "drummer/drummer.rig/drummer.rig.\(armName)"))
-                    XCTAssertGreaterThan(wrapper.zPosition + arm.zPosition, head.zPosition)
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let scale = height / 140
+            let center = CGPoint(x: size.width / 2, y: size.height - height * 0.52)
+            for hasRig in [false, true] {
+                let scene = DrummerRhythmScene(size: size)
+                scene.rigTexture = { hasRig ? self.texture($0) : nil }
+                scene.didMove(to: SKView())
+                for (side, offset) in [("left", CGFloat(-58)), ("right", CGFloat(60))] {
+                    let x = center.x + (hasRig ? offset * scale : (side == "left" ? -24 : 28))
+                    let head = try XCTUnwrap(scene.childNode(withName: "kit.head.\(side)") as? SKShapeNode)
+                    let shell = try XCTUnwrap(scene.childNode(withName: "kit.shell.\(side)") as? SKShapeNode)
+                    let headRect = try XCTUnwrap(head.path).boundingBox
+                    let shellRect = try XCTUnwrap(shell.path).boundingBox
+                    XCTAssertEqual(headRect.midX, x, accuracy: 0.001)
+                    XCTAssertEqual(headRect.width, hasRig ? 54 * scale : 50, accuracy: 0.001)
+                    XCTAssertEqual(headRect.midY, center.y - (hasRig ? 22 * scale : 19.5), accuracy: 0.001)
+                    XCTAssertEqual(shellRect.width, hasRig ? 52 * scale : 48, accuracy: 0.001)
+                    XCTAssertEqual(shellRect.maxY, center.y - (hasRig ? 22 * scale : 20), accuracy: 0.001)
+                    XCTAssertEqual(head.zPosition, 4); XCTAssertEqual(shell.zPosition, 3)
+                    if hasRig {
+                        let wrapper = try XCTUnwrap(scene.childNode(withName: "drummer"))
+                        let armName = side == "left" ? "armLeft" : "armRight"
+                        let arm = try XCTUnwrap(scene.childNode(withName: "drummer/drummer.rig/drummer.rig.\(armName)"))
+                        XCTAssertGreaterThan(wrapper.zPosition + arm.zPosition, head.zPosition)
+                    }
                 }
             }
         }
