@@ -1,11 +1,97 @@
 import Foundation
 
+struct DrummerBandStems: Equatable {
+    let sampleRate: Double
+    let base: [Float]
+    let stems: [[Float]]
+    let codaBase: [Float]
+    let codaStems: [[Float]]
+
+    func mix(mask: UInt8) -> [Float] { Self.sum(base, stems, mask) }
+    func mixCoda(mask: UInt8) -> [Float] { Self.sum(codaBase, codaStems, mask) }
+
+    private static func sum(_ base: [Float], _ stems: [[Float]], _ mask: UInt8) -> [Float] {
+        var output = base
+        for stem in 0..<4 where mask & (1 << stem) != 0 {
+            for i in output.indices { output[i] += stems[stem][i] }
+        }
+        return output
+    }
+}
+
 /// Original four-bar accompaniment, synthesized before the render callback.
 enum DrummerBackingTrack {
     static let maxPeak: Float = 0.19
 
     static func concertSamples(sampleRate: Double) -> [Float]? {
-        samples(sampleRate: sampleRate, bars: 4)
+        bandStems(sampleRate: sampleRate)?.mix(mask: 0x0f)
+    }
+
+    static func bandStems(sampleRate: Double) -> DrummerBandStems? {
+        guard sampleRate.isFinite, sampleRate == sampleRate.rounded(),
+              (8_000...192_000).contains(sampleRate) else { return nil }
+        let rate = Int(sampleRate)
+        let main = synthesize(rate: rate, seconds: 16, coda: false)
+        let coda = synthesize(rate: rate, seconds: 2, coda: true)
+        return DrummerBandStems(sampleRate: sampleRate, base: main.0, stems: main.1,
+                                codaBase: coda.0, codaStems: coda.1)
+    }
+
+    private static func synthesize(rate: Int, seconds: Int, coda: Bool) -> ([Float], [[Float]]) {
+        let count = rate * seconds
+        var base = [Float](repeating: 0, count: count)
+        var stems = Array(repeating: [Float](repeating: 0, count: count), count: 4)
+        let roots = [130.81, 110.0, 87.31, 98.0]
+        let melody = [[523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0, 523.25],
+                      [440.0, 523.25, 659.25, 523.25, 587.33, 440.0, 392.0, 440.0],
+                      [440.0, 523.25, 659.25, 523.25, 392.0, 440.0, 523.25, 659.25],
+                      [392.0, 587.33, 659.25, 783.99, 587.33, 392.0, 523.25, 523.25]]
+        let chords = [[261.63, 329.63, 392.0, 523.25], [220.0, 261.63, 329.63, 440.0],
+                      [174.61, 220.0, 261.63, 349.23], [196.0, 246.94, 293.66, 349.23]]
+        var seed: UInt32 = 0x4254_4c42
+        var previousNoise = 0.0
+        for i in 0..<count {
+            let t = Double(i) / Double(rate)
+            let bar = coda ? 0 : min(i / (rate * 4), 3)
+            let eighthIndex = Int(t * 2)
+            let e = t - Double(eighthIndex) * 0.5
+            let beat = Int(t)
+            let b = t - Double(beat)
+            let fade = min(1.0, t / 0.008, Double(count - 1 - i) / (Double(rate) * 0.012))
+            let phase = 2 * Double.pi * roots[bar] * t
+            base[i] = Float(fade * 0.025 * (0.8 + 0.2 * exp(-b * 3)) * (sin(phase) + 0.15 * sin(phase * 2)))
+            let note = melody[bar][coda ? (eighthIndex % 2 == 0 ? 0 : 2) : eighthIndex % 8]
+            let xphase = 2 * Double.pi * note * e
+            let xyl = 0.040 * min(1, e * 500) * (sin(xphase) * exp(-e * 4) + 0.32 * sin(xphase * 2.76) * exp(-e * 24) + 0.14 * sin(xphase * 5.4) * exp(-e * 40))
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            let noise = Double(seed) / Double(UInt32.max) * 2 - 1
+            let highNoise = (noise - previousNoise) * 0.5
+            previousNoise = noise
+            let shaker = 0.075 * (eighthIndex % 2 == 0 ? 1.0 : 0.7) * highNoise * min(1, e * 700) * exp(-e * 18)
+            let backbeat = beat % 2 == 1
+            let pickup = eighthIndex % 4 == 3
+            let jingleEnv = (backbeat ? exp(-b * 5) : 0) + (pickup ? 0.5 * exp(-e * 8) : 0)
+            let metal = sin(2 * .pi * 3200 * t) + 0.7 * sin(2 * .pi * 4730 * t) + 0.5 * sin(2 * .pi * 6800 * t)
+            let tamb = 0.0215 * jingleEnv * (metal + highNoise * 0.8) + (backbeat ? 0.014 * sin(2 * .pi * 180 * b) * exp(-b * 20) : 0)
+            let strumIndex = Int(t * 2)
+            let strumStart = Double(strumIndex) * 0.5
+            let strumAllowed = strumIndex % 4 == 0 || strumIndex % 4 == 3
+            var uke = 0.0
+            if strumAllowed {
+                for string in 0..<4 {
+                    let age = t - strumStart - Double(string) * 0.018
+                    if age >= 0 {
+                        let p = 2 * Double.pi * chords[!coda && t >= 15 ? 0 : bar][string] * age
+                        uke += (sin(p) + 0.35 * sin(2 * p) + 0.15 * sin(3 * p)) * exp(-age * 3.0) * min(1, age * 500)
+                    }
+                }
+            }
+            stems[0][i] = Float(fade * xyl)
+            stems[1][i] = Float(fade * shaker)
+            stems[2][i] = Float(fade * tamb)
+            stems[3][i] = Float(fade * 0.015 * uke)
+        }
+        return (base, stems)
     }
 
     static func demoSamples(sampleRate: Double) -> [Float]? {

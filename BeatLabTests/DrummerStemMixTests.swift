@@ -10,4 +10,73 @@ final class DrummerStemMixTests: XCTestCase {
         XCTAssertEqual(DrummerConcertProgress.mask(forJoinedBars: [0, 1, 2, 3]), 0b1111)
         XCTAssertEqual(DrummerConcertProgress.bars(fromMask: 0b1010), [1, 3])
     }
+
+    private func rms(_ samples: [Float]) -> Double {
+        sqrt(samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count))
+    }
+
+    func testBandStemsValidityAndInvalidSampleRates() throws {
+        for rate in [0.0, -44_100, 44_100.5, 4_000, 384_000, .nan, .infinity] {
+            XCTAssertNil(DrummerBackingTrack.bandStems(sampleRate: rate))
+        }
+        for rate in [44_100.0, 48_000.0] {
+            let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: rate))
+            XCTAssertEqual(band.base.count, 16 * Int(rate))
+            XCTAssertEqual(band.codaBase.count, 2 * Int(rate))
+            XCTAssertEqual(band.stems.count, 4)
+            XCTAssertEqual(band.codaStems.count, 4)
+            for samples in [band.base] + band.stems {
+                XCTAssertEqual(samples.count, 16 * Int(rate))
+                XCTAssertTrue(samples.allSatisfy(\.isFinite))
+                XCTAssertGreaterThan(rms(samples), 0.005)
+            }
+            for samples in [band.codaBase] + band.codaStems {
+                XCTAssertEqual(samples.count, 2 * Int(rate))
+                XCTAssertTrue(samples.allSatisfy(\.isFinite))
+                XCTAssertGreaterThan(rms(samples), 0.005)
+            }
+        }
+    }
+
+    func testAllSixteenMasksRespectPeakBudgetAndLinearSuperposition() throws {
+        let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000))
+        for mask in UInt8(0)...UInt8(15) {
+            for (base, stems, output) in [(band.base, band.stems, band.mix(mask: mask)),
+                                          (band.codaBase, band.codaStems, band.mixCoda(mask: mask))] {
+                var valid = true
+                for i in output.indices {
+                    var expected = base[i]
+                    for stem in 0..<4 where mask & (1 << stem) != 0 { expected += stems[stem][i] }
+                    if !output[i].isFinite || abs(output[i]) > DrummerBackingTrack.maxPeak ||
+                        abs(output[i] - expected) > 0.000001 { valid = false; break }
+                }
+                XCTAssertTrue(valid, "Invalid mix for mask \(mask)")
+                XCTAssertEqual(output.first, 0)
+                XCTAssertEqual(output.last, 0)
+            }
+        }
+    }
+
+    func testEachInstrumentStemIsAudiblyDistinctFromBaseAndEachOther() throws {
+        let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000))
+        let tracks = [band.base] + band.stems
+        for i in tracks.indices {
+            XCTAssertGreaterThan(rms(tracks[i]), 0.005)
+            for j in (i + 1)..<tracks.count {
+                var square = 0.0
+                for k in tracks[i].indices {
+                    let difference = Double(tracks[i][k] - tracks[j][k])
+                    square += difference * difference
+                }
+                XCTAssertGreaterThan(sqrt(square / Double(tracks[i].count)), 0.005)
+            }
+        }
+    }
+
+    func testCombinedWithClicksAndPlayerDrumsDoesNotClip() throws {
+        let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000))
+        let peak = try XCTUnwrap(band.mix(mask: 15).map { abs($0) }.max())
+        XCTAssertLessThanOrEqual(peak, DrummerBackingTrack.maxPeak)
+        XCTAssertLessThan(Double(peak) + 0.35 + 0.45, 1.0)
+    }
 }
