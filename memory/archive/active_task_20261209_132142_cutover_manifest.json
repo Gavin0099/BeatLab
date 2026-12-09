@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "operation": "verified_archive_replacement_cutover",
+  "tool": "governance_tools.active_task_cutover",
+  "precedent": "f42e49d4 (memory/archive/active_task_20261023_124358_*)",
+  "authority_scope": "operational_memory_only",
+  "stamp": "20261209_132142",
+  "status": "cutover_complete",
+  "source": {
+    "path": "memory/01_active_task.md",
+    "sha256": "52ed4a362dab69e630a6d1fbc119660f1658ebedcabca772f73aeb4d4091fd0e",
+    "lf_normalized_sha256": "52ed4a362dab69e630a6d1fbc119660f1658ebedcabca772f73aeb4d4091fd0e",
+    "bytes": 20534,
+    "crlf": 0,
+    "bom": false,
+    "trailing_lf": true,
+    "pressure": {
+      "status": "EMERGENCY",
+      "lines": 128,
+      "chars": 19074,
+      "triggered_by": [
+        "chars"
+      ],
+      "summary": "Memory status: EMERGENCY (128/250 lines, 19074/12000 chars; triggered by chars)"
+    }
+  },
+  "verified_archive": {
+    "path": "memory/archive/active_task_20261209_132142.md",
+    "sha256": "52ed4a362dab69e630a6d1fbc119660f1658ebedcabca772f73aeb4d4091fd0e",
+    "lf_normalized_sha256": "52ed4a362dab69e630a6d1fbc119660f1658ebedcabca772f73aeb4d4091fd0e",
+    "bytes": 20534,
+    "crlf": 0,
+    "bom": false,
+    "trailing_lf": true,
+    "byte_equal_to_source": true
+  },
+  "replacement_candidate": {
+    "path": "memory/archive/active_task_20261209_132142_replacement_candidate.md",
+    "author": "agent",
+    "written_by_tool": false,
+    "sha256": "b6c2915111acf59cb604c234039c8e83fa1e5ab32a883811aafed469ada1f37c",
+    "lf_normalized_sha256": "b6c2915111acf59cb604c234039c8e83fa1e5ab32a883811aafed469ada1f37c",
+    "bytes": 2662,
+    "crlf": 0,
+    "bom": false,
+    "trailing_lf": true,
+    "pressure": {
+      "status": "SAFE",
+      "lines": 78,
+      "chars": 2206,
+      "triggered_by": [],
+      "summary": "Memory status: SAFE (78/180 lines, 2206/8000 chars)"
+    },
+    "verification": "PASS",
+    "added_lines": [],
+    "review_status": "unreviewed",
+    "independent_review": null
+  },
+  "rollback": {
+    "canonical_source": "memory/archive/active_task_20261209_132142.md",
+    "expected_restored_sha256": "52ed4a362dab69e630a6d1fbc119660f1658ebedcabca772f73aeb4d4091fd0e"
+  },
+  "boundaries": {
+    "automatic_compression": false,
+    "semantic_review_performed": false,
+    "independently_reviewed": false,
+    "uses_legacy_destructive_clean": false,
+    "modifies_existing_global_archive_manifest": false
+  },
+  "preservation_matrix": {
+    "path": "memory/archive/active_task_20261209_132142_preservation_matrix.md",
+    "sha256": "c0ac3bc28ab529b41abf4313790ce3ccbdc66bf1899068e865f5b8b570401a8f",
+    "predecessor_items": 69,
+    "verbatim": 19,
+    "projections_removed_recoverable": 50,
+    "added": 0,
+    "unresolved": 0,
+    "is_semantic_review": false
+  },
+  "cutover": {
+    "authorization": "owner 2026-12-09 in chat: 好 清理好再做 (authorize 01_active_task.md archive + replacement cleanup)",
+    "authorized_candidate_sha256": "b6c2915111acf59cb604c234039c8e83fa1e5ab32a883811aafed469ada1f37c",
+    "unreviewed_additions_accepted": false,
+    "completed_at": "2026-12-09T13:22:02",
+    "active_sha256_after": "b6c2915111acf59cb604c234039c8e83fa1e5ab32a883811aafed469ada1f37c"
+  },
+  "pressure": {
+    "before": {
+      "status": "EMERGENCY",
+      "lines": 128,
+      "chars": 19074,
+      "triggered_by": [
+        "chars"
+      ],
+      "summary": "Memory status: EMERGENCY (128/250 lines, 19074/12000 chars; triggered by chars)"
+    },
+    "after": {
+      "status": "SAFE",
+      "lines": 78,
+      "chars": 2206,
+      "triggered_by": [],
+      "summary": "Memory status: SAFE (78/180 lines, 2206/8000 chars)"
+    }
+  }
+}
