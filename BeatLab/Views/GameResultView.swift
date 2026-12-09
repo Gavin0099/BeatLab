@@ -30,6 +30,23 @@ struct GameResultView: View {
                 }
             }.accessibilityElement(children: .ignore).accessibilityLabel("這次得到 \(stars) 顆星")
                 .accessibilityIdentifier("practiceStars")
+            if let concertFriends {
+                let count = min(max(concertFriends, 0), DrummerConcertProgress.friends.count)
+                VStack(spacing: 8) {
+                    HStack(spacing: 12) {
+                        ForEach(0..<DrummerConcertProgress.friends.count, id: \.self) { index in
+                            Image(systemName: index < count ? "person.fill" : "person")
+                                .foregroundStyle(index < count ? BeatLabStyle.rhythmYellow : BeatLabStyle.muted)
+                        }
+                    }.font(.title2)
+                    Text(count == 0 ? "森林朋友還在等你的鼓聲" : "森林朋友 \(count)/4 加入了音樂會")
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("森林朋友 \(count) 位加入了音樂會，共 4 位")
+                .accessibilityIdentifier("concertFriends")
+            }
             Text(comparison ? "比較試玩 · 星星不保存" : saveFailed ? "成績等待保存" : saved ? (stars > 0 ? "星星已保存 · 最佳 \(best) 星" : "這次已記錄，再挑戰一次") : "這次沒有保存")
                 .font(.subheadline).foregroundStyle(BeatLabStyle.muted)
             ViewThatFits(in: .horizontal) {

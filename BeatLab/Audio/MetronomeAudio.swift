@@ -172,6 +172,9 @@ final class MetronomeAudio: ObservableObject {
     private var kernel: RenderKernel?
     private var observers: [NSObjectProtocol] = []
     private var latencyEstimate: Double = 0
+    private var demoEngine: AVAudioEngine?
+    private var demoNodes: [AVAudioPlayerNode] = []
+    private var demoTapVoice: PracticeFeedbackVoice?
 
     init() {
         let center = NotificationCenter.default
@@ -188,6 +191,7 @@ final class MetronomeAudio: ObservableObject {
 
     deinit {
         // App root owns this object for its lifetime; stop graph before freeing C state.
+        demoEngine?.stop()
         engine?.stop()
         if let node = source { engine?.detach(node) }
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
@@ -268,6 +272,7 @@ final class MetronomeAudio: ObservableObject {
     }
 
     func stop(reason: String? = nil) {
+        stopDrummerDemo()
         // stop() closes rendering before detached node releases its callback capture.
         engine?.stop()
         feedbackVoice?.detach(); feedbackVoice = nil
@@ -395,6 +400,8 @@ final class MetronomeAudio: ObservableObject {
         if let kernel { BLDSPSetGain(kernel.pointer, volume) }
         if let practicePlaybackKernel { BLDSPSetGain(practicePlaybackKernel.pointer, volume) }
         feedbackVoice?.setGain(volume)
+        demoNodes.forEach { $0.volume = volume }
+        demoTapVoice?.setGain(volume)
     }
 
     @discardableResult
@@ -426,6 +433,87 @@ final class MetronomeAudio: ObservableObject {
                            muted: beat.muted, number: beat.beatNumber)
     }
 
+    struct DemoSchedule {
+        let stepDuration: Double
+        let drums: [(frame: AVAudioFramePosition, stroke: Stroke)]
+        let clicks: [AVAudioFramePosition]
+    }
+
+    static func demoSchedule(steps: [Stroke], stepsPerBeat: Int, bpm: Int, sampleRate: Double) -> DemoSchedule? {
+        guard !steps.isEmpty, stepsPerBeat > 0, bpm > 0,
+              sampleRate.isFinite, (8_000...192_000).contains(sampleRate) else { return nil }
+        let duration = 60.0 / Double(bpm) / Double(stepsPerBeat)
+        let framesPerStep = duration * sampleRate
+        let maxFrame = max(Double(steps.count - 1) * framesPerStep, 3 * 60.0 / Double(bpm) * sampleRate)
+        guard framesPerStep.isFinite, duration > 0, maxFrame.isFinite,
+              maxFrame < Double(Int64.max) else { return nil }
+        let drums = steps.enumerated().compactMap { index, stroke -> (frame: AVAudioFramePosition, stroke: Stroke)? in
+            guard stroke != .rest else { return nil }
+            return (AVAudioFramePosition((Double(index) * framesPerStep).rounded()), stroke)
+        }
+        let clicks = (0..<4).map { AVAudioFramePosition((Double($0) * 60.0 / Double(bpm) * sampleRate).rounded()) }
+        return DemoSchedule(stepDuration: duration, drums: drums, clicks: clicks)
+    }
+
+    func playDrummerDemo(steps: [Stroke], stepsPerBeat: Int, bpm: Int) -> DrummerDemoTiming? {
+        // Do not interrupt an active judged transport.
+        guard !isPlaying, pausedKernel == nil,
+              Self.demoSchedule(steps: steps, stepsPerBeat: stepsPerBeat, bpm: bpm, sampleRate: 48_000) != nil else { return nil }
+        stopDrummerDemo()
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default)
+            try session.setPreferredIOBufferDuration(0.005)
+            try session.setActive(true)
+            let rate = session.sampleRate
+            guard let schedule = Self.demoSchedule(steps: steps, stepsPerBeat: stepsPerBeat, bpm: bpm, sampleRate: rate),
+                  let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
+                  let click = PracticeFeedbackVoice.makeBuffer(grade: .perfect, sampleRate: rate),
+                  let left = PracticeFeedbackVoice.makeDrumBuffer(stroke: .left, sampleRate: rate),
+                  let right = PracticeFeedbackVoice.makeDrumBuffer(stroke: .right, sampleRate: rate) else { throw AudioFailure.unsupportedRoute }
+            let graph = AVAudioEngine()
+            let drums = AVAudioPlayerNode(), pulse = AVAudioPlayerNode()
+            demoEngine = graph
+            demoNodes = [drums, pulse]
+            for node in demoNodes {
+                graph.attach(node); graph.connect(node, to: graph.mainMixerNode, format: format)
+                node.volume = volume
+            }
+            guard let tap = PracticeFeedbackVoice(graph: graph, sampleRate: rate, gain: volume) else { throw AudioFailure.unsupportedRoute }
+            demoTapVoice = tap
+            graph.prepare()
+            try graph.start()
+            for event in schedule.drums {
+                drums.scheduleBuffer(event.stroke == .left ? left : right,
+                                     at: AVAudioTime(sampleTime: event.frame, atRate: rate))
+            }
+            for frame in schedule.clicks {
+                pulse.scheduleBuffer(click, at: AVAudioTime(sampleTime: frame, atRate: rate))
+            }
+            let host = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.25)
+            let start = AVAudioTime(hostTime: host)
+            drums.play(at: start); pulse.play(at: start)
+            return DrummerDemoTiming(start: AVAudioTime.seconds(forHostTime: host) + session.outputLatency + session.ioBufferDuration,
+                                     steps: steps, stepDuration: schedule.stepDuration)
+        } catch {
+            stopDrummerDemo()
+            return nil
+        }
+    }
+
+    func stopDrummerDemo() {
+        demoNodes.forEach { $0.stop() }
+        demoTapVoice?.detach(); demoTapVoice = nil
+        demoEngine?.stop()
+        demoNodes.removeAll()
+        demoEngine = nil
+    }
+
+    @discardableResult
+    func playDrummerDemoTap(_ stroke: Stroke) -> Bool {
+        demoTapVoice?.playDrum(stroke) ?? false
+    }
+
     private enum AudioFailure: Error { case unsupportedRoute }
 
     private func handle(_ note: Notification) {
@@ -442,9 +530,9 @@ final class MetronomeAudio: ObservableObject {
         }
         // A paused practice still owns a live graph/kernel. An environment
         // change invalidates it even though it is not currently rendering.
-        guard isPlaying || pausedKernel != nil else { return }
+        guard isPlaying || pausedKernel != nil || demoEngine != nil else { return }
         if note.name == Notification.Name.AVAudioEngineConfigurationChange,
-           let changed = note.object as? AVAudioEngine, changed !== engine { return }
+           let changed = note.object as? AVAudioEngine, changed !== engine && changed !== demoEngine { return }
         if note.name == AVAudioSession.interruptionNotification,
            let kind = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
            kind != AVAudioSession.InterruptionType.began.rawValue { return }

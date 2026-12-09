@@ -47,6 +47,12 @@ final class PracticeStore: ObservableObject {
     private var savedOptions: (CountSound, Int, Int)?
     private var pendingProgress: PracticeProgress?
     private weak var feedbackAudio: MetronomeAudio?
+    private weak var demoAudio: MetronomeAudio?
+    #if DEBUG
+    var demoPlayer: (MetronomeAudio, [Stroke], Int, Int) -> DrummerDemoTiming? = { audio, steps, subdivision, bpm in
+        audio.playDrummerDemo(steps: steps, stepsPerBeat: subdivision, bpm: bpm)
+    }
+    #endif
 
     init(repository: ProgressRepository) {
         self.repository = repository
@@ -125,19 +131,53 @@ final class PracticeStore: ObservableObject {
     func startComparison(_ lesson: Lesson, presentation: RhythmPresentation, audio: MetronomeAudio) {
         guard canPractice, !isActive, !needsSaveRetry, lessons.dropFirst().prefix(2).contains(where: { $0.id == lesson.id }) else { return }
         guard presentation != .drummer || lesson.id == lessons.dropFirst(2).first?.id else { return }
+        startComparisonRun(lesson, presentation: presentation, audio: audio)
+    }
+    private func startComparisonRun(_ lesson: Lesson, presentation: RhythmPresentation, audio: MetronomeAudio) {
         selected = lesson; practiceBPM = lesson.bpm; self.presentation = presentation
         isComparison = true; isCalibrating = false; isEggMission = IslandLesson.profile(lesson) != nil
         begin(audio: audio, bpm: lesson.bpm)
     }
-    /// DRUM-02 (A), C2 implements: play the demo bar, then the unchanged
-    /// judged run. Stub goes straight to the existing comparison run.
     func startDrummerDemo(_ lesson: Lesson, audio: MetronomeAudio) {
-        startComparison(lesson, presentation: .drummer, audio: audio)
+        guard canPractice, !isActive, !needsSaveRetry, lesson.id == lessons.dropFirst(2).first?.id else { return }
+        selected = lesson; practiceBPM = lesson.bpm; presentation = .drummer
+        isComparison = true; isCalibrating = false; isEggMission = IslandLesson.profile(lesson) != nil
+        session = nil; summary = nil; latestHit = nil; pressedStroke = nil; pressSerial = 0
+        playDemo(lesson, audio: audio)
     }
-    /// C2 implements: replay the demo bar (only while `phase == .demo`).
-    func replayDrummerDemo(audio: MetronomeAudio) {}
-    /// C2 implements: end the demo now and start the judged run.
-    func skipDrummerDemo(audio: MetronomeAudio) {}
+    private func playDemo(_ lesson: Lesson, audio: MetronomeAudio) {
+        generation += 1; task?.cancel(); task = nil
+        guard let timing = demoPlayer(audio, lesson.pattern.steps, lesson.pattern.stepsPerBeat, lesson.bpm) else {
+            demo = nil; demoElapsed = 0; demoAudio = nil
+            startComparisonRun(lesson, presentation: .drummer, audio: audio)
+            return
+        }
+        demo = timing; demoElapsed = Self.now() - timing.start; demoAudio = audio; phase = .demo
+        let token = generation
+        task = Task { [weak self, weak audio] in
+            while !Task.isCancelled {
+                guard let self, let audio, token == self.generation, self.phase == .demo else { return }
+                self.demoElapsed = Self.now() - timing.start
+                if self.demoElapsed >= timing.duration + 60 / Double(lesson.bpm) {
+                    self.finishDemo(lesson, audio: audio); return
+                }
+                try? await Task.sleep(nanoseconds: 20_000_000)
+            }
+        }
+    }
+    private func finishDemo(_ lesson: Lesson, audio: MetronomeAudio) {
+        demoAudio?.stopDrummerDemo(); demo = nil; demoElapsed = 0; demoAudio = nil
+        startComparisonRun(lesson, presentation: .drummer, audio: audio)
+    }
+    func replayDrummerDemo(audio: MetronomeAudio) {
+        guard phase == .demo, let lesson = selected else { return }
+        demoAudio?.stopDrummerDemo(); demo = nil; demoElapsed = 0; demoAudio = nil
+        playDemo(lesson, audio: audio)
+    }
+    func skipDrummerDemo(audio: MetronomeAudio) {
+        guard phase == .demo, let lesson = selected else { return }
+        finishDemo(lesson, audio: audio)
+    }
     #endif
     func startCalibration(audio: MetronomeAudio) {
         guard writable, !needsSaveRetry, !isActive else { return }
@@ -208,6 +248,12 @@ final class PracticeStore: ObservableObject {
         }
     }
     func tap(at host: Double, accessibility: Bool = false, stroke: Stroke? = nil) {
+        if phase == .demo {
+            guard host.isFinite, let stroke, stroke != .rest else { return }
+            demoAudio?.playDrummerDemoTap(stroke)
+            pressedStroke = stroke; pressSerial += 1
+            return
+        }
         guard host.isFinite, phase == .playing, !isResuming || projection?.logicalTime(at: host) != nil else { return }
         let time: Double
         if let projection { guard let logical = projection.logicalTime(at: host) else { return }; time = logical }
@@ -271,6 +317,8 @@ final class PracticeStore: ObservableObject {
     }
     var liveSummary: TimingSummary? { session?.summary }
     func cancel(audio: MetronomeAudio, message: String? = nil) {
+        if phase == .demo { demoAudio?.stopDrummerDemo() }
+        demoAudio = nil; demo = nil; demoElapsed = 0
         audioObservation = nil
         projection = nil; frozenElapsed = nil; isResuming = false
         feedbackAudio = nil

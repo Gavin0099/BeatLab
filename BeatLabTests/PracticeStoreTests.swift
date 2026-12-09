@@ -2608,6 +2608,71 @@ final class RhythmPrototypeTests: XCTestCase {
         }
     }
     @MainActor
+    func testDrummerDemoFreePlayReplaySkipAndCancel() async throws {
+        #if DEBUG
+        let name = "BeatLabTests.Demo.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = PracticeStore(repository: ProgressRepository(defaults: defaults)), audio = MetronomeAudio()
+        defer { store.cancel(audio: audio) }
+        var calls = 0
+        store.demoPlayer = { _, steps, subdivision, bpm in
+            calls += 1
+            return DrummerDemoTiming(start: PracticeStore.now() + 10, steps: steps,
+                                     stepDuration: 60 / Double(bpm * subdivision))
+        }
+        store.startDrummerDemo(store.lessons[1], audio: audio)
+        XCTAssertEqual(store.phase, .idle); XCTAssertEqual(calls, 0)
+        store.startDrummerDemo(store.lessons[2], audio: audio)
+        XCTAssertEqual(store.phase, .demo); XCTAssertNotNil(store.demo)
+        XCTAssertLessThan(store.demoElapsed, 0); XCTAssertNil(store.gameSnapshot); XCTAssertNil(store.liveSummary)
+        store.tap(at: PracticeStore.now(), stroke: .right)
+        XCTAssertEqual(store.pressSerial, 1); XCTAssertEqual(store.pressedStroke, .right)
+        store.tap(at: PracticeStore.now(), stroke: .rest)
+        XCTAssertEqual(store.pressSerial, 1); XCTAssertNil(store.liveSummary)
+        store.pause(audio: audio); XCTAssertEqual(store.phase, .demo)
+        store.replayDrummerDemo(audio: audio)
+        XCTAssertEqual(calls, 2); XCTAssertEqual(store.phase, .demo); XCTAssertLessThan(store.demoElapsed, 0)
+        store.cancel(audio: audio)
+        XCTAssertEqual(store.phase, .idle); XCTAssertNil(store.demo); XCTAssertEqual(store.demoElapsed, 0)
+        store.startDrummerDemo(store.lessons[2], audio: audio)
+        store.skipDrummerDemo(audio: audio)
+        XCTAssertNil(store.demo); XCTAssertNotEqual(store.phase, .demo)
+        for _ in 0..<100 where store.phase == .preparing { try await Task.sleep(nanoseconds: 25_000_000) }
+        let snapshot = try XCTUnwrap(store.gameSnapshot)
+        XCTAssertEqual(snapshot.targets.count, 32); XCTAssertEqual(snapshot.duration, 20.18, accuracy: 0.0001)
+        XCTAssertEqual(snapshot.hits.count, 0); XCTAssertEqual(store.liveSummary?.extraCount, 0)
+        #endif
+    }
+    @MainActor
+    func testDrummerDemoNaturalEndAndNilFallback() async throws {
+        #if DEBUG
+        let name = "BeatLabTests.DemoEnd.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = PracticeStore(repository: ProgressRepository(defaults: defaults)), audio = MetronomeAudio()
+        defer { store.cancel(audio: audio) }
+        store.demoPlayer = { _, steps, subdivision, bpm in
+            let step = 60 / Double(bpm * subdivision)
+            return DrummerDemoTiming(start: PracticeStore.now() - Double(steps.count) * step - 1.1,
+                                     steps: steps, stepDuration: step)
+        }
+        store.startDrummerDemo(store.lessons[2], audio: audio)
+        XCTAssertEqual(store.phase, .demo); XCTAssertNil(store.gameSnapshot)
+        for _ in 0..<100 where store.phase == .demo || store.phase == .preparing { try await Task.sleep(nanoseconds: 25_000_000) }
+        let snapshot = try XCTUnwrap(store.gameSnapshot)
+        XCTAssertNil(store.demo); XCTAssertEqual(snapshot.targets.count, 32)
+        XCTAssertEqual(snapshot.duration, 20.18, accuracy: 0.0001)
+        store.cancel(audio: audio)
+        store.demoPlayer = { _, _, _, _ in nil }
+        store.startDrummerDemo(store.lessons[2], audio: audio)
+        XCTAssertNotEqual(store.phase, .demo)
+        for _ in 0..<100 where store.phase == .preparing { try await Task.sleep(nanoseconds: 25_000_000) }
+        let fallback = try XCTUnwrap(store.gameSnapshot)
+        XCTAssertEqual(fallback.targets.count, 32); XCTAssertEqual(fallback.duration, 20.18, accuracy: 0.0001)
+        #endif
+    }
+    @MainActor
     func testDrummerTrialRejectsOtherLessonsUsesOriginalThirdChartAndNeverSaves() async throws {
         #if DEBUG
         let name="BeatLabTests.Drummer.\(UUID().uuidString)",defaults=try XCTUnwrap(UserDefaults(suiteName:name))

@@ -858,6 +858,8 @@ struct PracticeView: View {
     }
     private func restartGame(_ lesson: Lesson) {
         #if DEBUG
+        // DRUM-02: retrying the drummer replays the dinosaur's demo bar (skippable).
+        if practice.isComparison, practice.presentation == .drummer { practice.startDrummerDemo(lesson, audio: audio); return }
         if practice.isComparison { practice.startComparison(lesson, presentation: practice.presentation, audio: audio); return }
         #endif
         startLesson(lesson)

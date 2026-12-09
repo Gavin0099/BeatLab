@@ -60,6 +60,10 @@ struct PracticeComparisonView: View {
                 }.padding(.horizontal, 16).padding(.vertical, 8)
                     .frame(maxWidth: 760).frame(maxWidth: .infinity)
                     .background(BeatLabStyle.canvas)
+                    // While paused the UIKit tap pads and SpriteKit stage must not
+                    // take touches or accessibility hits meant for the pause panel.
+                    .allowsHitTesting(practice.phase != .paused)
+                    .accessibilityHidden(practice.phase == .paused)
                     .overlay { if practice.phase == .paused { pausePanel } }
             }
         }

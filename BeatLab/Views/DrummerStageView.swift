@@ -11,6 +11,7 @@ struct DrummerStageView: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var scene = DrummerRhythmScene(size: CGSize(width: 340, height: 450))
     private var cue: String {
+        if practice.phase == .demo { return "先聽，等一下換你" }
         if practice.phase == .paused { return "已暫停" }
         if practice.isResuming { return "先聽 \(practice.resumeCountdown ?? 4) 拍" }
         if practice.elapsed < 4 { return "先聽 \(max(1,4-Int(practice.elapsed))) 拍" }
@@ -78,6 +79,17 @@ struct DrummerStageView: View {
         scene.snapshot = { [weak practice] in practice?.gameSnapshot }
         scene.elapsed = { [weak practice] in practice?.presentationElapsed(at: PracticeStore.now()) ?? 0 }
         scene.pressedStroke = { [weak practice] in practice?.pressedStroke }
+        scene.pressSerial = { [weak practice] in practice?.pressSerial ?? 0 }
+        scene.isDemo = { [weak practice] in
+            guard let practice else { return false }
+            return practice.phase == .demo || (practice.phase == .paused && practice.demo != nil && practice.gameSnapshot == nil)
+        }
+        scene.demo = { [weak practice] in practice?.demo }
+        scene.demoTime = { [weak practice] in practice?.demoElapsed ?? 0 }
+        scene.concert = { [weak practice] in
+            let progress = DrummerConcertProgress(snapshot: practice?.gameSnapshot, elapsed: practice?.presentationElapsed(at: PracticeStore.now()) ?? 0)
+            return (progress.friendsJoined, progress.energy)
+        }
     }
 }
 
@@ -89,6 +101,8 @@ struct DrummerHUD: View {
     let pause: () -> Void
     let exit: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
+    @EnvironmentObject private var practice: PracticeStore
+    @EnvironmentObject private var audio: MetronomeAudio
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
@@ -101,6 +115,14 @@ struct DrummerHUD: View {
                 Button(action: exit) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                     .accessibilityLabel("退出").accessibilityIdentifier("stopPractice")
             }
+            if practice.phase == .demo {
+                ViewThatFits(in: .horizontal) {
+                    HStack { demoButtons }
+                    VStack { demoButtons }
+                }
+            }
+            Text("森林朋友 \(DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed).friendsJoined)/4")
+                .font(.caption.bold()).accessibilityIdentifier("drummer.friends")
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(textSize.isAccessibilitySize ? "\(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)" : "命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
                     .font(textSize.isAccessibilitySize ? .headline : .caption.bold()).monospacedDigit()
@@ -113,5 +135,11 @@ struct DrummerHUD: View {
             ProgressView(value: min(1,max(0,elapsed/max(snapshot?.duration ?? 1,1))))
                 .tint(BeatLabStyle.accent).accessibilityLabel("練習進度")
         }.foregroundStyle(BeatLabStyle.ink)
+    }
+    @ViewBuilder private var demoButtons: some View {
+        Button("再聽一次") { practice.replayDrummerDemo(audio: audio) }
+            .frame(minWidth: 44, minHeight: 44).accessibilityIdentifier("drummer.demo.replay")
+        Button("跳過") { practice.skipDrummerDemo(audio: audio) }
+            .frame(minWidth: 44, minHeight: 44).accessibilityIdentifier("drummer.demo.skip")
     }
 }

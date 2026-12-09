@@ -871,6 +871,8 @@ final class PracticeUITests: XCTestCase {
         XCTAssertEqual(app.otherElements["practiceStars"].label,"這次得到 0 顆星")
         XCTAssertFalse(app.buttons["nextLesson"].exists);capture(app,"Drummer zero-input real result")
         try reveal(app.buttons["retryLesson"],in:app);app.buttons["retryLesson"].tap()
+        // DRUM-02: retry replays the dinosaur's demo bar first; skip it to reach the judged run.
+        if app.buttons["drummer.demo.skip"].waitForExistence(timeout:3) { app.buttons["drummer.demo.skip"].tap() }
         XCTAssertTrue(right.waitForExistence(timeout:5));XCTAssertTrue(left.isHittable)
         XCTAssertLessThan(left.frame.maxX,right.frame.minX+1);XCTAssertGreaterThanOrEqual(right.frame.height,44)
         let ready=XCTNSPredicateExpectation(predicate:NSPredicate(format:"NOT label BEGINSWITH %@","先聽"),object:app.staticTexts["jumpCue"])
@@ -901,9 +903,30 @@ final class PracticeUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["journeyProgress"].label,"0 / 10 關完成")
     }
     @MainActor
+    func testDrummerDemoPlaysThenHandsOverToJudgedRun() throws {
+        // DRUM-02: the dinosaur's demo bar is not judged and ends on its own.
+        let app=freshApp();try selectTab("練習",in:app);app.buttons["practiceSettings"].tap()
+        let trial=app.buttons["comparison.eighth.drummer"];try reveal(trial,in:app);trial.tap()
+        let replay=app.buttons["drummer.demo.replay"],skip=app.buttons["drummer.demo.skip"]
+        XCTAssertTrue(replay.waitForExistence(timeout:5));XCTAssertTrue(skip.isHittable)
+        Thread.sleep(forTimeInterval:1.6);capture(app,"Drummer demo listening")
+        let right=app.buttons["practiceTapPad.right"]
+        if right.exists { right.tap() }
+        // No judged session exists during the demo, so a tap cannot score.
+        XCTAssertEqual(app.staticTexts["jumpMatches"].label,"命中 0 / 0")
+        Thread.sleep(forTimeInterval:2.9);capture(app,"Drummer demo your turn")
+        let gone=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:skip)
+        XCTAssertEqual(XCTWaiter.wait(for:[gone],timeout:8),.completed)
+        XCTAssertTrue(right.waitForExistence(timeout:5));XCTAssertEqual(app.staticTexts["jumpMatches"].label,"命中 0 / 32")
+        capture(app,"Drummer judged run after demo")
+        app.buttons["stopPractice"].tap();XCTAssertTrue(app.staticTexts["journeyProgress"].waitForExistence(timeout:5))
+    }
+    @MainActor
     private func openDrummerTrial(in app:XCUIApplication) throws {
         try selectTab("練習",in:app);app.buttons["practiceSettings"].tap()
         let trial=app.buttons["comparison.eighth.drummer"];try reveal(trial,in:app);trial.tap()
+        let skip=app.buttons["drummer.demo.skip"]
+        if skip.waitForExistence(timeout:3) { skip.tap() }
     }
 
 }

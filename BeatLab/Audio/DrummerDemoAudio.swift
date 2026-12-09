@@ -18,15 +18,3 @@ struct DrummerDemoTiming: Equatable {
         return min(steps.count - 1, Int(elapsed / stepDuration))
     }
 }
-
-extension MetronomeAudio {
-    /// C1 implements: schedule one bar of drum strokes (and an audible pulse)
-    /// sample-accurately, starting the engine if needed. Returns nil when audio
-    /// cannot play. Must not touch the RenderKernel used by judged practice.
-    func playDrummerDemo(steps: [Stroke], stepsPerBeat: Int, bpm: Int) -> DrummerDemoTiming? { nil }
-    /// C1 implements: stop demo audio immediately, leaving nothing scheduled.
-    func stopDrummerDemo() {}
-    /// C1 implements: free-play drum sound for a tap during the demo (not judged).
-    @discardableResult
-    func playDrummerDemoTap(_ stroke: Stroke) -> Bool { false }
-}

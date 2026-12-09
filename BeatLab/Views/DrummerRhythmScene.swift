@@ -13,6 +13,22 @@ final class DrummerRhythmScene: SKScene {
     var snapshot: (() -> RhythmGameSnapshot?)?
     var elapsed: (() -> Double)?
     var pressedStroke: (() -> Stroke?)?
+    var demo: (() -> DrummerDemoTiming?)?
+    var demoTime: (() -> Double)?
+    var isDemo: (() -> Bool)?
+    var pressSerial: (() -> Int)?
+    var concert: (() -> (joined: Int, energy: Double))?
+    private var lastPress = 0
+    private var pressTime = -Double.infinity
+    private var previousJoined = 0
+    private var joinedTime = -Double.infinity
+    private var friends: [SKNode] = []
+    private var stars: [SKShapeNode] = []
+    private var beams: [SKShapeNode] = []
+    private var demoNotes: [SKShapeNode] = []
+    private var demoBanner: SKLabelNode?
+    private var demoDots: [SKShapeNode] = []
+    private var friendLabel: SKLabelNode?
     var reduced = false
     var showActor = true
     private var builtSize = CGSize.zero
@@ -75,6 +91,8 @@ final class DrummerRhythmScene: SKScene {
         guard size.width > 0, size.height > 0 else { return }
         removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; halos = []; approach = []; lamps = []; sticks = []
         music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; comboNumber = nil; comboCaption = nil
+        friends = []; stars = []; beams = []; demoNotes = []; demoDots = []
+        previousJoined = 0; joinedTime = -.infinity
         builtSize = size; builtActor = showActor
         stage.position = CGPoint(x: size.width / 2, y: size.height / 2); addChild(stage); camera = stage
 
@@ -83,7 +101,8 @@ final class DrummerRhythmScene: SKScene {
         sky.position = CGPoint(x: size.width / 2, y: size.height / 2); sky.zPosition = -10; addChild(sky)
         let starSpots: [(CGFloat, CGFloat)] = [(0.08, 0.93), (0.18, 0.80), (0.46, 0.96), (0.62, 0.86), (0.90, 0.92), (0.84, 0.74), (0.05, 0.66), (0.95, 0.58)]
         for (x, y) in starSpots {
-            shape(CGPath(ellipseIn: CGRect(x: size.width * x - 1.5, y: size.height * y - 1.5, width: 3, height: 3), transform: nil), fill: white.withAlphaComponent(0.55), z: -9)
+            let star = shape(CGPath(ellipseIn: CGRect(x: size.width * x - 1.5, y: size.height * y - 1.5, width: 3, height: 3), transform: nil), fill: white, name: "concert.star.\(stars.count)", z: -9)
+            stars.append(star)
         }
         for side in [CGFloat(0), 1] {
             let beam = CGMutablePath()
@@ -92,11 +111,26 @@ final class DrummerRhythmScene: SKScene {
             beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.30 : 0.50), y: hitY - 20))
             beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.50 : 0.70), y: hitY - 20))
             beam.closeSubpath()
-            shape(beam, fill: gold.withAlphaComponent(0.07), z: -8)
+            beams.append(shape(beam, fill: gold, name: "concert.beam.\(beams.count)", z: -8))
         }
         shape(CGPath(rect: CGRect(x: 0, y: 0, width: size.width, height: hitY + 6), transform: nil), fill: shadowInk.withAlphaComponent(0.55), z: -7)
         shape(CGPath(rect: CGRect(x: 0, y: hitY + 5, width: size.width, height: 2), transform: nil), fill: gold.withAlphaComponent(0.35), z: -6)
 
+        let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
+        for index in 0..<4 {
+            let friend = SKNode(); friend.name = "friend.\(index)"
+            friend.position = CGPoint(x: size.width * (index < 2 ? 0.08 : 0.92), y: hitY + 45 + CGFloat(index % 2) * 55); friend.zPosition = 0
+            let body = SKShapeNode(ellipseOf: CGSize(width: 25, height: 30)); body.fillColor = [leftColor, gold, rightColor, UIColor.systemPurple][index]; body.strokeColor = skin; body.lineWidth = 2; friend.addChild(body)
+            let eye = SKShapeNode(circleOfRadius: 2); eye.fillColor = shadowInk; eye.strokeColor = .clear; eye.position = CGPoint(x: 4, y: 5); friend.addChild(eye)
+            addChild(friend); friends.append(friend)
+        }
+        friendLabel = label("", x: size.width / 2, y: size.height * 0.64, font: 20, color: gold, name: "friend.joined")
+        demoBanner = label("", x: size.width / 2, y: size.height * 0.72, font: 27, color: white, name: "demo.banner")
+        for index in 0..<4 {
+            let dot = shape(CGPath(ellipseIn: CGRect(x: -5, y: -5, width: 10, height: 10), transform: nil), fill: white, name: "demo.dot.\(index)", z: 8)
+            dot.position = CGPoint(x: size.width / 2 + CGFloat(index * 22 - 33), y: size.height * 0.72 - 27); demoDots.append(dot)
+        }
         let laneWidth = min(114, size.width * 0.36)
         for hand in [Stroke.left, .right] {
             let x = laneX(hand), color = laneColor(hand)
@@ -198,8 +232,15 @@ final class DrummerRhythmScene: SKScene {
     }
 
     override func update(_ currentTime: TimeInterval) {
-        guard let value = snapshot?(), let now = elapsed?(), now.isFinite, now >= 0, value.bpm > 0, size.width > 0, size.height > 0 else { return }
+        guard size.width > 0, size.height > 0 else { return }
         if builtSize != size || builtActor != showActor { rebuild() }
+        let showingDemo = isDemo?() == true
+        let now = showingDemo ? (demoTime?() ?? 0) : (elapsed?() ?? 0)
+        guard now.isFinite, now >= 0 else { return }
+        updateConcert(now: now)
+        if showingDemo { updateDemo(now: now); return }
+        demoBanner?.alpha = 0; demoDots.forEach { $0.alpha = 0 }; demoNotes.forEach { $0.removeFromParent() }; demoNotes = []
+        guard let value = snapshot?(), value.bpm > 0 else { return }
         let ids = value.targets.map(\.id)
         if ids != targetIDs {
             notes.values.forEach { $0.removeFromParent() }; notes = [:]; targetIDs = ids
@@ -293,6 +334,80 @@ final class DrummerRhythmScene: SKScene {
             let lit = accepted.count >= max(1, Int(ceil(Double(value.targets.count) * Double(index + 1) / 4)))
             lamp.fillColor = lit ? gold : white.withAlphaComponent(0.12)
         }
+    }
+
+    private func updateConcert(now: Double) {
+        let state = concert?() ?? (joined: 0, energy: 0.0)
+        let energy = CGFloat(state.energy.isFinite ? min(1, max(0, state.energy)) : 0)
+        childNode(withName: "concert.dimmer")?.alpha = 0.38 - energy * 0.30
+        for beam in beams { beam.alpha = 0.04 + energy * 0.16 }
+        for (index, star) in stars.enumerated() {
+            let twinkle = reduced ? 1 : 0.75 + 0.25 * sin(CGFloat(now) * 2 + CGFloat(index))
+            star.alpha = (0.25 + energy * 0.75) * twinkle
+        }
+        let joined = min(4, max(0, state.joined))
+        if joined > previousJoined { joinedTime = now }
+        if joined < previousJoined { joinedTime = -.infinity }
+        previousJoined = joined
+        let age = now - joinedTime
+        for (index, friend) in friends.enumerated() {
+            friend.alpha = index < joined ? 1 : 0.22
+            let bounce = index == joined - 1 && age >= 0 && age < 0.6 && !reduced ? sin(CGFloat(age / 0.6) * .pi) * 12 : 0
+            friend.position.y = hitY + 45 + CGFloat(index % 2) * 55 + bounce
+        }
+        friendLabel?.text = joined > 0 ? "\(DrummerConcertProgress.friends[joined - 1])加入了！" : ""
+        friendLabel?.alpha = age >= 0 && age < 1.5 ? 1 : 0
+    }
+
+    private func updateDemo(now: Double) {
+        notes.values.forEach { $0.isHidden = true }
+        judges.forEach { $0.alpha = 0 }; misses.forEach { $0.alpha = 0 }
+        sparks.flatMap { $0 }.forEach { $0.alpha = 0 }
+        music.forEach { $0.alpha = 0 }; comboNumber?.alpha = 0; comboCaption?.alpha = 0
+        approach.forEach { $0.alpha = 0 }
+        stage.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        guard let timing = demo?(), timing.stepDuration > 0 else { demoBanner?.alpha = 0; return }
+        let step = timing.step(at: now)
+        let gap = now >= timing.duration
+        demoBanner?.text = gap ? "換你！" : "聽恐龍打"; demoBanner?.alpha = 1
+        for (index, dot) in demoDots.enumerated() {
+            dot.alpha = gap ? 0 : (step.map { index == min(3, $0 * 4 / max(1, timing.steps.count)) } == true ? 1 : 0.3)
+        }
+        if demoNotes.count != timing.steps.count {
+            demoNotes.forEach { $0.removeFromParent() }; demoNotes = []
+            for (index, stroke) in timing.steps.enumerated() {
+                let cue = SKShapeNode(ellipseOf: CGSize(width: 48, height: 28)); cue.name = "demo.note.\(index)"
+                cue.fillColor = laneColor(stroke); cue.strokeColor = white; cue.lineWidth = 2; cue.zPosition = 6; addChild(cue); demoNotes.append(cue)
+            }
+        }
+        let travelDuration = max(timing.stepDuration * 4, 0.001)
+        for (index, cue) in demoNotes.enumerated() {
+            let stroke = timing.steps[index], distance = (Double(index) * timing.stepDuration - now) / travelDuration
+            cue.fillColor = laneColor(stroke)
+            cue.isHidden = stroke == .rest || distance < 0 || distance > 1
+            let projected = reduced ? ceil(max(0, distance) * 4) / 4 : max(0, distance)
+            cue.position = CGPoint(x: laneX(stroke), y: hitY + CGFloat(projected) * (topY - hitY))
+        }
+        let serial = pressSerial?() ?? 0
+        if serial != lastPress { lastPress = serial; pressTime = now }
+        let tapped = now - pressTime >= 0 && now - pressTime < 0.13 ? pressedStroke?() : nil
+        let stroke = step.map { timing.steps[$0] }
+        let strikeAge = step.map { now - Double($0) * timing.stepDuration } ?? .infinity
+        let striking = strikeAge >= 0 && strikeAge < min(0.18, timing.stepDuration) && stroke != .rest
+        for (index, head) in drumHeads.enumerated() {
+            let hand: Stroke = index == 0 ? .left : .right
+            let active = striking && stroke == hand
+            head.position.y = hitY - ((tapped == hand && !reduced) ? 3 : 0)
+            head.fillColor = tapped == hand ? white : skin
+            halos[index].alpha = active ? 1 : 0.35; halos[index].setScale(1)
+            halos[index].strokeColor = laneColor(hand).withAlphaComponent(active ? 1 : 0.5)
+        }
+        for (index, stick) in sticks.enumerated() {
+            let hand: Stroke = index == 0 ? .left : .right
+            let rest: CGFloat = index == 0 ? 0.35 : -0.35
+            stick.zRotation = rest + (striking && stroke == hand && !reduced ? (index == 0 ? 1 : -1) * 1.5 : 0)
+        }
+        actor?.setScale(1)
     }
 
     /// Sparks and judgement text for the latest real match in each lane, and a

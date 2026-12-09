@@ -2,6 +2,64 @@ import XCTest
 @testable import BeatLab
 import BeatLabCore
 
-/// DRUM-02 — filled by its packet.
 @MainActor
-final class DrummerConcertProgressTests: XCTestCase {}
+final class DrummerConcertProgressTests: XCTestCase {
+    private func snapshot(_ ids: [Int], alignment: Double = 0, late: Int? = nil) throws -> RhythmGameSnapshot {
+        let targets = (0..<32).map { TimingTarget(id: $0, time: 104 + Double($0) * 0.5, stroke: .right) }
+        var session = try TimingSession(targets: targets, calibrationOffset: alignment)
+        for id in ids {
+            session.tap(at: targets[id].time + alignment + (id == late ? 0.17 : 0))
+        }
+        return RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100,
+                                  duration: 20.18, alignment: alignment, bpm: 60, subdivisions: 2)
+    }
+
+    func testAllHitsAndNoInput() throws {
+        let all = DrummerConcertProgress(snapshot: try snapshot(Array(0..<32)), elapsed: 20)
+        XCTAssertEqual(all.friendsJoined, 4)
+        XCTAssertEqual(all.lastJoinedBar, 3)
+        let none = DrummerConcertProgress(snapshot: try snapshot([]), elapsed: 20)
+        XCTAssertEqual(none.friendsJoined, 0)
+        XCTAssertNil(none.lastJoinedBar)
+    }
+
+    func testThresholdAndBarEnd() throws {
+        let six = try snapshot(Array(0..<6))
+        XCTAssertEqual(DrummerConcertProgress(snapshot: six, elapsed: 7.681).friendsJoined, 1)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: try snapshot(Array(0..<5)), elapsed: 7.681).friendsJoined, 0)
+        let all = try snapshot(Array(0..<8))
+        XCTAssertEqual(DrummerConcertProgress(snapshot: all, elapsed: 7.68).friendsJoined, 0)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: all, elapsed: 7.681).friendsJoined, 1)
+    }
+
+    func testLateHitAndAlignmentDelayBarEnd() throws {
+        let late = try snapshot([0, 1, 2, 3, 4, 7], late: 7)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: late, elapsed: 7.66).friendsJoined, 0)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: late, elapsed: 7.681).friendsJoined, 1)
+        let aligned = try snapshot(Array(0..<8), alignment: 0.2)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: aligned, elapsed: 7.8).friendsJoined, 0)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: aligned, elapsed: 7.881).friendsJoined, 1)
+    }
+
+    func testEnergyAndInvalidInputs() throws {
+        let none = try snapshot([])
+        let some = try snapshot([0, 1])
+        let all = try snapshot([0, 1, 2, 3])
+        XCTAssertEqual(DrummerConcertProgress(snapshot: all, elapsed: 3.99).energy, 0)
+        let values = [none, some, all].map { DrummerConcertProgress(snapshot: $0, elapsed: 5.5).energy }
+        XCTAssertEqual(values[0], 0.15, accuracy: 0.00001)
+        XCTAssertLessThan(values[0], values[1])
+        XCTAssertLessThan(values[1], values[2])
+        XCTAssertEqual(values[2], 1, accuracy: 0.00001)
+        for elapsed in [Double.nan, .infinity, -.infinity] {
+            let result = DrummerConcertProgress(snapshot: all, elapsed: elapsed)
+            XCTAssertEqual(result.friendsJoined, 0)
+            XCTAssertNil(result.lastJoinedBar)
+            XCTAssertEqual(result.energy, 0)
+        }
+        let missing = DrummerConcertProgress(snapshot: nil, elapsed: 20)
+        XCTAssertEqual(missing.friendsJoined, 0)
+        XCTAssertNil(missing.lastJoinedBar)
+        XCTAssertEqual(missing.energy, 0)
+    }
+}

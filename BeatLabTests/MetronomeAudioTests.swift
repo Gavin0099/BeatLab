@@ -316,3 +316,34 @@ final class DrummerDrumSoundTests: XCTestCase {
         voice.setGain(0); XCTAssertFalse(voice.playDrum(.left))
     }
 }
+
+final class DrummerDemoAudioTests: XCTestCase {
+    @MainActor
+    func testSchedulePositionsAndRests() throws {
+        let schedule = try XCTUnwrap(MetronomeAudio.demoSchedule(
+            steps: [.left, .rest, .right, .rest, .right, .left, .rest, .right],
+            stepsPerBeat: 2, bpm: 120, sampleRate: 48_000))
+        XCTAssertEqual(schedule.stepDuration, 0.25, accuracy: 0.000001)
+        XCTAssertEqual(schedule.drums.map(\.frame), [0, 24_000, 48_000, 60_000, 84_000])
+        XCTAssertEqual(schedule.drums.map(\.stroke), [.left, .right, .right, .left, .right])
+        XCTAssertEqual(schedule.clicks, [0, 24_000, 48_000, 72_000])
+        let fractional = try XCTUnwrap(MetronomeAudio.demoSchedule(steps: [.right, .right, .right], stepsPerBeat: 2, bpm: 137, sampleRate: 44_100))
+        XCTAssertEqual(fractional.drums.map(\.frame), [0, 9657, 19314])
+    }
+
+    @MainActor
+    func testInvalidScheduleAndTimingBoundaries() throws {
+        XCTAssertNil(MetronomeAudio.demoSchedule(steps: [], stepsPerBeat: 2, bpm: 120, sampleRate: 48_000))
+        XCTAssertNil(MetronomeAudio.demoSchedule(steps: [.right], stepsPerBeat: 0, bpm: 120, sampleRate: 48_000))
+        XCTAssertNil(MetronomeAudio.demoSchedule(steps: [.right], stepsPerBeat: 2, bpm: 0, sampleRate: 48_000))
+        XCTAssertNil(MetronomeAudio.demoSchedule(steps: [.right], stepsPerBeat: 2, bpm: 120, sampleRate: .nan))
+        let silent = try XCTUnwrap(MetronomeAudio.demoSchedule(steps: [.rest], stepsPerBeat: 1, bpm: 60, sampleRate: 48_000))
+        XCTAssertTrue(silent.drums.isEmpty)
+        XCTAssertEqual(silent.clicks.count, 4)
+        let timing = DrummerDemoTiming(start: 10, steps: [.left, .rest, .right], stepDuration: 0.25)
+        XCTAssertNil(timing.step(at: -0.001)); XCTAssertEqual(timing.step(at: 0), 0)
+        XCTAssertEqual(timing.step(at: 0.249), 0); XCTAssertEqual(timing.step(at: 0.25), 1)
+        XCTAssertEqual(timing.step(at: 0.749), 2); XCTAssertNil(timing.step(at: 0.75))
+        XCTAssertNil(timing.step(at: .nan)); XCTAssertNil(timing.step(at: .infinity))
+    }
+}
