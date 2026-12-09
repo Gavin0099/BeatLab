@@ -26,4 +26,7 @@ extension MetronomeAudio {
     func playDrummerDemo(steps: [Stroke], stepsPerBeat: Int, bpm: Int) -> DrummerDemoTiming? { nil }
     /// C1 implements: stop demo audio immediately, leaving nothing scheduled.
     func stopDrummerDemo() {}
+    /// C1 implements: free-play drum sound for a tap during the demo (not judged).
+    @discardableResult
+    func playDrummerDemoTap(_ stroke: Stroke) -> Bool { false }
 }
