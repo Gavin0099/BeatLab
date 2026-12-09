@@ -23,6 +23,8 @@ final class DrummerRhythmScene: SKScene {
     private var previousJoined = 0
     private var joinedTime = -Double.infinity
     private var friends: [SKNode] = []
+    private var bandRigs: [ForestBandMemberRig?] = []
+    private var friendJoinTimes: [Double] = Array(repeating: -.infinity, count: 4)
     private var stars: [SKShapeNode] = []
     private var beams: [SKShapeNode] = []
     private var demoNotes: [SKShapeNode] = []
@@ -30,6 +32,7 @@ final class DrummerRhythmScene: SKScene {
     private var demoDots: [SKShapeNode] = []
     private var friendLabel: SKLabelNode?
     var rigTexture: (DrummerRigPart) -> SKTexture? = DrummerRig.bundleTexture
+    var bandRigTexture: (ForestBandMember, ForestBandPart) -> SKTexture? = ForestBandMemberRig.bundleTexture
     private var rig: DrummerRig?
     var reduced = false
     var showActor = true
@@ -66,6 +69,18 @@ final class DrummerRhythmScene: SKScene {
     private var hitY: CGFloat { 66 }
     private var rigHeight: CGFloat { min(176, max(144, min(size.width * 0.48, size.height * 0.34))) }
     private var topY: CGFloat { max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 46)) }
+    private func friendHomePosition(for index: Int) -> CGPoint {
+        if !showActor {
+            return CGPoint(x: size.width * [CGFloat(0.10), 0.20, 0.80, 0.90][index], y: size.height - 22)
+        }
+        let heroCenterY = size.height - rigHeight * 0.52
+        switch index {
+        case 0: return CGPoint(x: max(28, size.width * 0.13), y: max(topY + 34, heroCenterY - rigHeight * 0.16))
+        case 1: return CGPoint(x: max(36, size.width * 0.21), y: min(size.height - 46, heroCenterY + rigHeight * 0.26))
+        case 2: return CGPoint(x: min(size.width - 28, size.width * 0.87), y: max(topY + 34, heroCenterY - rigHeight * 0.16))
+        default: return CGPoint(x: min(size.width - 36, size.width * 0.79), y: min(size.height - 46, heroCenterY + rigHeight * 0.26))
+        }
+    }
     private func laneX(_ hand: Stroke) -> CGFloat { size.width * (hand == .left ? 0.25 : 0.75) }
     private func laneColor(_ hand: Stroke) -> UIColor { hand == .left ? leftColor : rightColor }
     private func laneIndex(_ hand: Stroke) -> Int { hand == .left ? 0 : 1 }
@@ -95,7 +110,8 @@ final class DrummerRhythmScene: SKScene {
         guard size.width > 0, size.height > 0 else { return }
         removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; kitHeads = []; halos = []; approach = []; lamps = []; sticks = []
         music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; rig = nil; comboNumber = nil; comboCaption = nil
-        friends = []; stars = []; beams = []; demoNotes = []; demoDots = []
+        friends = []; bandRigs = []; friendJoinTimes = Array(repeating: -.infinity, count: 4)
+        stars = []; beams = []; demoNotes = []; demoDots = []
         previousJoined = 0; joinedTime = -.infinity
         builtSize = size; builtActor = showActor
         stage.position = CGPoint(x: size.width / 2, y: size.height / 2); addChild(stage); camera = stage
@@ -122,18 +138,27 @@ final class DrummerRhythmScene: SKScene {
 
         let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
-        for index in 0..<4 {
+        let bandSize = min(84, max(62, rigHeight * 0.44))
+        for member in ForestBandMember.allCases {
+            let index = member.rawValue
             let friend = SKNode(); friend.name = "friend.\(index)"
-            friend.position = CGPoint(x: size.width * (index < 2 ? 0.08 : 0.92), y: hitY + 45 + CGFloat(index % 2) * 55); friend.zPosition = 0
+            friend.position = friendHomePosition(for: index)
+            friend.zPosition = (member == .pterodactyl || member == .brachiosaurus) ? 0.4 : 0.7
             let color = [leftColor, gold, rightColor, UIColor.systemPurple][index]
-            let halo = SKShapeNode(circleOfRadius: 24); halo.name = "friend.halo"; halo.fillColor = gold.withAlphaComponent(0.18); halo.strokeColor = gold.withAlphaComponent(0.55); halo.zPosition = -1; friend.addChild(halo)
-            let body = SKShapeNode(ellipseOf: CGSize(width: 27, height: 28)); body.fillColor = color; body.strokeColor = skin; body.lineWidth = 1.5; friend.addChild(body)
-            let neck = SKShapeNode(ellipseOf: CGSize(width: 14, height: 23)); neck.position = CGPoint(x: 5, y: 12); neck.fillColor = color; neck.strokeColor = skin; neck.lineWidth = 1; friend.addChild(neck)
-            let head = SKShapeNode(ellipseOf: CGSize(width: 22, height: 18)); head.position = CGPoint(x: 5, y: 20); head.fillColor = color; head.strokeColor = skin; head.lineWidth = 1.5; friend.addChild(head)
+            let halo = SKShapeNode(circleOfRadius: bandSize * 0.44); halo.name = "friend.halo"; halo.fillColor = gold.withAlphaComponent(0.18); halo.strokeColor = gold.withAlphaComponent(0.55); halo.zPosition = -1; friend.addChild(halo)
+            if let bandRig = ForestBandMemberRig.make(member: member, size: bandSize, texture: bandRigTexture) {
+                friend.addChild(bandRig); bandRigs.append(bandRig)
+            } else {
+            let silhouette = SKNode(); silhouette.setScale(bandSize * 0.6 / 48); friend.addChild(silhouette)
+            let body = SKShapeNode(ellipseOf: CGSize(width: 27, height: 28)); body.fillColor = color; body.strokeColor = skin; body.lineWidth = 1.5; silhouette.addChild(body)
+            let neck = SKShapeNode(ellipseOf: CGSize(width: 14, height: 23)); neck.position = CGPoint(x: 5, y: 12); neck.fillColor = color; neck.strokeColor = skin; neck.lineWidth = 1; silhouette.addChild(neck)
+            let head = SKShapeNode(ellipseOf: CGSize(width: 22, height: 18)); head.position = CGPoint(x: 5, y: 20); head.fillColor = color; head.strokeColor = skin; head.lineWidth = 1.5; silhouette.addChild(head)
             let crest = CGMutablePath(); crest.move(to: CGPoint(x: -5, y: 24)); crest.addLine(to: CGPoint(x: -3, y: 34)); crest.addLine(to: CGPoint(x: 3, y: 28)); crest.addLine(to: CGPoint(x: 8, y: 34)); crest.addLine(to: CGPoint(x: 11, y: 26)); crest.closeSubpath()
-            shape(crest, fill: color, stroke: skin, width: 1, z: -0.5, parent: friend)
-            let eye = SKShapeNode(circleOfRadius: 3); eye.fillColor = white; eye.strokeColor = .clear; eye.position = CGPoint(x: 9, y: 21); friend.addChild(eye)
+            shape(crest, fill: color, stroke: skin, width: 1, z: -0.5, parent: silhouette)
+            let eye = SKShapeNode(circleOfRadius: 3); eye.fillColor = white; eye.strokeColor = .clear; eye.position = CGPoint(x: 9, y: 21); silhouette.addChild(eye)
             let pupil = SKShapeNode(circleOfRadius: 1.5); pupil.fillColor = shadowInk; pupil.strokeColor = .clear; pupil.position = CGPoint(x: 0.5, y: 0); eye.addChild(pupil)
+            bandRigs.append(nil)
+            }
             addChild(friend); friends.append(friend)
         }
         let bannerY = min(size.height * 0.64, topY - 18)
@@ -388,8 +413,14 @@ final class DrummerRhythmScene: SKScene {
             star.alpha = (0.25 + energy * 0.75) * twinkle
         }
         let joined = min(4, max(0, state.joined))
-        if joined > previousJoined { joinedTime = now }
-        if joined < previousJoined { joinedTime = -.infinity }
+        if joined > previousJoined {
+            joinedTime = now
+            for index in previousJoined..<joined { friendJoinTimes[index] = now }
+        }
+        if joined < previousJoined {
+            joinedTime = -.infinity
+            for index in joined..<friendJoinTimes.count { friendJoinTimes[index] = -.infinity }
+        }
         previousJoined = joined
         let age = now - joinedTime
         let demoTiming = isDemo?() == true ? demo?() : nil
@@ -401,8 +432,13 @@ final class DrummerRhythmScene: SKScene {
         for (index, friend) in friends.enumerated() {
             friend.alpha = index < joined ? 1 : 0.22
             friend.childNode(withName: "friend.halo")?.isHidden = index >= joined
-            let bounce: CGFloat = index < joined && !reduced ? 3 * pow(sin(CGFloat(phase - floor(phase)) * .pi), 2) : 0
-            friend.position.y = hitY + 45 + CGFloat(index % 2) * 55 + bounce
+            let beatPhase = CGFloat(phase - floor(phase))
+            let bounce: CGFloat = index < joined && !reduced ? 3 * pow(sin(beatPhase * .pi), 2) : 0
+            friend.position.y = friendHomePosition(for: index).y + bounce
+            let memberAge = now - friendJoinTimes[index]
+            let entrance: CGFloat = (index < joined && memberAge >= 0 && memberAge < 0.7) ? CGFloat(1 - memberAge / 0.7) : 0
+            bandRigs[index]?.apply(ForestBandMemberPose(joined: index < joined, beatPhase: beatPhase, entrance: entrance, happy: index < joined && (entrance > 0 || energy >= 0.85)), reduced: reduced)
+            friend.childNode(withName: "friend.halo")?.setScale(index < joined && !reduced ? 1 + 0.18 * sin(entrance * .pi) : 1)
         }
         friendLabel?.text = joined > 0 ? "\(DrummerConcertProgress.friends[joined - 1])加入了！" : ""
         friendLabel?.alpha = age >= 0 && age < 1.5 ? 1 : 0

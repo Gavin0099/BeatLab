@@ -87,4 +87,52 @@ final class DrummerStagePolishTests: XCTestCase {
         }
         XCTAssertNil(DrummerConcertProgress(snapshot: nil, elapsed: 0).nextFriendName)
     }
+    func testForestFriendsSitInUpperPerformanceStageWithoutOccludingLanes() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            let scene = DrummerRhythmScene(size: size)
+            scene.showActor = true; scene.didMove(to: SKView())
+            let rigHeight = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let topY = max(66 + 110, size.height - (rigHeight + 18))
+            for index in 0..<4 {
+                let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                XCTAssertGreaterThan(friend.position.y, topY)
+                if index < 2 { XCTAssertLessThan(friend.position.x, size.width / 2) }
+                else { XCTAssertGreaterThan(friend.position.x, size.width / 2) }
+                if index == 0 || index == 2 {
+                    XCTAssertGreaterThan(abs(friend.position.x - size.width / 2), rigHeight * 0.30)
+                }
+            }
+        }
+    }
+
+    func testForestBandMemberJoinEntranceAndFallback() throws {
+        var now = 4.0
+        var joined = 0
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.bandRigTexture = { _, _ in nil }
+        scene.isDemo = { true }; scene.demoTime = { now }
+        scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
+        scene.concert = { (joined, 0.5) }
+        scene.didMove(to: SKView()); scene.update(0)
+        let friend = try XCTUnwrap(scene.childNode(withName: "friend.0"))
+        let halo = try XCTUnwrap(friend.childNode(withName: "friend.halo"))
+        let base = friend.position.y
+        for index in 0..<4 {
+            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, 0.22, accuracy: 0.001)
+        }
+        joined = 1; scene.update(1)
+        XCTAssertEqual(friend.alpha, 1, accuracy: 0.001); XCTAssertFalse(halo.isHidden)
+        now = 4.2; scene.update(2)
+        XCTAssertGreaterThan(halo.xScale, 1); XCTAssertGreaterThan(friend.position.y, base)
+        now = 5.0; scene.update(3); XCTAssertEqual(halo.xScale, 1, accuracy: 0.001)
+        scene.reduced = true; now = 4.2; scene.update(4)
+        XCTAssertEqual(halo.xScale, 1, accuracy: 0.001); XCTAssertEqual(friend.position.y, base, accuracy: 0.001)
+        joined = 0; scene.update(5)
+        XCTAssertEqual(friend.alpha, 0.22, accuracy: 0.001); XCTAssertTrue(halo.isHidden)
+    }
+
+    func testDrummerMissCueIsConciseSinglePhrase() {
+        XCTAssertEqual(DrummerStageView.missCueText, "接下一拍")
+    }
+
 }

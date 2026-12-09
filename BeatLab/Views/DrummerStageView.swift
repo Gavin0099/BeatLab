@@ -4,6 +4,7 @@ import BeatLabCore
 
 /// The native trial uses the same audio transport, matcher and UIKit timestamps.
 struct DrummerStageView: View {
+    static let missCueText = "接下一拍"
     @EnvironmentObject private var practice: PracticeStore
     @EnvironmentObject private var store: ConfigurationStore
     @State private var haptic = UIImpactFeedbackGenerator(style: .medium)
@@ -17,7 +18,7 @@ struct DrummerStageView: View {
         if practice.elapsed < 4 { return "先聽 \(max(1,4-Int(practice.elapsed))) 拍" }
         let snapshot = practice.gameSnapshot
         if let target = snapshot?.targets.last(where: { snapshot?.missed(at: practice.elapsed).contains($0.id) == true }),
-           target.time + (snapshot?.alignment ?? 0) + TimingSession.matchingWindow > (practice.latestHit?.inputTime ?? 0) { return "漏拍 · 接下一拍" }
+           target.time + (snapshot?.alignment ?? 0) + TimingSession.matchingWindow > (practice.latestHit?.inputTime ?? 0) { return Self.missCueText }
         switch practice.latestHit?.grade {
         case .perfect: return "Perfect"
         case .early: return "早了一點"
@@ -41,7 +42,10 @@ struct DrummerStageView: View {
                 .accessibilityIdentifier("drummerPlayfield")
             if !textSize.isAccessibilitySize {
             Text(cue).font(.caption.bold()).multilineTextAlignment(.center)
-                .frame(width: 106, height: 44).padding(.bottom, 106)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(ConcertStageTheme.surface.opacity(!cueIsJudgement || practice.latestHit == nil ? 0.75 : 0), in: Capsule())
+                .frame(maxWidth: .infinity).padding(.bottom, 114)
                 // The stage pops each judgement on its lane; this line keeps only
                 // listening/miss guidance visible (VoiceOver still reads every cue).
                 .foregroundStyle(.white.opacity(practice.latestHit != nil && cueIsJudgement ? 0 : 0.85))
