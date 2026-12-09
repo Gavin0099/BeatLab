@@ -25,16 +25,73 @@ struct DrummerRigPose: Equatable {
     var mood: Mood = .neutral
 }
 
+enum DrummerRigLayout {
+    static let body = CGPoint(x: 0.5, y: 0.08)
+    static let head = CGPoint(x: 0.5, y: 0.6)
+    static let armLeft = CGPoint(x: 0.36, y: 0.5)
+    static let armRight = CGPoint(x: 0.64, y: 0.5)
+    static let leftRotation: CGFloat = -0.9
+    static let rightRotation: CGFloat = 0.9
+    static let squash: CGFloat = 0.05
+    static let headBob: CGFloat = 0.05
+}
+
 final class DrummerRig: SKNode {
     /// Returns nil when any required part is missing, so the scene keeps the
     /// legacy mascot and stick shapes (no broken stage without art).
     static func make(height: CGFloat, texture: (DrummerRigPart) -> SKTexture? = DrummerRig.bundleTexture) -> DrummerRig? {
-        nil
+        guard height.isFinite, height > 0 else { return nil }
+        var textures: [DrummerRigPart: SKTexture] = [:]
+        for part in DrummerRigPart.allCases {
+            guard let value = texture(part) else { return nil }
+            textures[part] = value
+        }
+        let rig = DrummerRig()
+        rig.name = "drummer.rig"
+        let canvas = CGSize(width: height, height: height)
+        func sprite(_ part: DrummerRigPart, anchor: CGPoint, z: CGFloat) -> SKSpriteNode {
+            let node = SKSpriteNode(texture: textures[part], size: canvas)
+            let names: [DrummerRigPart: String] = [.body: "body", .head: "head", .headHappy: "headHappy", .headOops: "headOops", .armLeft: "armLeft", .armRight: "armRight"]
+            node.name = "drummer.rig." + names[part]!
+            node.anchorPoint = anchor
+            // Offset each pivot by its location in the common square canvas;
+            // this keeps every unrotated image aligned around the canvas center.
+            node.position = CGPoint(x: (anchor.x - 0.5) * height, y: (anchor.y - 0.5) * height)
+            node.zPosition = z
+            rig.addChild(node)
+            return node
+        }
+        rig.body = sprite(.body, anchor: DrummerRigLayout.body, z: 0)
+        rig.heads = [sprite(.head, anchor: DrummerRigLayout.head, z: 1),
+                     sprite(.headHappy, anchor: DrummerRigLayout.head, z: 1),
+                     sprite(.headOops, anchor: DrummerRigLayout.head, z: 1)]
+        rig.left = sprite(.armLeft, anchor: DrummerRigLayout.armLeft, z: 2)
+        rig.right = sprite(.armRight, anchor: DrummerRigLayout.armRight, z: 2)
+        rig.canvasHeight = height
+        rig.apply(DrummerRigPose(), reduced: false)
+        return rig
     }
 
     static func bundleTexture(_ part: DrummerRigPart) -> SKTexture? {
         UIImage(named: part.rawValue).map { SKTexture(image: $0) }
     }
 
-    func apply(_ pose: DrummerRigPose, reduced: Bool) {}
+    private var body: SKSpriteNode?
+    private var heads: [SKSpriteNode] = []
+    private var left: SKSpriteNode?
+    private var right: SKSpriteNode?
+    private var canvasHeight: CGFloat = 0
+
+    func apply(_ pose: DrummerRigPose, reduced: Bool) {
+        func clamp(_ value: CGFloat) -> CGFloat { value.isFinite ? min(1, max(0, value)) : 0 }
+        let bounce = reduced ? 0 : clamp(pose.bounce)
+        left?.zRotation = reduced ? 0 : DrummerRigLayout.leftRotation * clamp(pose.leftStrike)
+        right?.zRotation = reduced ? 0 : DrummerRigLayout.rightRotation * clamp(pose.rightStrike)
+        body?.yScale = 1 - DrummerRigLayout.squash * bounce
+        for head in heads {
+            head.position.y = (DrummerRigLayout.head.y - 0.5) * canvasHeight + bounce * canvasHeight * DrummerRigLayout.headBob
+        }
+        let selected: Int = pose.mood == .happy ? 1 : (pose.mood == .oops ? 2 : 0)
+        for (index, head) in heads.enumerated() { head.isHidden = index != selected }
+    }
 }

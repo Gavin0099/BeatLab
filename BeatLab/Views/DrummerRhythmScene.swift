@@ -29,6 +29,8 @@ final class DrummerRhythmScene: SKScene {
     private var demoBanner: SKLabelNode?
     private var demoDots: [SKShapeNode] = []
     private var friendLabel: SKLabelNode?
+    var rigTexture: (DrummerRigPart) -> SKTexture? = DrummerRig.bundleTexture
+    private var rig: DrummerRig?
     var reduced = false
     var showActor = true
     private var builtSize = CGSize.zero
@@ -90,7 +92,7 @@ final class DrummerRhythmScene: SKScene {
     private func rebuild() {
         guard size.width > 0, size.height > 0 else { return }
         removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; halos = []; approach = []; lamps = []; sticks = []
-        music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; comboNumber = nil; comboCaption = nil
+        music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; rig = nil; comboNumber = nil; comboCaption = nil
         friends = []; stars = []; beams = []; demoNotes = []; demoDots = []
         previousJoined = 0; joinedTime = -.infinity
         builtSize = size; builtActor = showActor
@@ -193,8 +195,13 @@ final class DrummerRhythmScene: SKScene {
         // Spotlight pool on the stage floor behind the drummer.
         let pool = shape(CGPath(ellipseIn: CGRect(x: center.x - 80, y: center.y - 58, width: 160, height: 28), transform: nil), fill: gold.withAlphaComponent(0.22), z: 0)
         pool.name = "performerStage"
-        let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 116, height: 116)
-        dino.position = center; dino.zPosition = 1; addChild(dino); actor = dino
+        if let newRig = DrummerRig.make(height: 140, texture: rigTexture) {
+            let wrapper = SKNode(); wrapper.name = "drummer"; wrapper.position = center; wrapper.zPosition = 1
+            wrapper.addChild(newRig); addChild(wrapper); rig = newRig
+        } else {
+            let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 116, height: 116)
+            dino.position = center; dino.zPosition = 1; addChild(dino); actor = dino
+        }
         // Front kit masks the running legs of the reused mascot; sticks are articulated props.
         for index in 0..<2 {
             let hand: Stroke = index == 0 ? .left : .right
@@ -208,7 +215,7 @@ final class DrummerRhythmScene: SKScene {
             shaft.fillColor = UIColor(red: 0.85, green: 0.62, blue: 0.36, alpha: 1); shaft.strokeColor = shadowInk; shaft.lineWidth = 1
             let tip = SKShapeNode(ellipseOf: CGSize(width: 9, height: 9)); tip.position = CGPoint(x: 0, y: 38)
             tip.fillColor = skin; tip.strokeColor = shadowInk; tip.lineWidth = 1; shaft.addChild(tip)
-            pivot.addChild(shaft); addChild(pivot); sticks.append(pivot)
+            pivot.addChild(shaft); pivot.isHidden = rig != nil; addChild(pivot); sticks.append(pivot)
         }
         // Progress lamps: four stage lights that switch on with real hits.
         for index in 0..<4 {
@@ -240,7 +247,7 @@ final class DrummerRhythmScene: SKScene {
         updateConcert(now: now)
         if showingDemo { updateDemo(now: now); return }
         demoBanner?.alpha = 0; demoDots.forEach { $0.alpha = 0 }; demoNotes.forEach { $0.removeFromParent() }; demoNotes = []
-        guard let value = snapshot?(), value.bpm > 0 else { return }
+        guard let value = snapshot?(), value.bpm > 0 else { rig?.apply(DrummerRigPose(), reduced: reduced); return }
         let ids = value.targets.map(\.id)
         if ids != targetIDs {
             notes.values.forEach { $0.removeFromParent() }; notes = [:]; targetIDs = ids
@@ -317,6 +324,17 @@ final class DrummerRhythmScene: SKScene {
             stick.zRotation = rest + (((index == 0) == (matchedHand == .left)) ? direction * CGFloat(motion) * 2 : 0)
         }
         actor?.setScale(1 + CGFloat(motion) * 0.04)
+        var latestMissAge = Double.infinity
+        for target in value.targets where missed.contains(target.id) {
+            let closedAt: Double = target.time + value.alignment + TimingSession.matchingWindow
+            let age: Double = value.epoch + now - closedAt
+            if age >= 0 && age < latestMissAge { latestMissAge = age }
+        }
+        let mood: DrummerRigPose.Mood = latestMissAge < 0.6 && latestMissAge < strikeAge ? .oops :
+            (matched != nil && matched?.grade != .extra && strikeAge >= 0 && strikeAge < 0.5 ? .happy : .neutral)
+        rig?.apply(DrummerRigPose(leftStrike: matchedHand == .left ? CGFloat(motion) : 0,
+                                  rightStrike: matchedHand == .right ? CGFloat(motion) : 0,
+                                  bounce: CGFloat(motion), mood: mood), reduced: reduced)
         for (index, note) in music.enumerated() {
             let visible = strikeAge >= 0 && strikeAge < 0.5
             let progress = visible ? CGFloat(strikeAge / 0.5) : 0
@@ -366,7 +384,7 @@ final class DrummerRhythmScene: SKScene {
         music.forEach { $0.alpha = 0 }; comboNumber?.alpha = 0; comboCaption?.alpha = 0
         approach.forEach { $0.alpha = 0 }
         stage.position = CGPoint(x: size.width / 2, y: size.height / 2)
-        guard let timing = demo?(), timing.stepDuration > 0 else { demoBanner?.alpha = 0; return }
+        guard let timing = demo?(), timing.stepDuration > 0 else { demoBanner?.alpha = 0; rig?.apply(DrummerRigPose(), reduced: reduced); return }
         let step = timing.step(at: now)
         let gap = now >= timing.duration
         demoBanner?.text = gap ? "換你！" : "聽恐龍打"; demoBanner?.alpha = 1
@@ -408,6 +426,10 @@ final class DrummerRhythmScene: SKScene {
             stick.zRotation = rest + (striking && stroke == hand && !reduced ? (index == 0 ? 1 : -1) * 1.5 : 0)
         }
         actor?.setScale(1)
+        let demoMotion: CGFloat = striking ? 1 : 0
+        rig?.apply(DrummerRigPose(leftStrike: stroke == .left ? demoMotion : 0,
+                                  rightStrike: stroke == .right ? demoMotion : 0,
+                                  bounce: demoMotion), reduced: reduced)
     }
 
     /// Sparks and judgement text for the latest real match in each lane, and a
