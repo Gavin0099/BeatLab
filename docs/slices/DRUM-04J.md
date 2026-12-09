@@ -59,12 +59,15 @@
   - 全套無負載 `BeatLabTests`：**188 / 188 PASS**（0 failures，見 `TestResults/DRUM-04J-TF/full-app-tests.log`、`full-app.xcresult`）
   - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（`testDrummerActualInputPauseRetryAndIsolatedZeroResult`、`testDrummerDemoPlaysThenHandsOverToJudgedRun`、`testDrummerMaximumTextControlsAndNoWriteOnExit`，見 `drummer-ui-tests.log`、`drummer-ui.xcresult`）
   - 實機模擬器截圖目視檢查（iPhone 17，`TestResults/DRUM-04J-TF/ui-shots/`）：確認演出聚光燈完全收斂於音符軌道上方、雙軌清晰無遮擋、五恐龍構圖完整、`0/4` 結算頁無假成功回饋、最大字級可讀可操作。
-- **本機 Release 候選**：
+- **TestFlight 內部試玩交付（經 Owner 明確授權）**：
   - 封存路徑：`TestResults/DRUM-04J-TF/BeatLab.xcarchive`（`0.1.0 (22)`，`com.gavin0099.beatlab`，Team `P358EB3X9H`）。
-  - **TestFlight 上傳狀態：HOLD（未執行）**，依 Owner 指示另待明確核准，同時保留 TestFlight 上 Build 21（`ccd89476-3b2c-4b06-a8a7-793d0a1e3258`）作為對照基準。
+  - **Build ID**：`7fd37e37-ec3e-41fb-94fa-807e27eb71be`
+  - **App Store Connect 狀態**：`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`、`externalBuildState = NOT_APPLICABLE`、繁體中文測試說明已儲存。
+  - **內部測試群組**：`本人試玩`（`f22292e2-82b7-4d27-a534-820bb2cef5d1`），群組保留版本 `["9", "10", "11", "12", "13", "18", "19", "20", "21", "22"]`（**Build 21 `ccd89476-3b2c-4b06-a8a7-793d0a1e3258` 完整保留作為對照基準**；詳見 `TestResults/DRUM-04J-TF/asc-testflight-distribution.json`）。
+  - **J7 真機與兒童 A/B 盲測試玩清單**：[DRUM-04J-J7-playtest-checklist.md](DRUM-04J-J7-playtest-checklist.md)。
 - **尚未宣告完成（Not Claimed / Pending）**：
-  - `J7` 真機試玩（Build 21 vs Build 22）、真機喇叭混音動態／FPS 與兒童 GX-05 體驗驗收（NOT RUN）
+  - `J7` 真機試玩（Build 21 vs Build 22）、真機喇叭混音動態／FPS 與兒童 GX-05 體驗驗收（**PENDING / NOT RUN**）
   - AI 美術素材商用授權確認（未完成）
-  - GitHub Issue #5 / #6 線上留言回報（本機無 `gh` CLI，NOT RUN）
+  - 工程測試通過不等於遊戲體驗驗收通過；本輪暫停新增功能、美術改版與治理擴充，待 `J7` 實測回饋再決策。
 
-Status：LOCAL_RELEASE_CANDIDATE_READY（J0–J6 完成並通過全套回歸，Build 22 本機封存就緒；待 Owner 授權上傳 TestFlight 並執行 J7 真機與兒童對照驗收）
+Status：TESTFLIGHT_OWNER_TRIAL_AVAILABLE（J0–J6 完成且 Build 22 已於 TestFlight「本人試玩」進入 IN_BETA_TESTING，保留 Build 21 對照；J7 真機與兒童體驗驗收 PENDING）
