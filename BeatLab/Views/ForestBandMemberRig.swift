@@ -91,7 +91,7 @@ struct ForestBandMemberLayout: Equatable {
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.14),
                 instrumentPivot: CGPoint(x: 0.393, y: 0.426),
-                instrumentSwing: -0.34,
+                instrumentSwing: 0.45,
                 bodyBob: 0.04,
                 bodySway: 0.04
             )

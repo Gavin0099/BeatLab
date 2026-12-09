@@ -1,0 +1,77 @@
+{
+  "slice": "DRUM-04I",
+  "updated_at": "2026-12-09",
+  "style_reference": [
+    "BeatLab/Resources/Assets.xcassets/HomeDinosaur.imageset/artwork.png",
+    "art-source/DRUM-03/DrumDinoBody.png"
+  ],
+  "commercial_license_status": "UNVERIFIED — generated via Antigravity image-generator (gemini-nano-banana-3); independent App Store commercial license verification required before public release",
+  "canvas_spec": {
+    "width": 1024,
+    "height": 1024,
+    "color_mode": "RGBA",
+    "corner_alpha": 0,
+    "overlay_offset_px": [0, 0]
+  },
+  "members": {
+    "triceratops": {
+      "index": 0,
+      "display_name": "三角龍",
+      "instrument": "木琴",
+      "status": "VERIFIED_PILOT",
+      "source_generator": "Antigravity image-generator (gemini-nano-banana-3) + local PIL flood-fill/decontamination 3-part cutter",
+      "spritekit_layout": {
+        "bodyAnchor": [0.5, 0.14],
+        "instrumentPivot": [0.393, 0.426],
+        "instrumentSwingRad": 0.45,
+        "strikeDirection": "clockwise (-0.45 rad / -26 deg) landing mallet head directly on yellow xylophone bar",
+        "bodyBob": 0.04,
+        "bodySway": 0.04
+      },
+      "parts": {
+        "base": {
+          "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsBase.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsBase.imageset/artwork.png",
+          "sha256_prefix": "a664f1e9327a97b0",
+          "bytes": 533504,
+          "connected_components": 1
+        },
+        "happy": {
+          "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsHappy.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsHappy.imageset/artwork.png",
+          "sha256_prefix": "cbe119e2d640ce20",
+          "bytes": 514071,
+          "connected_components": 1
+        },
+        "instrument": {
+          "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsInstrument.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsInstrument.imageset/artwork.png",
+          "sha256_prefix": "fe4f2368ccab0a94",
+          "bytes": 43874,
+          "connected_components": 1
+        }
+      }
+    },
+    "pterodactyl": {
+      "index": 1,
+      "display_name": "翼龍",
+      "instrument": "沙鈴",
+      "status": "PENDING_QUOTA",
+      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+    },
+    "ankylosaurus": {
+      "index": 2,
+      "display_name": "甲龍",
+      "instrument": "鈴鼓",
+      "status": "PENDING_QUOTA",
+      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+    },
+    "brachiosaurus": {
+      "index": 3,
+      "display_name": "長頸龍",
+      "instrument": "弦樂",
+      "status": "PENDING_QUOTA",
+      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+    }
+  }
+}
