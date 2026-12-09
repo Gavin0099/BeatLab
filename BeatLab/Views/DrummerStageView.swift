@@ -32,7 +32,7 @@ struct DrummerStageView: View {
         if textSize.isAccessibilitySize {
             Text(cue).font(.subheadline.bold()).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
-                .foregroundStyle(BeatLabStyle.ink).accessibilityIdentifier("jumpCue")
+                .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("jumpCue")
         }
         ZStack(alignment: .bottom) {
             SpriteView(scene: scene, preferredFramesPerSecond: 60, options: [.allowsTransparency])
@@ -52,10 +52,11 @@ struct DrummerStageView: View {
             HStack(spacing: 0) {
                 pad(.left)
                 pad(.right)
-            }.frame(height: 104)
+            }.frame(height: 110)
         }
-        .background(Color(red: 0.12, green: 0.11, blue: 0.24))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(ConcertStageTheme.skyTop)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(ConcertStageTheme.border))
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("rhythmGameStage")
         .onAppear { configure(); haptic.prepare() }
@@ -103,43 +104,76 @@ struct DrummerHUD: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @EnvironmentObject private var practice: PracticeStore
     @EnvironmentObject private var audio: MetronomeAudio
+    private var progress: DrummerConcertProgress { DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed) }
+    private var friendCue: String {
+        if progress.friendsJoined == 4 { return "森林樂團全員集合！" }
+        if let name = progress.nextFriendName, progress.currentBarRemaining > 0 {
+            return "再跟上 \(progress.currentBarRemaining) 拍，邀請\(name)"
+        }
+        return "跟著節拍，邀請森林朋友"
+    }
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             HStack(spacing: 8) {
-                Text(textSize.isAccessibilitySize ? "第 3 關" : "第 3 關 · 鼓手舞台")
+                Text(textSize.isAccessibilitySize ? "第 3 關" : "第 3 關 · 森林音樂會")
                     .font(.headline).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("activeLessonNumber")
                 Spacer(minLength: 0)
-                Button(action: pause) { Image(systemName: "pause.fill").frame(width: 44, height: 44) }
-                    .accessibilityLabel("暫停").accessibilityIdentifier("pausePractice")
-                Button(action: exit) { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                    .accessibilityLabel("退出").accessibilityIdentifier("stopPractice")
+                control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
+                control("xmark", label: "退出", identifier: "stopPractice", action: exit)
             }
             if practice.phase == .demo {
                 ViewThatFits(in: .horizontal) {
-                    HStack { demoButtons }
-                    VStack { demoButtons }
+                    HStack(spacing: 8) { demoButtons }
+                    VStack(spacing: 4) { demoButtons }
                 }
             }
-            Text("森林朋友 \(DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed).friendsJoined)/4")
-                .font(.caption.bold()).accessibilityIdentifier("drummer.friends")
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { index in
+                    let joined = progress.joinedBars.contains(index)
+                    let active = progress.currentBarIndex == index && !joined
+                    Image(systemName: ["star.fill", "music.note", "sparkles", "music.note.list"][index])
+                        .font(.caption.bold()).frame(width: 28, height: 28)
+                        .foregroundStyle(joined || active ? ConcertStageTheme.gold : ConcertStageTheme.muted.opacity(0.45))
+                        .background(ConcertStageTheme.surfaceElevated.opacity(joined || active ? 1 : 0.45), in: Circle())
+                        .overlay(Circle().stroke(active ? ConcertStageTheme.gold : .clear, lineWidth: 2))
+                }
+                Text(friendCue).font(.caption.bold()).foregroundStyle(ConcertStageTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
+            .accessibilityIdentifier("drummer.friends")
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(textSize.isAccessibilitySize ? "\(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)" : "命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
-                    .font(textSize.isAccessibilitySize ? .headline : .caption.bold()).monospacedDigit()
+                    .font(.caption).monospacedDigit()
                     .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
                     .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
                     .accessibilityIdentifier("jumpMatches")
                 Spacer(minLength: 0)
                 Text("\(lesson.bpm) BPM").font(.caption).monospacedDigit().fixedSize()
-            }
+                    .padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            }.foregroundStyle(ConcertStageTheme.muted)
             ProgressView(value: min(1,max(0,elapsed/max(snapshot?.duration ?? 1,1))))
-                .tint(BeatLabStyle.accent).accessibilityLabel("練習進度")
-        }.foregroundStyle(BeatLabStyle.ink)
+                .tint(ConcertStageTheme.gold).accessibilityLabel("練習進度")
+        }.foregroundStyle(ConcertStageTheme.ink)
+    }
+    private func control(_ image: String, label: String, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: image).frame(width: 44, height: 44)
+                .background(ConcertStageTheme.surfaceElevated.opacity(0.85), in: Circle())
+        }.accessibilityLabel(label).accessibilityIdentifier(identifier)
     }
     @ViewBuilder private var demoButtons: some View {
         Button("再聽一次") { practice.replayDrummerDemo(audio: audio) }
-            .frame(minWidth: 44, minHeight: 44).accessibilityIdentifier("drummer.demo.replay")
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .accessibilityIdentifier("drummer.demo.replay")
         Button("跳過") { practice.skipDrummerDemo(audio: audio) }
-            .frame(minWidth: 44, minHeight: 44).accessibilityIdentifier("drummer.demo.skip")
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .accessibilityIdentifier("drummer.demo.skip")
     }
 }

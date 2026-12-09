@@ -38,7 +38,7 @@ struct PracticeComparisonView: View {
     var body: some View {
         GeometryReader { geometry in
             if let lesson = practice.selected {
-                VStack(spacing: 10) {
+                VStack(spacing: practice.presentation == .drummer ? 6 : 10) {
                     if practice.presentation == .drummer {
                         DrummerHUD(lesson: lesson, snapshot: practice.gameSnapshot, elapsed: practice.elapsed,
                                    pause: { practice.pause(audio: audio) }, exit: exit)
@@ -57,9 +57,14 @@ struct PracticeComparisonView: View {
                     HStack(spacing: 12) { pad(.left, lesson: lesson); pad(.right, lesson: lesson) }
                         .frame(height: textSize.isAccessibilitySize ? 116 : 92)
                     }
-                }.padding(.horizontal, 16).padding(.vertical, 8)
+                }.padding(.horizontal, practice.presentation == .drummer ? 10 : 16)
+                    .padding(.top, practice.presentation == .drummer ? 4 : 8)
+                    .padding(.bottom, practice.presentation == .drummer ? 6 : 8)
                     .frame(maxWidth: 760).frame(maxWidth: .infinity)
-                    .background(BeatLabStyle.canvas)
+                    .background {
+                        if practice.presentation == .drummer { ConcertStageTheme.backgroundGradient.ignoresSafeArea() }
+                        else { BeatLabStyle.canvas }
+                    }
                     // While paused the UIKit tap pads and SpriteKit stage must not
                     // take touches or accessibility hits meant for the pause panel.
                     .allowsHitTesting(practice.phase != .paused)
@@ -138,25 +143,46 @@ struct PracticeComparisonView: View {
     }
     private var pausePanel: some View {
         ZStack {
-            BeatLabStyle.canvas.opacity(0.97).ignoresSafeArea()
+            if practice.presentation == .drummer {
+                ConcertStageTheme.skyTop.opacity(0.95).ignoresSafeArea()
+            } else {
+                BeatLabStyle.canvas.opacity(0.97).ignoresSafeArea()
+            }
             ScrollView {
             VStack(spacing: 16) {
                 Text("休息一下").font(.title.bold())
+                    .foregroundColor(practice.presentation == .drummer ? ConcertStageTheme.ink : nil)
                 Text("已打過的拍點會保留。先聽四拍，再接著敲。").multilineTextAlignment(.center)
-                Button("繼續", action: { practice.resume(audio: audio) }).buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("resumePractice")
-                Button("重新開始") {
-                    guard let lesson = practice.selected else { return }
-                    let comparison = practice.isComparison, variant = practice.presentation
-                    practice.cancel(audio: audio)
-                    if comparison, variant == .drummer { practice.startComparison(lesson, presentation: .drummer, audio: audio); return }
-                    #if DEBUG
-                    if comparison { practice.startComparison(lesson, presentation: variant, audio: audio); return }
-                    #endif
-                    practice.start(lesson, audio: audio, eggMission: true)
-                }.buttonStyle(BLSecondaryButtonStyle()).accessibilityIdentifier("restartPractice")
-                Button("退出", action: exit).frame(minHeight: 44).accessibilityIdentifier("exitPausedPractice")
-            }.padding(24).frame(maxWidth: 480).frame(maxWidth: .infinity)
+                    .foregroundColor(practice.presentation == .drummer ? ConcertStageTheme.muted : nil)
+                if practice.presentation == .drummer {
+                    Button("繼續", action: { practice.resume(audio: audio) }).buttonStyle(ConcertPrimaryButtonStyle()).accessibilityIdentifier("resumePractice")
+                    Button("重新開始", action: restartPractice).buttonStyle(ConcertSecondaryButtonStyle()).accessibilityIdentifier("restartPractice")
+                    Button("退出", action: exit).frame(minWidth: 44, minHeight: 44)
+                        .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("exitPausedPractice")
+                } else {
+                    Button("繼續", action: { practice.resume(audio: audio) }).buttonStyle(BLPrimaryButtonStyle()).accessibilityIdentifier("resumePractice")
+                    Button("重新開始", action: restartPractice).buttonStyle(BLSecondaryButtonStyle()).accessibilityIdentifier("restartPractice")
+                    Button("退出", action: exit).frame(minHeight: 44).accessibilityIdentifier("exitPausedPractice")
+                }
+            }.padding(24).frame(maxWidth: 480)
+                .background {
+                    if practice.presentation == .drummer {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous).fill(ConcertStageTheme.surface)
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(ConcertStageTheme.border))
+                    }
+                }.frame(maxWidth: .infinity)
             }
         }.accessibilityIdentifier("practicePaused")
     }
+    private func restartPractice() {
+        guard let lesson = practice.selected else { return }
+        let comparison = practice.isComparison, variant = practice.presentation
+        practice.cancel(audio: audio)
+        if comparison, variant == .drummer { practice.startComparison(lesson, presentation: .drummer, audio: audio); return }
+        #if DEBUG
+        if comparison { practice.startComparison(lesson, presentation: variant, audio: audio); return }
+        #endif
+        practice.start(lesson, audio: audio, eggMission: true)
+    }
+
 }
