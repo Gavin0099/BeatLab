@@ -98,23 +98,23 @@ struct ForestBandMemberLayout: Equatable {
         case .pterodactyl:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.50),
-                instrumentPivot: CGPoint(x: 0.50, y: 0.48),
-                instrumentSwing: 0.30,
+                instrumentPivot: CGPoint(x: 0.256, y: 0.588),
+                instrumentSwing: 0.28,
                 bodyBob: 0.055,
                 bodySway: 0.07
             )
         case .ankylosaurus:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.14),
-                instrumentPivot: CGPoint(x: 0.50, y: 0.44),
-                instrumentSwing: 0.26,
+                instrumentPivot: CGPoint(x: 0.602, y: 0.467),
+                instrumentSwing: 0.30,
                 bodyBob: 0.04,
                 bodySway: 0.045
             )
         case .brachiosaurus:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.12),
-                instrumentPivot: CGPoint(x: 0.50, y: 0.42),
+                instrumentPivot: CGPoint(x: 0.553, y: 0.447),
                 instrumentSwing: 0.22,
                 bodyBob: 0.035,
                 bodySway: 0.055

@@ -53,7 +53,10 @@
 - **DRUM-04I1**（三角龍試作門檻，owner 已接受方向；`33291b7`、`ff6a1cc`）：DONE — 已產出並目視驗證 3 張 1024×1024 透明無白邊 PNG（`art-source/DRUM-04I/triceratops/BandTriceratops{Base,Happy,Instrument}.png`），以連通分量清零所有 44 個邊緣殘留像素（`components = 1`），並將木琴棒待機與擊打角度對準黃色木琴鍵（實測轉軸 `(0.393, 0.426)`、敲擊 `-0.45 rad` / `-26°`）；正式來源與轉軸紀錄存於 `art-source/DRUM-04I/manifest.json`，已匯入 `Assets.xcassets/BandTriceratops*.imageset`（SHA-256 一致）。
 - **DRUM-04I6b**（`cf8ed3e`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — `GameResultView` 改為重用真實 `ForestBandMember` 恐龍與樂器素材（缺圖時自動降級至原圖示，三角龍已即時生效）；補齊 4 位成員同時加入（`joined = 4`）、緊湊螢幕（`320×420`）與標準螢幕（`390×600`）、最大字級、120 BPM 快速連打、暫停凍結與 Reduce Motion 測試，並修正最大字級頂部小尺寸縮放避免裁切。
 - **可獨立執行之完整回歸（已執行）**：`BeatLabCore` `swift test` **59/59 PASS**；無負載完整 `BeatLabTests` **173/173 單次全綠 PASS**（0 失敗）；鼓手 UI 測試（含最大字級）**3/3 PASS**；保護邊界（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`）**0 diff**。
-- **DRUM-04I2～I4**（翼龍／甲龍／長頸龍美術）：PENDING_ART — 依 owner 指示改以 Google Flow（搭配既有 AI Pro 額度、維持關閉 AI credit overages、不開付費 API）單圖生成，Prompt 已改為 `original character intended for use in a commercial mobile game`（商用授權仍保留獨立核對追蹤）。
-- **DRUM-04I7**（全員匯入、實測各自轉軸、完整回歸與 Build 20 TestFlight）：PENDING（待 I2～I4 三張原圖到位後接續）。
+- **DRUM-04I2～I4**（翼龍／甲龍／長頸龍美術）：DONE — 透過 Google Flow（Nano Banana 3、原生 2K、0 credits、不開付費 API）以含商用遊戲意圖 Prompt 依序產出 3 張原圖（MD5 核對一致），本機 Python 去背清零所有殘留碎片（全數 `components = 1`、四角 `alpha = 0`、鈴鼓內圈完全透明、2 倍局部轉軸目視檢查通過），實測 SpriteKit 轉軸：
+  - 翼龍（沙鈴）：`instrumentPivot = (0.256, 0.588)`、`instrumentSwing = 0.28 rad`（±16° 雙向搖動）
+  - 甲龍（鈴鼓）：`instrumentPivot = (0.602, 0.467)`、`instrumentSwing = 0.30 rad`（+17° 節拍輕敲）
+  - 長頸龍（弦樂）：`instrumentPivot = (0.553, 0.447)`、`instrumentSwing = 0.22 rad`（±13° 撥奏）
+- **DRUM-04I7**（全員整合、回歸與 Build 20 TestFlight）：DONE_LOCAL_AND_UPLOADING — 全部 12 張 PNG（4 角色 × 3 部件）已匯入 `Assets.xcassets/Band*.imageset`（SHA-256 一致）並建檔於 `art-source/DRUM-04I/manifest.json`。驗證證據：`BeatLabCore` **59/59 PASS**（無 Core 變動）、全套 `BeatLabTests` **173/173 PASS**（於 `cf8ed3e`）、匯入全部 12 張素材後鼓手與伴奏單元測試 **35/35 PASS**＋鼓手 UI 測試（含最大字級）**3/3 PASS**；目視實景截圖確認五隻恐龍同台無重疊、最大字級無裁切、結算畫面四枚徽章全數顯示真實恐龍與樂器。保護邊界（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`）**0 diff**。封存並上傳 Release Build 20（`0.1.0 (20)`）至內部 TestFlight 群組「本人試玩」。
 
-Status：IN_PROGRESS（DRUM-04I0 / I1 / I5 / I6 / I6b 與完整 Core 59 + App 173 + UI 3 回歸均已通過；等待 I2～I4 三張原圖後進入 I7 與 Build 20）
+Status：IMPLEMENTED_AND_DISTRIBUTING_BUILD_20（工程、全員 12 張美術與模擬器實景驗證完成；真機 FPS／音畫同步、GX-05 兒童試玩與 AI 素材商用授權仍保留待驗收）

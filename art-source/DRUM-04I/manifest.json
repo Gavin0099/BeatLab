@@ -3,28 +3,38 @@
   "updated_at": "2026-12-09",
   "style_reference": [
     "BeatLab/Resources/Assets.xcassets/HomeDinosaur.imageset/artwork.png",
-    "art-source/DRUM-03/DrumDinoBody.png"
+    "art-source/DRUM-03/DrumDinoBody.png",
+    "art-source/DRUM-04I/triceratops/BandTriceratopsBase.png"
   ],
-  "commercial_license_status": "UNVERIFIED — generated via Antigravity image-generator (gemini-nano-banana-3); independent App Store commercial license verification required before public release",
+  "commercial_license_status": "UNVERIFIED — generated via Gemini/Google Flow Nano Banana 3 (0 extra paid API); independent App Store commercial license confirmation remains required before public release",
   "canvas_spec": {
     "width": 1024,
     "height": 1024,
     "color_mode": "RGBA",
     "corner_alpha": 0,
-    "overlay_offset_px": [0, 0]
+    "overlay_offset_px": [
+      0,
+      0
+    ]
   },
   "members": {
     "triceratops": {
       "index": 0,
       "display_name": "三角龍",
       "instrument": "木琴",
-      "status": "VERIFIED_PILOT",
-      "source_generator": "Antigravity image-generator (gemini-nano-banana-3) + local PIL flood-fill/decontamination 3-part cutter",
+      "status": "VERIFIED_AND_IMPORTED",
+      "source_generator": "Antigravity image-generator (gemini-nano-banana-3) + local PIL 3-part cutter",
       "spritekit_layout": {
-        "bodyAnchor": [0.5, 0.14],
-        "instrumentPivot": [0.393, 0.426],
+        "bodyAnchor": [
+          0.5,
+          0.14
+        ],
+        "instrumentPivot": [
+          0.393,
+          0.426
+        ],
         "instrumentSwingRad": 0.45,
-        "strikeDirection": "clockwise (-0.45 rad / -26 deg) landing mallet head directly on yellow xylophone bar",
+        "motion": "clockwise (-0.45 rad / -26 deg) landing mallet on yellow xylophone bar",
         "bodyBob": 0.04,
         "bodySway": 0.04
       },
@@ -32,21 +42,21 @@
         "base": {
           "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsBase.png",
           "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsBase.imageset/artwork.png",
-          "sha256_prefix": "a664f1e9327a97b0",
+          "sha256": "a664f1e9327a97b00ba996732ac3e8dc9c8b4f3dd2bd286b38a4be814e17733c",
           "bytes": 533504,
           "connected_components": 1
         },
         "happy": {
           "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsHappy.png",
           "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsHappy.imageset/artwork.png",
-          "sha256_prefix": "cbe119e2d640ce20",
+          "sha256": "cbe119e2d640ce20b21589577b6ab836c0d4775da4da5543eff2b845bc71794b",
           "bytes": 514071,
           "connected_components": 1
         },
         "instrument": {
           "repo_path": "art-source/DRUM-04I/triceratops/BandTriceratopsInstrument.png",
           "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandTriceratopsInstrument.imageset/artwork.png",
-          "sha256_prefix": "fe4f2368ccab0a94",
+          "sha256": "fe4f2368ccab0a94e9d569cbd0eab0cb6019a487322d8733b8648aa47ff4f940",
           "bytes": 43874,
           "connected_components": 1
         }
@@ -56,22 +66,145 @@
       "index": 1,
       "display_name": "翼龍",
       "instrument": "沙鈴",
-      "status": "PENDING_QUOTA",
-      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+      "status": "VERIFIED_AND_IMPORTED",
+      "source_generator": "Google Flow (Nano Banana 3, 2K native, 0 credits) + local PIL 3-part cutter",
+      "spritekit_layout": {
+        "bodyAnchor": [
+          0.5,
+          0.5
+        ],
+        "instrumentPivot": [
+          0.256,
+          0.588
+        ],
+        "instrumentSwingRad": 0.28,
+        "motion": "alternating +/-0.28 rad (+/-16 deg) maraca shake in raised claw",
+        "bodyBob": 0.055,
+        "bodySway": 0.07
+      },
+      "parts": {
+        "base": {
+          "repo_path": "art-source/DRUM-04I/pterodactyl/BandPterodactylBase.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandPterodactylBase.imageset/artwork.png",
+          "sha256": "aa18914a69eb52870d7e0a735295f6c7d20bc21d619e1b46f5cf1a22c4a4310b",
+          "bytes": 288759,
+          "connected_components": 1
+        },
+        "happy": {
+          "repo_path": "art-source/DRUM-04I/pterodactyl/BandPterodactylHappy.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandPterodactylHappy.imageset/artwork.png",
+          "sha256": "77cb82f3b9f2dcb95d8fb5d421615494a4e0a9fc18009749d281403b4f99c80f",
+          "bytes": 279587,
+          "connected_components": 1
+        },
+        "instrument": {
+          "repo_path": "art-source/DRUM-04I/pterodactyl/BandPterodactylInstrument.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandPterodactylInstrument.imageset/artwork.png",
+          "sha256": "367fe36a0459778fe1e1ae0802181edf891a3fe2d2e243d81fb9b2f288160fe8",
+          "bytes": 40047,
+          "connected_components": 1
+        }
+      },
+      "flow_provenance": {
+        "flow_edit_id": "926be056-6954-4e19-953e-7df8283d95b4",
+        "raw_md5": "b0673459077e2febb7b93a40f1e15406"
+      }
     },
     "ankylosaurus": {
       "index": 2,
       "display_name": "甲龍",
       "instrument": "鈴鼓",
-      "status": "PENDING_QUOTA",
-      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+      "status": "VERIFIED_AND_IMPORTED",
+      "source_generator": "Google Flow (Nano Banana 3, 2K native, 0 credits) + local PIL 3-part cutter",
+      "spritekit_layout": {
+        "bodyAnchor": [
+          0.5,
+          0.14
+        ],
+        "instrumentPivot": [
+          0.602,
+          0.467
+        ],
+        "instrumentSwingRad": 0.3,
+        "motion": "counter-clockwise (+0.30 rad / +17 deg) tambourine beat tap",
+        "bodyBob": 0.04,
+        "bodySway": 0.045
+      },
+      "parts": {
+        "base": {
+          "repo_path": "art-source/DRUM-04I/ankylosaurus/BandAnkylosaurusBase.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandAnkylosaurusBase.imageset/artwork.png",
+          "sha256": "11fd24c640db8f8846a60fbfccd2a5d500b2f858617c11692fe8f8276ea66e62",
+          "bytes": 273234,
+          "connected_components": 1
+        },
+        "happy": {
+          "repo_path": "art-source/DRUM-04I/ankylosaurus/BandAnkylosaurusHappy.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandAnkylosaurusHappy.imageset/artwork.png",
+          "sha256": "e050f9a497ce4772a6ef2e5a36da412e3430099844b70aa092a6a07267bc6bd1",
+          "bytes": 265119,
+          "connected_components": 1
+        },
+        "instrument": {
+          "repo_path": "art-source/DRUM-04I/ankylosaurus/BandAnkylosaurusInstrument.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandAnkylosaurusInstrument.imageset/artwork.png",
+          "sha256": "0e671ca6c0ec47d72f992929dcd149237e48ba05bc859db1705d3e752d16c2df",
+          "bytes": 60516,
+          "connected_components": 1
+        }
+      },
+      "flow_provenance": {
+        "flow_edit_id": "3115af26-6e06-45f1-8372-cfa9662f988d",
+        "raw_md5": "2eb3b9a4a91a5db5ae2bd382a9ebb035"
+      }
     },
     "brachiosaurus": {
       "index": 3,
       "display_name": "長頸龍",
       "instrument": "弦樂",
-      "status": "PENDING_QUOTA",
-      "prompt_commercial_intent": "original character intended for use in a commercial mobile game"
+      "status": "VERIFIED_AND_IMPORTED",
+      "source_generator": "Google Flow (Nano Banana 3, 2K native, 0 credits) + local PIL 3-part cutter",
+      "spritekit_layout": {
+        "bodyAnchor": [
+          0.5,
+          0.12
+        ],
+        "instrumentPivot": [
+          0.553,
+          0.447
+        ],
+        "instrumentSwingRad": 0.22,
+        "motion": "rhythmic +/-0.22 rad (+/-13 deg) ukulele strum across strings",
+        "bodyBob": 0.035,
+        "bodySway": 0.055
+      },
+      "parts": {
+        "base": {
+          "repo_path": "art-source/DRUM-04I/brachiosaurus/BandBrachiosaurusBase.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandBrachiosaurusBase.imageset/artwork.png",
+          "sha256": "e74eb23ad241e3503186b7c9bd31f4d4ed385111c02899795b0f75a3d1bdc1fd",
+          "bytes": 320659,
+          "connected_components": 1
+        },
+        "happy": {
+          "repo_path": "art-source/DRUM-04I/brachiosaurus/BandBrachiosaurusHappy.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandBrachiosaurusHappy.imageset/artwork.png",
+          "sha256": "29fd573b9fe0ec6807a91238f44b217e965c6d927734416ae4ef9bbfe6e83503",
+          "bytes": 313544,
+          "connected_components": 1
+        },
+        "instrument": {
+          "repo_path": "art-source/DRUM-04I/brachiosaurus/BandBrachiosaurusInstrument.png",
+          "asset_catalog": "BeatLab/Resources/Assets.xcassets/BandBrachiosaurusInstrument.imageset/artwork.png",
+          "sha256": "7c38730466d0e8467672de59785e6d3d09054b9fd09996343f813b3b477c428e",
+          "bytes": 24069,
+          "connected_components": 1
+        }
+      },
+      "flow_provenance": {
+        "flow_edit_id": "b64049e5-0bb8-4dce-8909-3e732e10ffa6",
+        "raw_md5": "ab8be4cbae1bec859ffe5add6d6d139d"
+      }
     }
   }
 }

@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-09 owner 實機試玩 TestFlight Build 19（`0.1.0 (19)`，`6992f69`）後接受深色舞台與 HUD 方向，授權追加 **[DRUM-04I](docs/slices/DRUM-04I.md) — 森林樂團成員美術與舞台演出改善**（`I0～I7`）：以主角恐龍為唯一風格基準，將四隻森林朋友升級為 3 部件透明 PNG 樂團成員（三角龍木琴／翼龍沙鈴／甲龍鈴鼓／長頸龍弦樂，先做三角龍試作門檻 `I1` 再平行 `I2～I4`）、建立共用配角骨架元件 `ForestBandMemberRig`（`I5`）、移至主角兩側上方演出區並清理漏拍提示重複與斷行（`I6`），最後整合回歸與 Build 20 內部 TestFlight 試玩（`I7`）；保留既有 75% 加入條件、音訊時間權威、伴奏與判分不變。
+2026-12-09 owner 實機試玩 TestFlight Build 19（`0.1.0 (19)`，`6992f69`）後接受深色舞台與 HUD 方向，授權追加 **[DRUM-04I](docs/slices/DRUM-04I.md) — 森林樂團成員美術與舞台演出改善**（`I0～I7`）：已完成全部四位 3 部件透明 PNG 恐龍樂團成員（三角龍木琴／翼龍沙鈴／甲龍鈴鼓／長頸龍弦樂，全數 `components = 1`、12 張匯入 `Assets.xcassets`、實測各自轉軸並建檔於 `art-source/DRUM-04I/manifest.json`）、共用配角骨架元件 `ForestBandMemberRig`（`I5`）、上方舞台配置與單行漏拍膠囊（`I6`）及 `GameResultView` 真實恐龍徽章（`I6b`）；本機驗證通過（Core 59/59、全套 App 173/173、全員素材後鼓手單元 35/35＋鼓手 UI 3/3、實景截圖目視檢查通過、保護邊界 0 diff）並交付 Release Build 20（`0.1.0 (20)`）內部 TestFlight 試玩。保留既有 75% 加入條件、音訊時間權威、伴奏與判分不變；真機試玩／GX-05 兒童驗收與 AI 素材商用授權仍待確認。
 
 2026-12-09 owner 實機試玩 TestFlight Build 18（`0.1.0 (18)`，凍結基準 `b486d2c`，[DRUM-03](docs/slices/DRUM-03.md)）後回饋新版六部件骨架恐龍「比之前好很多」，授權進入 **[DRUM-04](docs/slices/DRUM-04.md) — 鼓手舞台完整體驗打磨**（`DRUM-04A～H`）：已完成 `DRUM-04A`（`6ba152b`）與 5 個獨立 worktree 平行實作（`04B` `32b5cb4`、`04C` `a73d0b6`、`04D` `71c9ce4`、`04E` `2142a5c`、`04F` `3c2f0a9`）及 `DRUM-04G` 整合回歸（Core 59/59、App 160/161 修正舊 `topY` 後聚焦 32/32 PASS、鼓手 UI 3/3 PASS、Release `0.1.0 (19)` 封存並上傳內部 TestFlight）。正式九關、DSP／Core 判分與存檔規則不變；`DRUM-04H`（Build 18 vs 19 真機與兒童 GX-05 對照）及恐龍素材商用授權仍待驗收。
 
