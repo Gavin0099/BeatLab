@@ -138,7 +138,7 @@ final class DrummerRhythmScene: SKScene {
 
         let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
-        let bandSize = min(84, max(62, rigHeight * 0.44))
+        let bandSize: CGFloat = showActor ? min(84, max(62, rigHeight * 0.44)) : 38
         for member in ForestBandMember.allCases {
             let index = member.rawValue
             let friend = SKNode(); friend.name = "friend.\(index)"

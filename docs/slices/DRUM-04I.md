@@ -50,8 +50,10 @@
 - **DRUM-04I0**（`2a58fb8`）：DONE — 契約凍結、`ForestBandMemberRig.swift`／`ForestBandMemberRigTests.swift` 預登錄、`project.pbxproj` 與 `PLAN.md` 同步。
 - **DRUM-04I5**（`5e6b9fb`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — 共用 3 部件 `ForestBandMemberRig`（確定性節拍擺動、登場放大、開心表情切換、Reduce Motion 歸零、缺件降級）與 6 項單元測試。
 - **DRUM-04I6**（`6e34e63`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — 4 位森林朋友移至上方演出區、接入 `ForestBandMemberRig` 與幾何備援、漏拍提示去重改為單行膠囊 `接下一拍`；整合目視截圖發現 `friend.1`/`friend.3` 與頂部進度燈／`1 & 2 &` 重疊後已下修安全邊距並補上邊界回歸測試。
-- **DRUM-04I1**（三角龍試作門檻）：DONE — 已產出並目視驗證 3 張 1024×1024 透明無白邊 PNG（`art-source/DRUM-04I/triceratops/BandTriceratops{Base,Happy,Instrument}.png`）與實測轉軸 `(0.393, 0.426)`，匯入 `Assets.xcassets/BandTriceratops*.imageset`（SHA-256 核對一致），模擬器實景截圖與主角恐龍風格一致且無重疊。
-- **DRUM-04I2～I4**（翼龍／甲龍／長頸龍美術）：PAUSED_QUOTA — 產出三角龍原圖後，內建 `image-generator`（`gemini-nano-banana-3`）回報 `HTTP 429 RESOURCE_EXHAUSTED`（約 1 小時 24 分後重置）。依「不開付費 API」與「先確認三角龍試作品質再做其餘三隻」原則，暫停於 I1 試作門檻等待重置或 owner 提供原圖。
-- **DRUM-04I7**（全員匯入、完整回歸與 Build 20 TestFlight）：PENDING（待 I2～I4 完成）。
+- **DRUM-04I1**（三角龍試作門檻，owner 已接受方向；`33291b7`、`ff6a1cc`）：DONE — 已產出並目視驗證 3 張 1024×1024 透明無白邊 PNG（`art-source/DRUM-04I/triceratops/BandTriceratops{Base,Happy,Instrument}.png`），以連通分量清零所有 44 個邊緣殘留像素（`components = 1`），並將木琴棒待機與擊打角度對準黃色木琴鍵（實測轉軸 `(0.393, 0.426)`、敲擊 `-0.45 rad` / `-26°`）；正式來源與轉軸紀錄存於 `art-source/DRUM-04I/manifest.json`，已匯入 `Assets.xcassets/BandTriceratops*.imageset`（SHA-256 一致）。
+- **DRUM-04I6b**（`cf8ed3e`，Codex `gpt-6.1-terra` / `medium` 獨立 worktree）：DONE — `GameResultView` 改為重用真實 `ForestBandMember` 恐龍與樂器素材（缺圖時自動降級至原圖示，三角龍已即時生效）；補齊 4 位成員同時加入（`joined = 4`）、緊湊螢幕（`320×420`）與標準螢幕（`390×600`）、最大字級、120 BPM 快速連打、暫停凍結與 Reduce Motion 測試，並修正最大字級頂部小尺寸縮放避免裁切。
+- **可獨立執行之完整回歸（已執行）**：`BeatLabCore` `swift test` **59/59 PASS**；無負載完整 `BeatLabTests` **173/173 單次全綠 PASS**（0 失敗）；鼓手 UI 測試（含最大字級）**3/3 PASS**；保護邊界（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`）**0 diff**。
+- **DRUM-04I2～I4**（翼龍／甲龍／長頸龍美術）：PENDING_ART — 依 owner 指示改以 Google Flow（搭配既有 AI Pro 額度、維持關閉 AI credit overages、不開付費 API）單圖生成，Prompt 已改為 `original character intended for use in a commercial mobile game`（商用授權仍保留獨立核對追蹤）。
+- **DRUM-04I7**（全員匯入、實測各自轉軸、完整回歸與 Build 20 TestFlight）：PENDING（待 I2～I4 三張原圖到位後接續）。
 
-Status：IN_PROGRESS（DRUM-04I0 / I1 / I5 / I6 完成並通過本機測試與模擬器截圖檢查；待 I2～I4 補齊其餘三隻恐龍原圖後進入 I7 與 Build 20）
+Status：IN_PROGRESS（DRUM-04I0 / I1 / I5 / I6 / I6b 與完整 Core 59 + App 173 + UI 3 回歸均已通過；等待 I2～I4 三張原圖後進入 I7 與 Build 20）
