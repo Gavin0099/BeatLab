@@ -14,18 +14,25 @@ final class DrummerStagePolishTests: XCTestCase {
             scene.didMove(to: SKView()); scene.update(0)
             let rigHeight = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
             let topY = max(66 + 110, size.height - (rigHeight + 18))
+            let floorY = topY + 24
+            XCTAssertGreaterThan(floorY, topY + 20)
+            for name in ["concert.stageFloor", "concert.stageHorizon"] {
+                let node = try XCTUnwrap(scene.childNode(withName: name) as? SKShapeNode)
+                XCTAssertEqual(try XCTUnwrap(node.path).boundingBox.minY, floorY, accuracy: 0.001)
+            }
             for index in 0..<2 {
                 let beam = try XCTUnwrap(scene.childNode(withName: "concert.beam.\(index)") as? SKShapeNode)
-                XCTAssertEqual(try XCTUnwrap(beam.path).boundingBox.minY, topY + 6, accuracy: 0.001)
+                XCTAssertEqual(try XCTUnwrap(beam.path).boundingBox.minY, floorY, accuracy: 0.001)
                 XCTAssertEqual(beam.alpha, 0.24, accuracy: 0.001)
             }
             let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow") as? SKShapeNode)
-            XCTAssertGreaterThanOrEqual(glow.position.y + (try XCTUnwrap(glow.path)).boundingBox.minY, topY - 4)
+            XCTAssertGreaterThanOrEqual(glow.position.y + (try XCTUnwrap(glow.path)).boundingBox.minY + 0.001, floorY)
             for index in 0..<4 {
                 let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
                 let beam = try XCTUnwrap(friend.childNode(withName: "friend.beam") as? SKShapeNode)
-                XCTAssertGreaterThanOrEqual(friend.position.y + (try XCTUnwrap(beam.path)).boundingBox.minY, topY)
+                XCTAssertGreaterThanOrEqual(friend.position.y + (try XCTUnwrap(beam.path)).boundingBox.minY + 0.001, floorY)
             }
+            for index in 0..<4 { XCTAssertNil(scene.childNode(withName: "lamp.\(index)")) }
             for (side, fraction) in [("left", CGFloat(0.25)), ("right", CGFloat(0.75))] {
                 let approach = try XCTUnwrap(scene.childNode(withName: "approach.\(side)"))
                 XCTAssertEqual(approach.position.x, size.width * fraction, accuracy: 0.001)
@@ -129,8 +136,8 @@ final class DrummerStagePolishTests: XCTestCase {
             let topY = max(66 + 110, size.height - (rigHeight + 18))
             for index in 0..<4 {
                 let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
-                XCTAssertGreaterThan(friend.position.y, topY)
-                XCTAssertLessThanOrEqual(friend.position.y, size.height - 60)
+                XCTAssertGreaterThan(friend.position.y, topY + 24)
+                XCTAssertLessThanOrEqual(friend.position.y, size.height - 34)
                 if index < 2 { XCTAssertLessThan(friend.position.x, size.width / 2) }
                 else { XCTAssertGreaterThan(friend.position.x, size.width / 2) }
                 if index == 0 || index == 2 {
@@ -138,6 +145,32 @@ final class DrummerStagePolishTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testDramaticJoinMomentPopsScaleLeapsAndBurstsStarsAndRespectsReduceMotion() throws {
+        var now = 4.0
+        var mask: UInt8 = 0
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.isDemo = { true }; scene.demoTime = { now }
+        scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
+        scene.concertState = { (mask, 0.5) }
+        scene.didMove(to: SKView()); scene.update(0)
+        let friend = try XCTUnwrap(scene.childNode(withName: "friend.0"))
+        let burst = try XCTUnwrap(friend.childNode(withName: "friend.burst.0"))
+        let baseY = friend.position.y
+        mask = 1; scene.update(1)
+        now = 4.35; scene.update(2)
+        XCTAssertGreaterThan(friend.xScale, 1.15)
+        XCTAssertGreaterThan(friend.position.y, baseY + 10)
+        XCTAssertGreaterThan(burst.alpha, 0.3)
+        XCTAssertGreaterThan(hypot(burst.position.x, burst.position.y), 0)
+        scene.reduced = true; scene.update(3)
+        XCTAssertEqual(friend.xScale, 1, accuracy: 0.001)
+        XCTAssertEqual(friend.position.y, baseY, accuracy: 0.001)
+        XCTAssertEqual(burst.alpha, 0)
+        scene.reduced = false; now = 5.2; scene.update(4)
+        XCTAssertEqual(friend.xScale, 1, accuracy: 0.001)
+        XCTAssertEqual(burst.alpha, 0)
     }
 
     func testForestBandMemberJoinEntranceAndFallback() throws {
@@ -224,14 +257,17 @@ final class DrummerStagePolishTests: XCTestCase {
                     if showActor {
                         let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
                         let topY = max(176, size.height - (height + 18))
-                        XCTAssertGreaterThan(friend.position.y, topY)
-                        XCTAssertLessThanOrEqual(friend.position.y, size.height - 56)
+                        XCTAssertGreaterThan(friend.position.y, topY + 24)
+                        XCTAssertLessThanOrEqual(friend.position.y, size.height - 34)
                     }
                     positions.append(friend.position)
                 }
                 if showActor {
+                    let hero = try XCTUnwrap(scene.childNode(withName: "drummer")).position
                     for (a, b) in [(0, 1), (2, 3)] {
-                        XCTAssertGreaterThan(hypot(positions[a].x - positions[b].x, positions[a].y - positions[b].y), 40)
+                        XCTAssertGreaterThan(positions[b].y, positions[a].y)
+                        XCTAssertGreaterThan(hypot(positions[a].x - positions[b].x, positions[a].y - positions[b].y), 55)
+                        XCTAssertGreaterThan(hypot(positions[b].x - hero.x, positions[b].y - hero.y), 75)
                     }
                 }
             }
