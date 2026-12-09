@@ -37,7 +37,7 @@ final class DrummerStageDemoTests: XCTestCase {
         energy = 1; joined = 2; scene.update(1)
         XCTAssertLessThan(dimmer.alpha, dark)
         for index in 0..<4 {
-            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, index < 2 ? 1 : 0.22, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, index < 2 ? 1 : DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001)
         }
         now = 1.2; scene.update(2)
         let friend = try XCTUnwrap(scene.childNode(withName: "friend.1"))

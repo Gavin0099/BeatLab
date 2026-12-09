@@ -20,6 +20,15 @@ enum ForestBandMember: Int, CaseIterable {
         }
     }
 
+    var accentColor: UIColor {
+        switch self {
+        case .triceratops: return UIColor(red: 0.30, green: 0.79, blue: 0.82, alpha: 1)
+        case .pterodactyl: return UIColor(red: 1.00, green: 0.82, blue: 0.36, alpha: 1)
+        case .ankylosaurus: return UIColor(red: 1.00, green: 0.56, blue: 0.37, alpha: 1)
+        case .brachiosaurus: return UIColor(red: 0.72, green: 0.63, blue: 1.00, alpha: 1)
+        }
+    }
+
     var baseAssetName: String {
         switch self {
         case .triceratops: return "BandTriceratopsBase"
@@ -90,34 +99,34 @@ struct ForestBandMemberLayout: Equatable {
         case .triceratops:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.14),
-                instrumentPivot: CGPoint(x: 0.393, y: 0.426),
-                instrumentSwing: 0.45,
-                bodyBob: 0.04,
-                bodySway: 0.04
+                instrumentPivot: CGPoint(x: 0.377, y: 0.415),
+                instrumentSwing: 0.50,
+                bodyBob: 0.065,
+                bodySway: 0.05
             )
         case .pterodactyl:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.50),
-                instrumentPivot: CGPoint(x: 0.256, y: 0.588),
-                instrumentSwing: 0.28,
-                bodyBob: 0.055,
-                bodySway: 0.07
+                instrumentPivot: CGPoint(x: 0.220, y: 0.601),
+                instrumentSwing: 0.36,
+                bodyBob: 0.095,
+                bodySway: 0.11
             )
         case .ankylosaurus:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.14),
-                instrumentPivot: CGPoint(x: 0.602, y: 0.467),
-                instrumentSwing: 0.30,
-                bodyBob: 0.04,
-                bodySway: 0.045
+                instrumentPivot: CGPoint(x: 0.637, y: 0.471),
+                instrumentSwing: 0.38,
+                bodyBob: 0.060,
+                bodySway: 0.08
             )
         case .brachiosaurus:
             return ForestBandMemberLayout(
                 bodyAnchor: CGPoint(x: 0.50, y: 0.12),
-                instrumentPivot: CGPoint(x: 0.553, y: 0.447),
-                instrumentSwing: 0.22,
-                bodyBob: 0.035,
-                bodySway: 0.055
+                instrumentPivot: CGPoint(x: 0.566, y: 0.434),
+                instrumentSwing: 0.30,
+                bodyBob: 0.050,
+                bodySway: 0.09
             )
         }
     }
@@ -189,6 +198,11 @@ final class ForestBandMemberRig: SKNode {
         let showHappy = pose.joined && (pose.happy || entrance > 0)
         base?.isHidden = showHappy
         happy?.isHidden = !showHappy
+        let unlitTint = UIColor(red: 0.24, green: 0.22, blue: 0.48, alpha: 1)
+        for sprite in [base, happy, instrument] {
+            sprite?.color = unlitTint
+            sprite?.colorBlendFactor = pose.joined ? 0 : 0.42
+        }
         guard pose.joined, !reduced else {
             bodyGroup?.position = .zero
             bodyGroup?.zRotation = 0
@@ -200,9 +214,9 @@ final class ForestBandMemberRig: SKNode {
         let beatPulse = pow(sin(phase * .pi), 2)
         let beatWave = sin(phase * 2 * .pi)
         let pop = sin(entrance * .pi)
-        bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.08 * pop)
+        bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.10 * pop)
         bodyGroup?.zRotation = layout.bodySway * beatWave
-        bodyGroup?.setScale(1 + 0.18 * pop)
+        bodyGroup?.setScale(1 + 0.28 * pop + 0.04 * beatPulse)
         switch member {
         case .triceratops: instrument?.zRotation = -layout.instrumentSwing * beatPulse
         case .pterodactyl: instrument?.zRotation = layout.instrumentSwing * sin(phase * 4 * .pi)

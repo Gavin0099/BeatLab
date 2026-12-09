@@ -66,21 +66,25 @@ final class DrummerRhythmScene: SKScene {
     private let white = UIColor.white
     private let shadowInk = UIColor(red: 0.08, green: 0.07, blue: 0.14, alpha: 1)
 
+    static let unjoinedFriendAlpha: CGFloat = 0.58
     private var hitY: CGFloat { 66 }
     private var rigHeight: CGFloat { min(176, max(144, min(size.width * 0.48, size.height * 0.34))) }
+    private var heroHeight: CGFloat { rigHeight * 0.85 }
+    private var bandSize: CGFloat { showActor ? min(110, max(82, rigHeight * 0.62)) : 38 }
     private var topY: CGFloat { max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 46)) }
     private func friendHomePosition(for index: Int) -> CGPoint {
         if !showActor {
             return CGPoint(x: size.width * [CGFloat(0.10), 0.20, 0.80, 0.90][index], y: size.height - 22)
         }
-        let heroCenterY = size.height - rigHeight * 0.52
+        let heroCenterY = size.height - rigHeight * 0.54
         switch index {
-        case 0: return CGPoint(x: max(30, size.width * 0.12), y: max(topY + 26, heroCenterY - rigHeight * 0.22))
-        case 1: return CGPoint(x: max(44, size.width * 0.23), y: min(size.height - 62, heroCenterY + rigHeight * 0.14))
-        case 2: return CGPoint(x: min(size.width - 30, size.width * 0.88), y: max(topY + 26, heroCenterY - rigHeight * 0.22))
-        default: return CGPoint(x: min(size.width - 44, size.width * 0.77), y: min(size.height - 62, heroCenterY + rigHeight * 0.14))
+        case 0: return CGPoint(x: max(42, size.width * 0.145), y: max(topY + 28, heroCenterY - rigHeight * 0.15))
+        case 1: return CGPoint(x: max(56, size.width * 0.26), y: min(size.height - 64, heroCenterY + rigHeight * 0.20))
+        case 2: return CGPoint(x: min(size.width - 42, size.width * 0.855), y: max(topY + 28, heroCenterY - rigHeight * 0.15))
+        default: return CGPoint(x: min(size.width - 56, size.width * 0.74), y: min(size.height - 64, heroCenterY + rigHeight * 0.20))
         }
     }
+
     private func laneX(_ hand: Stroke) -> CGFloat { size.width * (hand == .left ? 0.25 : 0.75) }
     private func laneColor(_ hand: Stroke) -> UIColor { hand == .left ? leftColor : rightColor }
     private func laneIndex(_ hand: Stroke) -> Int { hand == .left ? 0 : 1 }
@@ -138,14 +142,29 @@ final class DrummerRhythmScene: SKScene {
 
         let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
-        let bandSize: CGFloat = showActor ? min(84, max(62, rigHeight * 0.44)) : 38
+        let glow = SKShapeNode(ellipseOf: CGSize(width: size.width * 0.9, height: rigHeight * 0.8))
+        glow.name = "concert.fullBandGlow"; glow.position = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54)
+        glow.fillColor = gold.withAlphaComponent(0.45); glow.strokeColor = .clear; glow.zPosition = -6.5; glow.alpha = 0; addChild(glow)
         for member in ForestBandMember.allCases {
             let index = member.rawValue
             let friend = SKNode(); friend.name = "friend.\(index)"
             friend.position = friendHomePosition(for: index)
-            friend.zPosition = (member == .pterodactyl || member == .brachiosaurus) ? 0.4 : 0.7
-            let color = [leftColor, gold, rightColor, UIColor.systemPurple][index]
-            let halo = SKShapeNode(circleOfRadius: bandSize * 0.44); halo.name = "friend.halo"; halo.fillColor = gold.withAlphaComponent(0.18); halo.strokeColor = gold.withAlphaComponent(0.55); halo.zPosition = -1; friend.addChild(halo)
+            friend.zPosition = (member == .pterodactyl || member == .brachiosaurus) ? 0.45 : 0.85
+            let color = member.accentColor
+            let pad = SKShapeNode(ellipseOf: CGSize(width: bandSize * 0.68, height: bandSize * 0.18))
+            pad.name = "friend.pad"; pad.position.y = -bandSize * 0.38; pad.fillColor = color.withAlphaComponent(0.18)
+            pad.strokeColor = color.withAlphaComponent(0.40); pad.zPosition = -1.2; friend.addChild(pad)
+            let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: bandSize * 0.95))
+            cone.addLine(to: CGPoint(x: -bandSize * 0.42, y: -bandSize * 0.42))
+            cone.addLine(to: CGPoint(x: bandSize * 0.42, y: -bandSize * 0.42)); cone.closeSubpath()
+            let beam = shape(cone, fill: color.withAlphaComponent(0.22), name: "friend.beam", z: -1.5, parent: friend)
+            beam.isHidden = true
+            let halo = SKShapeNode(circleOfRadius: bandSize * 0.46); halo.name = "friend.halo"
+            halo.fillColor = color.withAlphaComponent(0.20); halo.strokeColor = color.withAlphaComponent(0.75)
+            halo.lineWidth = 2; halo.zPosition = -1; halo.isHidden = true; friend.addChild(halo)
+            let note = SKLabelNode(text: index.isMultiple(of: 2) ? "♪" : "♫")
+            note.name = "friend.note"; note.fontName = "AvenirNext-Heavy"; note.fontSize = showActor ? 16 : 10
+            note.fontColor = color; note.zPosition = 2; note.alpha = 0; friend.addChild(note)
             if let bandRig = ForestBandMemberRig.make(member: member, size: bandSize, texture: bandRigTexture) {
                 friend.addChild(bandRig); bandRigs.append(bandRig)
             } else {
@@ -226,17 +245,17 @@ final class DrummerRhythmScene: SKScene {
     }
 
     private func buildActor() {
-        let center = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.52)
-        let scale = rigHeight / 140
+        let center = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54)
+        let scale = heroHeight / 140
         // Spotlight pool on the stage floor behind the drummer.
         let pool = shape(CGPath(ellipseIn: CGRect(x: center.x - 80, y: center.y - 58, width: 160, height: 28), transform: nil), fill: gold.withAlphaComponent(0.22), z: 0)
         pool.name = "performerStage"
         pool.strokeColor = gold.withAlphaComponent(0.65); pool.lineWidth = 2
-        if let newRig = DrummerRig.make(height: rigHeight, texture: rigTexture) {
+        if let newRig = DrummerRig.make(height: heroHeight, texture: rigTexture) {
             let wrapper = SKNode(); wrapper.name = "drummer"; wrapper.position = center; wrapper.zPosition = 1
             wrapper.addChild(newRig); addChild(wrapper); rig = newRig
         } else {
-            let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 116, height: 116)
+            let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 100, height: 100)
             dino.position = center; dino.zPosition = 1; addChild(dino); actor = dino
         }
         // Front kit masks the running legs of the reused mascot; sticks are articulated props.
@@ -406,7 +425,7 @@ final class DrummerRhythmScene: SKScene {
         let state = concert?() ?? (joined: 0, energy: 0.0)
         let energy = CGFloat(state.energy.isFinite ? min(1, max(0, state.energy)) : 0)
         childNode(withName: "concert.dimmer")?.alpha = 0.38 - energy * 0.30
-        for beam in beams { beam.alpha = 0.04 + energy * 0.16 }
+        for beam in beams { beam.alpha = 0.04 + energy * 0.16 + (state.joined >= 4 ? 0.08 : 0) }
         childNode(withName: "performerStage")?.alpha = 0.45 + energy * 0.35
         for (index, star) in stars.enumerated() {
             let twinkle = reduced ? 1 : 0.75 + 0.25 * sin(CGFloat(now) * 2 + CGFloat(index))
@@ -429,19 +448,37 @@ final class DrummerRhythmScene: SKScene {
             ?? game.flatMap { $0.bpm > 0 ? 60 / Double($0.bpm) : nil } ?? 1
         let alignment = game.flatMap { $0.alignment.isFinite ? $0.alignment : nil } ?? 0
         let phase = (now - alignment) / beatDuration
+        let beatPhase = CGFloat(phase - floor(phase))
+        childNode(withName: "concert.fullBandGlow")?.alpha = joined == 4 ? (reduced ? 0.26 : 0.22 + 0.08 * pow(sin(beatPhase * .pi), 2)) : 0
         for (index, friend) in friends.enumerated() {
-            friend.alpha = index < joined ? 1 : 0.22
-            friend.childNode(withName: "friend.halo")?.isHidden = index >= joined
-            let beatPhase = CGFloat(phase - floor(phase))
-            let bounce: CGFloat = index < joined && !reduced ? 3 * pow(sin(beatPhase * .pi), 2) : 0
-            friend.position.y = friendHomePosition(for: index).y + bounce
+            let isJoined = index < joined
+            friend.alpha = isJoined ? 1 : Self.unjoinedFriendAlpha
             let memberAge = now - friendJoinTimes[index]
-            let entrance: CGFloat = (index < joined && memberAge >= 0 && memberAge < 0.7) ? CGFloat(1 - memberAge / 0.7) : 0
-            bandRigs[index]?.apply(ForestBandMemberPose(joined: index < joined, beatPhase: beatPhase, entrance: entrance, happy: index < joined && (entrance > 0 || energy >= 0.85)), reduced: reduced)
-            friend.childNode(withName: "friend.halo")?.setScale(index < joined && !reduced ? 1 + 0.18 * sin(entrance * .pi) : 1)
+            let entrance: CGFloat = (isJoined && memberAge >= 0 && memberAge < 1.0) ? CGFloat(1 - memberAge / 1.0) : 0
+            let pulse = pow(sin(beatPhase * .pi), 2)
+            let bounce: CGFloat = isJoined && !reduced ? 4 * pulse : 0
+            friend.position.y = friendHomePosition(for: index).y + bounce
+            bandRigs[index]?.apply(ForestBandMemberPose(joined: isJoined, beatPhase: beatPhase, entrance: entrance, happy: isJoined && (entrance > 0 || energy >= 0.75 || joined == 4)), reduced: reduced)
+            if let halo = friend.childNode(withName: "friend.halo") {
+                halo.isHidden = !isJoined
+                halo.setScale(isJoined && !reduced ? 1 + 0.30 * sin(entrance * .pi) + 0.05 * pulse : 1)
+            }
+            if let beam = friend.childNode(withName: "friend.beam") {
+                beam.isHidden = !isJoined
+                beam.alpha = isJoined ? (joined == 4 ? 0.32 : 0.22) + (reduced ? 0 : 0.14 * sin(entrance * .pi)) : 0
+            }
+            friend.childNode(withName: "friend.pad")?.alpha = isJoined ? 1 : 0.45
+            if let note = friend.childNode(withName: "friend.note") {
+                note.position = CGPoint(x: sin(beatPhase * 2 * .pi) * 6, y: bandSize * (0.28 + 0.34 * beatPhase))
+                note.alpha = isJoined && !reduced && showActor ? sin(beatPhase * .pi) : 0
+            }
         }
-        friendLabel?.text = joined > 0 ? "\(DrummerConcertProgress.friends[joined - 1])加入了！" : ""
-        friendLabel?.alpha = age >= 0 && age < 1.5 ? 1 : 0
+        if joined == 4 { friendLabel?.text = "森林樂團全員到齊！" }
+        else if joined > 0 {
+            let member = ForestBandMember.allCases[joined - 1]
+            friendLabel?.text = "\(member.displayName)・\(member.instrumentLabel)手加入了！"
+        } else { friendLabel?.text = "" }
+        friendLabel?.alpha = age >= 0 && age < 1.8 ? 1 : 0
     }
 
     private func updateDemo(now: Double) {

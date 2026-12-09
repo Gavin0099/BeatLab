@@ -55,6 +55,7 @@ final class ForestBandMemberRigTests: XCTestCase {
                 }
                 XCTAssertEqual(group.position.y, 100 * layout.bodyBob * pulse, accuracy: 1e-6)
                 XCTAssertEqual(group.zRotation, layout.bodySway * wave, accuracy: 1e-6)
+                XCTAssertEqual(group.xScale, 1 + 0.04 * pulse, accuracy: 1e-6)
                 XCTAssertEqual(instrument.zRotation, expected, accuracy: 1e-6)
                 let before = [group.position.x, group.position.y, group.zRotation, group.xScale, group.yScale, instrument.zRotation]
                 rig.apply(pose, reduced: false)
@@ -79,13 +80,29 @@ final class ForestBandMemberRigTests: XCTestCase {
         let rig = make()
         let (group, base, happy, _) = nodes(rig)
         rig.apply(ForestBandMemberPose(joined: true, entrance: 0.5), reduced: false)
-        XCTAssertEqual(group.xScale, 1.18, accuracy: 1e-6)
+        XCTAssertEqual(group.xScale, 1.28, accuracy: 1e-6)
         XCTAssertTrue(base.isHidden)
         XCTAssertFalse(happy.isHidden)
         rig.apply(ForestBandMemberPose(joined: true), reduced: false)
         XCTAssertEqual(group.xScale, 1)
         XCTAssertFalse(base.isHidden)
         XCTAssertTrue(happy.isHidden)
+    }
+
+    func testJoinedTintIsIndependentOfReducedMotion() {
+        for member in ForestBandMember.allCases {
+            let rig = make(member)
+            let (_, base, happy, instrument) = nodes(rig)
+            for reduced in [false, true] {
+                for joined in [false, true] {
+                    rig.apply(ForestBandMemberPose(joined: joined), reduced: reduced)
+                    for node in [base, happy, instrument] {
+                        let sprite = node as! SKSpriteNode
+                        XCTAssertEqual(sprite.colorBlendFactor, joined ? 0 : 0.42, accuracy: 1e-6)
+                    }
+                }
+            }
+        }
     }
 
     func testReduceMotionZeroesTransformsWhilePreservingHappyExpression() {

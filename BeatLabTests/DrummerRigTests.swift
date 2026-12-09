@@ -102,8 +102,8 @@ final class DrummerRigTests: XCTestCase {
     func testFrontKitPlacementAndLayering() throws {
         for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
             let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
-            let scale = height / 140
-            let center = CGPoint(x: size.width / 2, y: size.height - height * 0.52)
+            let scale = (height * 0.85) / 140
+            let center = CGPoint(x: size.width / 2, y: size.height - height * 0.54)
             for hasRig in [false, true] {
                 let scene = DrummerRhythmScene(size: size)
                 scene.rigTexture = { hasRig ? self.texture($0) : nil }

@@ -23,14 +23,15 @@ final class DrummerStagePolishTests: XCTestCase {
             let scene = DrummerRhythmScene(size: size); scene.rigTexture = texture; scene.didMove(to: SKView())
             let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
             let body = try XCTUnwrap(scene.childNode(withName: "drummer/drummer.rig/drummer.rig.body") as? SKSpriteNode)
-            XCTAssertEqual(body.size.height, height, accuracy: 0.001)
+            let heroHeight = height * 0.85
+            XCTAssertEqual(body.size.height, heroHeight, accuracy: 0.001)
             let center = try XCTUnwrap(scene.childNode(withName: "drummer")).position
-            XCTAssertEqual(center.y, size.height - height * 0.52, accuracy: 0.001)
+            XCTAssertEqual(center.y, size.height - height * 0.54, accuracy: 0.001)
             for (side, offset) in [("left", CGFloat(-58)), ("right", CGFloat(60))] {
                 let head = try XCTUnwrap(scene.childNode(withName: "kit.head.\(side)") as? SKShapeNode)
                 let rect = try XCTUnwrap(head.path).boundingBox
-                XCTAssertEqual(rect.midX, center.x + offset * height / 140, accuracy: 0.001)
-                XCTAssertEqual(rect.midY, center.y - 22 * height / 140, accuracy: 0.001)
+                XCTAssertEqual(rect.midX, center.x + offset * heroHeight / 140, accuracy: 0.001)
+                XCTAssertEqual(rect.midY, center.y - 22 * heroHeight / 140, accuracy: 0.001)
             }
         }
     }
@@ -63,7 +64,7 @@ final class DrummerStagePolishTests: XCTestCase {
         scene.isDemo = { true }; scene.demoTime = { now }; scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
         scene.concert = { (2, 0.5) }; scene.didMove(to: SKView()); scene.update(0)
         let friend = try XCTUnwrap(scene.childNode(withName: "friend.0")); let base = friend.position.y
-        for index in 0..<4 { XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, index < 2 ? 1 : 0.22, accuracy: 0.0001) }
+        for index in 0..<4 { XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, index < 2 ? 1 : DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.0001) }
         now = 0.5; scene.update(1); XCTAssertGreaterThan(friend.position.y, base)
         let paused = friend.position; scene.update(999); XCTAssertEqual(friend.position, paused)
         scene.reduced = true; scene.update(2); XCTAssertEqual(friend.position.y, base, accuracy: 0.0001)
@@ -119,7 +120,7 @@ final class DrummerStagePolishTests: XCTestCase {
         let halo = try XCTUnwrap(friend.childNode(withName: "friend.halo"))
         let base = friend.position.y
         for index in 0..<4 {
-            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, 0.22, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001)
         }
         joined = 1; scene.update(1)
         XCTAssertEqual(friend.alpha, 1, accuracy: 0.001); XCTAssertFalse(halo.isHidden)
@@ -129,7 +130,7 @@ final class DrummerStagePolishTests: XCTestCase {
         scene.reduced = true; now = 4.2; scene.update(4)
         XCTAssertEqual(halo.xScale, 1, accuracy: 0.001); XCTAssertEqual(friend.position.y, base, accuracy: 0.001)
         joined = 0; scene.update(5)
-        XCTAssertEqual(friend.alpha, 0.22, accuracy: 0.001); XCTAssertTrue(halo.isHidden)
+        XCTAssertEqual(friend.alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001); XCTAssertTrue(halo.isHidden)
     }
 
     func testDrummerMissCueIsConciseSinglePhrase() {
@@ -218,7 +219,41 @@ final class DrummerStagePolishTests: XCTestCase {
         }
         joined = 0; now = 0; scene.update(1001)
         XCTAssertTrue(try transforms().flatMap { $0 }.allSatisfy(\.isFinite))
-        for index in 0..<4 { XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, 0.22, accuracy: 0.0001) }
+        for index in 0..<4 { XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "friend.\(index)")).alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.0001) }
+    }
+
+    func testBandProportionsSpotlightsNotesAndFullBandClimax() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            var now = 0.0
+            var joined = 0
+            let scene = DrummerRhythmScene(size: size)
+            scene.bandRigTexture = { _, _ in SKTexture() }
+            scene.isDemo = { true }; scene.demoTime = { now }
+            scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
+            scene.concert = { (joined, 0.5) }; scene.didMove(to: SKView()); scene.update(0)
+            let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let friend = try XCTUnwrap(scene.childNode(withName: "friend.0"))
+            let sprite = try XCTUnwrap(friend.childNode(withName: "//band.rig.base") as? SKSpriteNode)
+            XCTAssertGreaterThanOrEqual(sprite.size.height / (height * 0.85), 0.55)
+            XCTAssertLessThanOrEqual(sprite.size.height / (height * 0.85), 0.75)
+            let beam = try XCTUnwrap(friend.childNode(withName: "friend.beam"))
+            let note = try XCTUnwrap(friend.childNode(withName: "friend.note"))
+            let halo = try XCTUnwrap(friend.childNode(withName: "friend.halo"))
+            let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow"))
+            let label = try XCTUnwrap(scene.childNode(withName: "friend.joined") as? SKLabelNode)
+            XCTAssertTrue(beam.isHidden); XCTAssertEqual(note.alpha, 0); XCTAssertEqual(glow.alpha, 0)
+            XCTAssertEqual(friend.alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001)
+            joined = 1; now = 0.5; scene.update(1)
+            XCTAssertFalse(beam.isHidden); XCTAssertGreaterThan(note.alpha, 0.8)
+            XCTAssertTrue(try XCTUnwrap(scene.childNode(withName: "friend.1/friend.beam")).isHidden)
+            XCTAssertTrue(label.text?.contains("三角龍") == true); XCTAssertTrue(label.text?.contains("木琴") == true)
+            joined = 4; scene.update(2)
+            XCTAssertGreaterThan(glow.alpha, 0.2)
+            for index in 0..<4 { XCTAssertFalse(try XCTUnwrap(scene.childNode(withName: "friend.\(index)/friend.beam")).isHidden) }
+            XCTAssertEqual(label.text, "森林樂團全員到齊！")
+            scene.reduced = true; scene.update(3)
+            XCTAssertEqual(note.alpha, 0); XCTAssertEqual(halo.xScale, 1, accuracy: 0.001)
+        }
     }
 
 }

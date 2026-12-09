@@ -59,4 +59,10 @@
   - 長頸龍（弦樂）：`instrumentPivot = (0.553, 0.447)`、`instrumentSwing = 0.22 rad`（±13° 撥奏）
 - **DRUM-04I7**（全員整合、回歸與 Build 20 TestFlight）：DONE_LOCAL_AND_UPLOADING — 全部 12 張 PNG（4 角色 × 3 部件）已匯入 `Assets.xcassets/Band*.imageset`（SHA-256 一致）並建檔於 `art-source/DRUM-04I/manifest.json`。驗證證據：`BeatLabCore` **59/59 PASS**（無 Core 變動）、全套 `BeatLabTests` **173/173 PASS**（於 `cf8ed3e`）、匯入全部 12 張素材後鼓手與伴奏單元測試 **35/35 PASS**＋鼓手 UI 測試（含最大字級）**3/3 PASS**；目視實景截圖確認五隻恐龍同台無重疊、最大字級無裁切、結算畫面四枚徽章全數顯示真實恐龍與樂器。保護邊界（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`）**0 diff**。封存並上傳 Release Build 20（`0.1.0 (20)`）至內部 TestFlight 群組「本人試玩」。
 
-Status：IMPLEMENTED_AND_DISTRIBUTING_BUILD_20（工程、全員 12 張美術與模擬器實景驗證完成；真機 FPS／音畫同步、GX-05 兒童試玩與 AI 素材商用授權仍保留待驗收）
+- **DRUM-04I6c**（夥伴存在感與樂團舞台強化，Build 21）：DONE — 回應 Build 20 真機回饋「夥伴太小、缺少存在感」，不重新生圖，改以：
+  1. 12 張 PNG 緊密收邊至 92% 畫布填滿（甲龍＋33%、長頸龍＋25%、三角龍／翼龍＋15%，精確重算 4 組 SpriteKit 轉軸並更新 `manifest.json`）；
+  2. 主角微縮 15%（`heroHeight = rigHeight * 0.85`），四位夥伴放大至 `bandSize = rigHeight * 0.62`（約主角可視高度 60～68%），採前後兩排聚攏樂團站位，完全不影響 `topY`、軌道與打擊區；
+  3. 未加入亮度由 `0.22` 提升至 `0.58` 搭配冷藍暗場調色＋角色色舞台光墊，清楚可辨；加入後恢復全彩、專屬角色色聚光燈、隨拍飄出彩色音符（`♪`/`♫`）、更明顯的 4 種招牌樂器動作、1.0 秒 1.28× 登場彈跳與樂器稱呼橫幅、4/4 全員金色舞台高潮。
+  - 驗證：鼓手＋伴奏＋`RhythmPrototypeTests` **52/52 PASS**、鼓手 UI 測試（含最大字級）**3/3 PASS**、模擬器實景截圖目視檢查通過、保護邊界 **0 diff**，封存並上傳 Release Build 21（`0.1.0 (21)`）至內部 TestFlight 群組「本人試玩」。
+
+Status：IMPLEMENTED_AND_DISTRIBUTING_BUILD_21（DRUM-04I0～I7 與 I6c 皆已整合驗證；真機試玩、GX-05 兒童驗收、AI 素材商用授權與後續 DRUM-04J 動態樂器分軌待續）
