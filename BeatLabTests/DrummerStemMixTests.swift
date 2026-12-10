@@ -97,4 +97,72 @@ final class DrummerStemMixTests: XCTestCase {
         XCTAssertLessThanOrEqual(peak, DrummerBackingTrack.maxPeak)
         XCTAssertLessThan(Double(peak) + 0.35 + 0.45, 1.0)
     }
+    // Hann-windowed sinusoidal projections provide an independent midrange check.
+    private func midrangeEnergy(_ samples: [Float], rate: Double) -> Double {
+        let count = 2048
+        let window = (0..<count).map { 0.5 - 0.5 * cos(2 * .pi * Double($0) / Double(count - 1)) }
+        let windowSum = window.reduce(0, +)
+        var energy = 0.0
+        for frequency in stride(from: 200.0, through: 660.0, by: 10.0) {
+            var real = 0.0, imaginary = 0.0
+            for i in 0..<count {
+                let phase = 2 * Double.pi * frequency * Double(i) / rate
+                let value = Double(samples[i]) * window[i]
+                real += value * cos(phase); imaginary += value * sin(phase)
+            }
+            energy += (real * real + imaginary * imaginary) / (windowSum * windowSum)
+        }
+        return energy
+    }
+
+    func testTempoBarsAndStylesHaveBoundedLinearMixes() throws {
+        let rate = 8_000.0
+        // BPM, demo, four bars, eight bars, coda; independently fixed fixtures.
+        let fixtures = [(60, 32_000, 128_000, 256_000, 16_000),
+                        (65, 29_538, 118_154, 236_308, 14_769),
+                        (70, 27_429, 109_714, 219_429, 13_714),
+                        (75, 25_600, 102_400, 204_800, 12_800)]
+        for (bpm, demoCount, fourCount, eightCount, codaCount) in fixtures {
+            for style in DrummerMusicStyle.allCases {
+                let demo = try XCTUnwrap(DrummerBackingTrack.demoSamples(sampleRate: rate, bpm: bpm, style: style))
+                XCTAssertEqual(demo.count, demoCount)
+                XCTAssertEqual(demo.map { abs($0) }.max()!, 0.18, accuracy: 0.000001)
+            }
+            for (bars, count) in [(4, fourCount), (8, eightCount)] {
+                var signatures: [[Float]] = []
+                for style in DrummerMusicStyle.allCases {
+                    let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: rate, bpm: bpm, bars: bars, style: style))
+                    XCTAssertEqual(band.stems.count, 4); XCTAssertEqual(band.codaStems.count, 4)
+                    for track in [band.base] + band.stems { XCTAssertEqual(track.count, count) }
+                    for track in [band.codaBase] + band.codaStems { XCTAssertEqual(track.count, codaCount) }
+                    XCTAssertGreaterThanOrEqual(rms(band.base), 0.025)
+                    XCTAssertGreaterThan(midrangeEnergy(band.base, rate: rate), 0.00001)
+                    for stem in band.stems { XCTAssertGreaterThanOrEqual(rms(stem), 0.012) }
+                    for mask: UInt8 in 0..<16 {
+                        for (base, stems, mix) in [(band.base, band.stems, band.mix(mask: mask)), (band.codaBase, band.codaStems, band.mixCoda(mask: mask))] {
+                            let selected = (0..<4).filter { mask & (1 << $0) != 0 }.map { stems[$0] }
+                            XCTAssertEqual(mix.first, 0); XCTAssertEqual(mix.last, 0)
+                            for i in mix.indices {
+                                var expected = base[i]
+                                for stem in selected { expected += stem[i] }
+                                if !mix[i].isFinite || abs(mix[i]) > 0.19 || mix[i] != expected {
+                                    XCTFail("Invalid mix at BPM \(bpm), bars \(bars), style \(style), mask \(mask)"); break
+                                }
+                            }
+                        }
+                    }
+                    signatures.append(Array(band.mix(mask: 15).prefix(4_000)))
+                }
+                for i in signatures.indices { for j in (i + 1)..<signatures.count {
+                    XCTAssertGreaterThan(rms(zip(signatures[i], signatures[j]).map { pair in pair.0 - pair.1 }), 0.003)
+                } }
+            }
+        }
+        for bpm in [29, 241] {
+            XCTAssertNil(DrummerBackingTrack.bandStems(sampleRate: rate, bpm: bpm))
+            XCTAssertNil(DrummerBackingTrack.demoSamples(sampleRate: rate, bpm: bpm))
+        }
+        for bars in [0, 17] { XCTAssertNil(DrummerBackingTrack.bandStems(sampleRate: rate, bars: bars)) }
+    }
+
 }

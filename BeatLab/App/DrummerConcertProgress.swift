@@ -4,9 +4,9 @@ import BeatLabCore
 /// DRUM-02 (B+C): the forest concert reacting to real matcher results only.
 /// Pure projection of `RhythmGameSnapshot`; no new score, currency or save.
 struct DrummerConcertProgress: Equatable {
-    /// Forest friends who join the band, one per completed bar.
+    /// Forest friends who join the band, one per completed friend slot.
     static let friends = ["三角龍", "翼龍", "甲龍", "長頸龍"]
-    /// Bar indices (0..<4) whose friend has joined.
+    /// Friend slot indices (0..<4) whose friend has joined; a slot may span several physical bars.
     let joinedBars: [Int]
     /// Bitmask of joined members (bit 0 = Triceratops, bit 1 = Pterodactyl, bit 2 = Ankylosaurus, bit 3 = Brachiosaurus).
     var joinedMask: UInt8 { Self.mask(forJoinedBars: joinedBars) }
@@ -22,7 +22,7 @@ struct DrummerConcertProgress: Equatable {
     static func bars(fromMask mask: UInt8) -> [Int] {
         (0..<friends.count).filter { (mask & UInt8(1 << $0)) != 0 }
     }
-    /// Active bar (0..<4) currently in progress, if any.
+    /// Active friend slot (0..<4) currently in progress, if any; a slot may span several physical bars.
     let currentBarIndex: Int?
     /// Accepted hits so far in `currentBarIndex`.
     let currentBarAccepted: Int
@@ -35,9 +35,9 @@ struct DrummerConcertProgress: Equatable {
         guard let bar = currentBarIndex, Self.friends.indices.contains(bar) else { return nil }
         return Self.friends[bar]
     }
-    /// Bars that have ended with enough accepted targets (C4 defines the rule).
+    /// Friend slots that have ended with enough accepted targets (C4 defines the rule).
     let friendsJoined: Int
-    /// Bar index (0-based) of the most recent friend to join, if any.
+    /// Friend slot index (0-based) of the most recent friend to join, if any.
     let lastJoinedBar: Int?
     /// 0...1 stage brightness: rises with accepted hits, dips on misses.
     let energy: Double
@@ -59,23 +59,30 @@ struct DrummerConcertProgress: Equatable {
         var activeBar: Int? = nil
         var activeAccepted = 0
         var activeRequired = 0
-        for bar in 0..<Self.friends.count {
-            let start = snapshot.epoch + countIn + Double(bar) * barDuration
-            let barTargets = targets.filter {
-                let position = ($0.time - snapshot.epoch - countIn) / barDuration
-                return position >= -1e-9 && floor(position + 1e-9) == Double(bar)
-            }
-            let end = barTargets.map(\.time).max().map {
-                $0 + snapshot.alignment + TimingSession.matchingWindow
-            } ?? (start + barDuration)
-            let barHits = barTargets.filter({ accepted.contains($0.id) }).count
-            if now > end + 1e-10, !barTargets.isEmpty,
-               barHits * 4 >= barTargets.count * 3 {
-                joined.append(bar)
-            } else if activeBar == nil, now <= end + 1e-10, !barTargets.isEmpty {
-                activeBar = bar
-                activeAccepted = barHits
-                activeRequired = (barTargets.count * 3 + 3) / 4
+        let indexedTargets = targets.compactMap { target -> (bar: Int, target: TimingTarget)? in
+            let position = (target.time - snapshot.epoch - countIn) / barDuration
+            guard position.isFinite, position >= -1e-9,
+                  let bar = Int(exactly: floor(position + 1e-9)), bar >= 0, bar < Int.max else { return nil }
+            return (bar: bar, target: target)
+        }
+        let friendCount = Self.friends.count
+        let totalBars = max(friendCount, (indexedTargets.map(\.bar).max() ?? -1) + 1)
+        // Quotient and remainder give proportional boundaries without multiplying totalBars by slot.
+        func boundary(_ slot: Int) -> Int {
+            (totalBars / friendCount) * slot + (totalBars % friendCount) * slot / friendCount
+        }
+        for slot in 0..<friendCount {
+            let bars = boundary(slot)..<boundary(slot + 1)
+            let slotTargets = indexedTargets.filter { bars.contains($0.bar) }.map(\.target)
+            guard let lastTime = slotTargets.map(\.time).max() else { continue }
+            let end = lastTime + snapshot.alignment + TimingSession.matchingWindow
+            let hits = slotTargets.filter { accepted.contains($0.id) }.count
+            if now > end + 1e-10, hits * 4 >= slotTargets.count * 3 {
+                joined.append(slot)
+            } else if activeBar == nil, now <= end + 1e-10 {
+                activeBar = slot
+                activeAccepted = hits
+                activeRequired = (slotTargets.count * 3 + 3) / 4
             }
         }
         joinedBars = joined

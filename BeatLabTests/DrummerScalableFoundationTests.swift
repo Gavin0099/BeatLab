@@ -3,7 +3,116 @@ import XCTest
 import BeatLabCore
 
 final class DrummerScalableFoundationTests: XCTestCase {
-    func testPlaceholderReplacedByDrum07D() {
-        XCTAssertTrue(true)
+    func testCatalogCoversAllTenBundledFormalLessonsWithUniqueNumbersAndNonEmptyMetadata() throws {
+        let lessons = try LessonCatalog.bundled().lessons
+        let ids = ["first-beat", "quarter-hands", "eighth", "eighth-hands", "quarter-rest", "eighth-rest", "sixteenth", "sixteenth-hands", "offbeat", "mixed"]
+        let styles: [DrummerMusicStyle] = [.forestMarch, .forestMarch, .dinoRock, .dinoRock, .jungleCarnival, .jungleCarnival, .funkGroove, .funkGroove, .forestAdventure, .forestAdventure]
+        let chapters = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3]
+        XCTAssertEqual(lessons.map(\.id), ids)
+        XCTAssertEqual(DrummerLevelCatalog.orderedSpecs.map(\.lessonID), ids)
+        XCTAssertEqual(DrummerLevelCatalog.orderedSpecs.map(\.lessonNumber), Array(1...10))
+        XCTAssertEqual(Set(DrummerLevelCatalog.orderedSpecs.map(\.lessonNumber)).count, 10)
+        for (index, lesson) in lessons.prefix(ids.count).enumerated() {
+            let spec = try XCTUnwrap(DrummerLevelCatalog.specsByID[lesson.id])
+            XCTAssertEqual(DrummerLevelCatalog.spec(for: lesson, fallbackNumber: 30), spec)
+            XCTAssertEqual(spec.lessonNumber, index + 1)
+            XCTAssertEqual(spec.chapterNumber, chapters[index])
+            XCTAssertEqual(spec.musicStyle, styles[index])
+            XCTAssertEqual(DrummerLevelCatalog.chapter(for: lesson, fallbackNumber: 30).number, chapters[index])
+            XCTAssertFalse(spec.chapterTitle.isEmpty)
+            XCTAssertFalse(spec.stageTitle.isEmpty)
+            XCTAssertFalse(spec.skillTag.isEmpty)
+            XCTAssertFalse(spec.pedagogicalTip.isEmpty)
+        }
+        XCTAssertEqual(DrummerLevelCatalog.specsByID["eighth"]?.stageTitle, "森林音樂會")
+    }
+
+    func testCatalogProvidesSafeFallbackForFutureLessons11Through30() throws {
+        let template = try XCTUnwrap(LessonCatalog.bundled().lessons.first)
+        let data = try JSONEncoder().encode(template)
+        var fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let expectedStyles: [DrummerMusicStyle] = [.forestMarch, .dinoRock, .jungleCarnival, .funkGroove, .forestAdventure]
+        for (number, style) in zip(11...30, Array(repeating: expectedStyles, count: 4).flatMap { $0 }) {
+            fixture["id"] = "future-\(number)"
+            fixture["instruction"] = "保留課程提示 \(number)"
+            let lesson = try JSONDecoder().decode(Lesson.self, from: JSONSerialization.data(withJSONObject: fixture))
+            let spec = DrummerLevelCatalog.spec(for: lesson, fallbackNumber: number)
+            let chapter = DrummerLevelCatalog.chapter(for: lesson, fallbackNumber: number)
+            XCTAssertEqual(spec.lessonID, lesson.id)
+            XCTAssertEqual(spec.lessonNumber, number)
+            XCTAssertEqual(spec.chapterNumber, 3)
+            XCTAssertEqual(spec.chapterTitle, "森林巨星")
+            XCTAssertEqual(spec.stageTitle, "星光大舞台")
+            XCTAssertEqual(chapter.number, spec.chapterNumber)
+            XCTAssertEqual(chapter.title, spec.chapterTitle)
+            XCTAssertEqual(spec.musicStyle, style)
+            XCTAssertFalse(spec.skillTag.isEmpty)
+            XCTAssertEqual(spec.pedagogicalTip, lesson.instruction)
+        }
+        fixture["id"] = "unvalidated"; fixture["instruction"] = " "
+        let invalid = try JSONDecoder().decode(Lesson.self, from: JSONSerialization.data(withJSONObject: fixture))
+        let fallback = DrummerLevelCatalog.spec(for: invalid, fallbackNumber: -1)
+        XCTAssertEqual(fallback.lessonNumber, 1)
+        XCTAssertFalse(fallback.pedagogicalTip.isEmpty)
+    }
+
+    func testAllTenLessonsHaveValidMultiBPMDrummerStemsAndDemoSamples() throws {
+        func assertOutput(_ samples: [Float], count: Int, context: String) {
+            XCTAssertEqual(samples.count, count, context)
+            XCTAssertEqual(samples.first, 0, context)
+            XCTAssertEqual(samples.last, 0, context)
+            XCTAssertTrue(samples.allSatisfy(\.isFinite), context)
+            let peak = samples.reduce(Float.zero) { max($0, abs($1)) }
+            XCTAssertGreaterThan(peak, 0, context)
+            XCTAssertLessThanOrEqual(peak, DrummerBackingTrack.maxPeak, context)
+        }
+        for lesson in try LessonCatalog.bundled().lessons {
+            let spec = DrummerLevelCatalog.spec(for: lesson)
+            let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000, bpm: lesson.bpm, bars: lesson.bars, style: spec.musicStyle))
+            let demo = try XCTUnwrap(DrummerBackingTrack.demoSamples(sampleRate: 48_000, bpm: lesson.bpm, style: spec.musicStyle))
+            let expected = Int((48_000.0 * 60 * Double(lesson.bars * 4) / Double(lesson.bpm)).rounded())
+            let demoExpected = Int((48_000.0 * 60 * 4 / Double(lesson.bpm)).rounded())
+            XCTAssertEqual(band.base.count, expected, lesson.id)
+            XCTAssertEqual(band.stems.count, 4, lesson.id)
+            let validShape = band.stems.count == 4 && band.stems.allSatisfy { $0.count == expected } && band.base.count == expected
+            XCTAssertTrue(validShape, lesson.id)
+            assertOutput(demo, count: demoExpected, context: "\(lesson.id) demo")
+            if validShape {
+                for mask: UInt8 in [0, 0x0F] {
+                    assertOutput(band.mix(mask: mask), count: expected, context: "\(lesson.id) mask \(mask)")
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testFormalDrummerLessonStartsWithRealProgressAndSavesStarsWithoutLockingToLessonThree() async throws {
+        let name = "BeatLabTests.DrummerFormal.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let repository = ProgressRepository(defaults: defaults)
+        let store = PracticeStore(repository: repository), audio = MetronomeAudio()
+        defer { store.cancel(audio: audio); audio.stop() }
+        let lesson = try XCTUnwrap(store.lessons.first { $0.id == "first-beat" })
+        let second = try XCTUnwrap(store.lessons.dropFirst().first)
+        let third = try XCTUnwrap(store.lessons.dropFirst(2).first)
+        XCTAssertTrue(store.unlocked(lesson))
+        XCTAssertFalse(store.unlocked(second))
+        XCTAssertFalse(store.unlocked(third))
+        store.startDrummerLesson(lesson, audio: audio, includeDemo: false)
+        XCTAssertFalse(store.isComparison)
+        XCTAssertEqual(store.presentation, .drummer)
+        for _ in 0..<80 where store.phase == .preparing { try await Task.sleep(nanoseconds: 25_000_000) }
+        XCTAssertEqual(store.phase, .playing)
+        let snapshot = try XCTUnwrap(store.gameSnapshot)
+        for target in snapshot.targets { store.tap(at: target.time, stroke: target.stroke) }
+        for _ in 0..<1200 where store.phase == .playing { try await Task.sleep(nanoseconds: 25_000_000) }
+        XCTAssertEqual(store.phase, .finished)
+        XCTAssertEqual(store.stars, 3)
+        XCTAssertTrue(store.resultSaved)
+        let restored = PracticeStore(repository: repository)
+        XCTAssertEqual(restored.progress.results[lesson.id]?.stars, 3)
+        XCTAssertTrue(restored.unlocked(second))
+        XCTAssertFalse(restored.unlocked(third))
     }
 }

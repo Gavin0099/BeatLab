@@ -152,6 +152,7 @@ struct DrummerHUD: View {
     }
     static let songProgressLabel = "曲目進度"
     let lesson: Lesson
+    var lessonNumber: Int = 3
     let snapshot: RhythmGameSnapshot?
     let elapsed: Double
     let pause: () -> Void
@@ -164,12 +165,13 @@ struct DrummerHUD: View {
                               remaining: progress.currentBarRemaining)
     }
     var body: some View {
+        let spec = DrummerLevelCatalog.spec(for: lesson, fallbackNumber: lessonNumber)
         VStack(spacing: 4) {
             HStack(spacing: 6) {
                 if !textSize.isAccessibilitySize {
-                    Text("森林音樂會").font(.headline.bold()).lineLimit(1)
+                    Text(spec.stageTitle).font(.headline.bold()).lineLimit(1)
                 }
-                Text("第 3 關")
+                Text("第 \(spec.lessonNumber) 關")
                     .font(.caption2.bold()).lineLimit(1).fixedSize()
                     .padding(.horizontal, 6).padding(.vertical, 3)
                     .foregroundStyle(ConcertStageTheme.muted)

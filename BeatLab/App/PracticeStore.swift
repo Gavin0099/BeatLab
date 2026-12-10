@@ -49,8 +49,9 @@ final class PracticeStore: ObservableObject {
     private var pendingProgress: PracticeProgress?
     private weak var feedbackAudio: MetronomeAudio?
     private weak var demoAudio: MetronomeAudio?
-    var demoPlayer: (MetronomeAudio, [Stroke], Int, Int) -> DrummerDemoTiming? = { audio, steps, subdivision, bpm in
-        audio.playDrummerDemo(steps: steps, stepsPerBeat: subdivision, bpm: bpm)
+    lazy var demoPlayer: (MetronomeAudio, [Stroke], Int, Int) -> DrummerDemoTiming? = { [weak self] audio, steps, subdivision, bpm in
+        let style = self?.selected.map { DrummerLevelCatalog.spec(for: $0).musicStyle } ?? .forestMarch
+        return audio.playDrummerDemo(steps: steps, stepsPerBeat: subdivision, bpm: bpm, style: style)
     }
 
     init(repository: ProgressRepository) {
@@ -126,6 +127,17 @@ final class PracticeStore: ObservableObject {
         isEggMission = eggMission && selected.flatMap(IslandLesson.profile) != nil
         begin(audio: audio, bpm: selected!.bpm)
     }
+    func startDrummerLesson(_ lesson: Lesson, audio: MetronomeAudio, includeDemo: Bool = true) {
+        guard canPractice, unlocked(lesson), !needsSaveRetry, !isActive else { return }
+        let adjusted: Lesson
+        do { adjusted = try lesson.atTempo(max(lesson.bpm, practiceBPM)) }
+        catch { notice = "練習速度無法使用。"; return }
+        selected = adjusted; presentation = .drummer
+        isComparison = false; isCalibrating = false; isEggMission = false
+        session = nil; summary = nil; latestHit = nil; pressedStroke = nil; pressSerial = 0
+        if includeDemo { playDemo(adjusted, audio: audio) }
+        else { begin(audio: audio, bpm: adjusted.bpm) }
+    }
     func startComparison(_ lesson: Lesson, presentation: RhythmPresentation, audio: MetronomeAudio) {
         guard canPractice, !isActive, !needsSaveRetry, lessons.dropFirst().prefix(2).contains(where: { $0.id == lesson.id }) else { return }
         guard presentation != .drummer || lesson.id == lessons.dropFirst(2).first?.id else { return }
@@ -147,8 +159,7 @@ final class PracticeStore: ObservableObject {
         audio.stopDrummerFinale()
         generation += 1; task?.cancel(); task = nil
         guard let timing = demoPlayer(audio, lesson.pattern.steps, lesson.pattern.stepsPerBeat, lesson.bpm) else {
-            demo = nil; demoElapsed = 0; demoAudio = nil
-            startComparisonRun(lesson, presentation: .drummer, audio: audio)
+            finishDemo(lesson, audio: audio)
             return
         }
         demo = timing; demoElapsed = Self.now() - timing.start; demoAudio = audio; phase = .demo
@@ -166,7 +177,8 @@ final class PracticeStore: ObservableObject {
     }
     private func finishDemo(_ lesson: Lesson, audio: MetronomeAudio) {
         demoAudio?.stopDrummerDemo(); demo = nil; demoElapsed = 0; demoAudio = nil
-        startComparisonRun(lesson, presentation: .drummer, audio: audio)
+        if isComparison { startComparisonRun(lesson, presentation: .drummer, audio: audio) }
+        else { begin(audio: audio, bpm: lesson.bpm) }
     }
     func replayDrummerDemo(audio: MetronomeAudio) {
         guard phase == .demo, let lesson = selected else { return }
@@ -203,7 +215,11 @@ final class PracticeStore: ObservableObject {
             guard let self, let audio, self.phase == .paused, message != nil else { return }
             self.cancel(audio: audio, message: "音訊已中斷，請重新開始。")
         }
-        audio.start(configuration: configuration, practiceFeedback: !isCalibrating, eggMission: isEggMission && selected.flatMap(IslandLesson.profile) == .first, drummerAccompaniment: presentation == .drummer && !isCalibrating)
+        audio.start(configuration: configuration, practiceFeedback: !isCalibrating,
+                    eggMission: isEggMission && selected.flatMap(IslandLesson.profile) == .first,
+                    drummerAccompaniment: presentation == .drummer && !isCalibrating,
+                    drummerBars: selected?.bars ?? 4,
+                    drummerStyle: selected.map { DrummerLevelCatalog.spec(for: $0).musicStyle } ?? .forestMarch)
         task = Task { [weak self, weak audio] in
             guard let self, let audio else { return }
             let deadline = Self.now() + 2
@@ -335,6 +351,7 @@ final class PracticeStore: ObservableObject {
     private func finish(audio: MetronomeAudio) {
         feedbackAudio = nil
         guard let session else { cancel(audio: audio); return }
+        let selected = self.selected
         let finalDrummerMask: UInt8 = presentation == .drummer && !isCalibrating
             ? DrummerConcertProgress(snapshot: gameSnapshot, elapsed: endTime - epoch).joinedMask : 0
         lastDrummerAudioMask = 0
@@ -354,16 +371,18 @@ final class PracticeStore: ObservableObject {
             stars = selected.stars(session.summary)
             if isComparison {
                 resultSaved = false; needsSaveRetry = false; notice = "比較試玩不保存星星或解鎖。"
-                if finalDrummerMask != 0 { _ = audio.playDrummerFinale(mask: finalDrummerMask) }
-                return
+            } else {
+                var next = progress; next.record(selected, summary: session.summary)
+                resultSaved = save(next)
+                if !resultSaved { pendingProgress = next; needsSaveRetry = true }
+                else { notice = nil }
+                if presentation != .drummer { self.selected = lessons.first { $0.id == selected.id } ?? selected }
             }
-            var next = progress; next.record(selected, summary: session.summary)
-            resultSaved = save(next)
-            if !resultSaved { pendingProgress = next; needsSaveRetry = true }
-            else { notice = nil }
-            self.selected = lessons.first { $0.id == selected.id } ?? selected
         }
-        if finalDrummerMask != 0 { _ = audio.playDrummerFinale(mask: finalDrummerMask) }
+        if finalDrummerMask != 0 {
+            _ = audio.playDrummerFinale(mask: finalDrummerMask, bpm: selected?.bpm ?? 60,
+                                        style: selected.map { DrummerLevelCatalog.spec(for: $0).musicStyle } ?? .forestMarch)
+        }
     }
     private func restoreOptions(_ audio: MetronomeAudio) {
         guard let options = savedOptions else { return }; savedOptions = nil

@@ -1,0 +1,669 @@
+{
+  "status": "PASS",
+  "hardware_chip": "Apple M4",
+  "frames_per_loop": 768000,
+  "sample_rate": 48000,
+  "renders": {
+    "forest_march": {
+      "seconds": 0.15367874999999742,
+      "synth_stats": {
+        "files": {
+          "00_base.wav": {
+            "crest_db": 22.219712823879586,
+            "duration_seconds": 16,
+            "peak": 0.6290206284949597,
+            "rms": 0.04871685534810939
+          },
+          "01_xylophone.wav": {
+            "crest_db": 18.2204308264633,
+            "duration_seconds": 16,
+            "peak": 0.16556909408334042,
+            "rms": 0.020321592163728593
+          },
+          "02_maracas.wav": {
+            "crest_db": 29.212901945237334,
+            "duration_seconds": 16,
+            "peak": 0.0526387783038003,
+            "rms": 0.0018224713254163046
+          },
+          "03_tambourine.wav": {
+            "crest_db": 30.192348950187128,
+            "duration_seconds": 16,
+            "peak": 0.0770242516231526,
+            "rms": 0.0023823745434865175
+          },
+          "04_ukulele.wav": {
+            "crest_db": 19.99333004350084,
+            "duration_seconds": 16,
+            "peak": 0.19164685120963432,
+            "rms": 0.019179407471101303
+          },
+          "coda_4of4.wav": {
+            "crest_db": 21.390286111259353,
+            "duration_seconds": 2,
+            "peak": 0.7233781573790792,
+            "rms": 0.061638361475748804
+          },
+          "mix_4of4.wav": {
+            "crest_db": 21.686377573173417,
+            "duration_seconds": 16,
+            "peak": 0.7095756456320146,
+            "rms": 0.05843591145912409
+          }
+        },
+        "mask_peak_bound": 0.7258619692580321,
+        "render_seconds": 0.14850199222564697,
+        "sample_rate": 48000,
+        "shared_gain": 1
+      }
+    },
+    "dino_rock": {
+      "seconds": 0.24199158400000087,
+      "synth_stats": {
+        "files": {
+          "00_base.wav": {
+            "crest_db": 22.851957134375578,
+            "duration_seconds": 16,
+            "peak": 0.7023744703572075,
+            "rms": 0.050579072469862596
+          },
+          "01_xylophone.wav": {
+            "crest_db": 18.140792133625855,
+            "duration_seconds": 16,
+            "peak": 0.16406986985025337,
+            "rms": 0.020323065969811864
+          },
+          "02_maracas.wav": {
+            "crest_db": 32.072297292704306,
+            "duration_seconds": 16,
+            "peak": 0.05202026700903557,
+            "rms": 0.0012958588897153632
+          },
+          "03_tambourine.wav": {
+            "crest_db": 27.649953236927264,
+            "duration_seconds": 16,
+            "peak": 0.08127366678895455,
+            "rms": 0.003368621314219253
+          },
+          "04_ukulele.wav": {
+            "crest_db": 18.18443229068982,
+            "duration_seconds": 16,
+            "peak": 0.19774233342580314,
+            "rms": 0.024371263212245788
+          },
+          "coda_4of4.wav": {
+            "crest_db": 21.098027646934412,
+            "duration_seconds": 2,
+            "peak": 0.7186525309739988,
+            "rms": 0.06333117957893818
+          },
+          "mix_4of4.wav": {
+            "crest_db": 21.451468133583298,
+            "duration_seconds": 16,
+            "peak": 0.7404321040765898,
+            "rms": 0.06264866691648044
+          }
+        },
+        "mask_peak_bound": 0.7406303067317175,
+        "render_seconds": 0.2339339256286621,
+        "sample_rate": 48000,
+        "shared_gain": 1
+      }
+    },
+    "jungle_carnival": {
+      "seconds": 0.17367550000000165,
+      "synth_stats": {
+        "files": {
+          "00_base.wav": {
+            "crest_db": 24.04743204349771,
+            "duration_seconds": 16,
+            "peak": 0.846637491337643,
+            "rms": 0.05312829688301802
+          },
+          "01_xylophone.wav": {
+            "crest_db": 17.381487374794794,
+            "duration_seconds": 16,
+            "peak": 0.1469765890964013,
+            "rms": 0.0198688987063867
+          },
+          "02_maracas.wav": {
+            "crest_db": 28.02770185519709,
+            "duration_seconds": 16,
+            "peak": 0.056359846427489965,
+            "rms": 0.002236581397005974
+          },
+          "03_tambourine.wav": {
+            "crest_db": 27.813866358005647,
+            "duration_seconds": 16,
+            "peak": 0.08271840200588221,
+            "rms": 0.0033644092475137396
+          },
+          "04_ukulele.wav": {
+            "crest_db": 19.481531885460484,
+            "duration_seconds": 16,
+            "peak": 0.21915946073895426,
+            "rms": 0.023263959272380952
+          },
+          "coda_4of4.wav": {
+            "crest_db": 19.535440949505166,
+            "duration_seconds": 2,
+            "peak": 0.5356328883435324,
+            "rms": 0.05650608100886104
+          },
+          "mix_4of4.wav": {
+            "crest_db": 22.567388533358184,
+            "duration_seconds": 16,
+            "peak": 0.8313509487723775,
+            "rms": 0.061860719945472084
+          }
+        },
+        "mask_peak_bound": 0.8619240339029085,
+        "render_seconds": 0.1670210361480713,
+        "sample_rate": 48000,
+        "shared_gain": 1
+      }
+    }
+  },
+  "rejected_invalid_parameters": [
+    "bpm",
+    "bars",
+    "sample_rate",
+    "beats_per_bar"
+  ],
+  "style_masks": {
+    "forest_march": [
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -26.24668056934604,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -25.559682413048343,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -26.240605796626326,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -25.55479605173861,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -26.23755553345475,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -25.55219224338185,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -26.231493502249922,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -4.027017433288674,
+        "rms_dbfs": -25.54731429746878,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -25.25034473449782,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -24.676752198343532,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -25.245527583368318,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -24.672775734576533,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -25.243088781156903,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -24.670639013873426,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -25.238279667088342,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.9801659760576955,
+        "rms_dbfs": -24.666668140933602,
+        "edge_difference_dbfs": -999.0
+      }
+    ],
+    "dino_rock": [
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.92084686497739,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.165512823231857,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.9182867925332,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.163215237903284,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.90670133229129,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.152998580166518,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.904149582323733,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -3.0687791145944976,
+        "rms_dbfs": -25.15070760408244,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.71298497943414,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.073625804055112,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.71107107614753,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.071860221210237,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.70215331174344,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.06378992727859,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.700244174896277,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -2.610466731351258,
+        "rms_dbfs": -24.0620283377811,
+        "edge_difference_dbfs": -999.0
+      }
+    ],
+    "jungle_carnival": [
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -25.493744783737412,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.912477612786446,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -25.48604781857632,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.90579323649406,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -25.476345129651254,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.895833650059945,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -25.468678912915333,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.88917482244849,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -24.731738269182813,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.19163225642075,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -24.72527813428291,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.185968706734595,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -24.717219843396645,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.177605464491833,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.4462433512886013,
+        "rms_dbfs": -24.7107812526384,
+        "edge_difference_dbfs": -999.0
+      },
+      {
+        "sample_peak_dbfs": -1.6045377749737786,
+        "rms_dbfs": -24.171960165499247,
+        "edge_difference_dbfs": -999.0
+      }
+    ]
+  },
+  "baseline_masks": [
+    {
+      "sample_peak_dbfs": -27.74432893933949,
+      "rms_dbfs": -30.728213251153807,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -22.77277060318747,
+      "rms_dbfs": -28.412491885577502,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -21.828008511488555,
+      "rms_dbfs": -29.654641542710138,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -19.012859293155344,
+      "rms_dbfs": -27.751715723555378,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -22.38373269124191,
+      "rms_dbfs": -29.569527055406787,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -19.358130245994726,
+      "rms_dbfs": -27.69683360062814,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -18.757520250891297,
+      "rms_dbfs": -28.558105428406904,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -16.65552716523585,
+      "rms_dbfs": -27.014179539395666,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -22.04747743468364,
+      "rms_dbfs": -27.908524938116255,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -19.121238688455048,
+      "rms_dbfs": -26.50157148327551,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -18.52239553928416,
+      "rms_dbfs": -27.31440694398687,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -16.492227247025106,
+      "rms_dbfs": -26.064402182516623,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -18.861936461603598,
+      "rms_dbfs": -27.259768519496163,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -16.73492067631759,
+      "rms_dbfs": -26.023518569127123,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -16.3005004792854,
+      "rms_dbfs": -26.637142317205303,
+      "edge_difference_dbfs": -999.0
+    },
+    {
+      "sample_peak_dbfs": -14.671134541045278,
+      "rms_dbfs": -25.54746988449468,
+      "edge_difference_dbfs": -999.0
+    }
+  ],
+  "max_stem_sum_error_lsb": {
+    "forest_march": 2,
+    "dino_rock": 2,
+    "jungle_carnival": 2
+  },
+  "baseline": {
+    "release_commit": "1e73067301162672a532e67ab5f5706240975325",
+    "source_blob": "1700d4295f3af83b5cc00b4b89ff0f860bf56b5b",
+    "working_tree_blob_verified": true,
+    "raw_full_mask_float32_le_sha256": "3726fe49a82e1ac3c2ba898ecfb1d0c5eb582348c22800844174782d9da7fb2f",
+    "helper_result": "baseline bitwise concert agreement, finite masks, invalid rates: PASS",
+    "note": "Compiled from source; not extracted from an iOS binary."
+  },
+  "blind_metrics_in_track_order": [
+    {
+      "sample_peak_dbfs": -1.7000796770174031,
+      "rms_dbfs": -17.99949399923918,
+      "edge_difference_dbfs": -999.0,
+      "true_peak_dbtp": -1.471757182385463,
+      "sha256": "e9a6bb7d1c915348ffe9e1583a8d761c00d9e3a19583655805af1b48f9821d5a"
+    },
+    {
+      "sample_peak_dbfs": -1.7000796770174031,
+      "rms_dbfs": -18.00059816524981,
+      "edge_difference_dbfs": -999.0,
+      "true_peak_dbtp": -1.5401541936532608,
+      "sha256": "d32f787639b8507c545d167122424817ba56ec788870b35f55465ca467d13bf5"
+    },
+    {
+      "sample_peak_dbfs": -1.7000796770174031,
+      "rms_dbfs": -17.999882991964306,
+      "edge_difference_dbfs": -999.0,
+      "true_peak_dbtp": -1.4144817693397338,
+      "sha256": "bee073c82dadf91e1321b11072357ec40cdbb539df9525a44c5abb0a7cd7fe88"
+    },
+    {
+      "sample_peak_dbfs": -7.123672077324475,
+      "rms_dbfs": -18.000000088594764,
+      "edge_difference_dbfs": -999.0,
+      "true_peak_dbtp": -7.091957747968529,
+      "sha256": "882fed142a7fca21e240995c88317d07f1d63523c6bf88dad8b34f505ef215c2"
+    }
+  ],
+  "normalization": {
+    "target_rms_dbfs": -18,
+    "method": "constant gain where sample peak permits; otherwise 3 ms lookahead / 35 ms release gain envelope at -1.7 dBFS sample ceiling",
+    "limited_track_count": 3
+  },
+  "true_peak_method": "4x Blackman-windowed sinc, radius 16, zero-padded boundaries, 1e-12 guard",
+  "independent_validation": {
+    "midi_json_pairs_parsed": 24,
+    "midi_checks": [
+      "type 1",
+      "7 named tracks",
+      "480 PPQN",
+      "tempo and meter",
+      "note on, note off, and velocity agreement with JSON",
+      "exact loop end",
+      "byte-identical regeneration"
+    ],
+    "synth_boundary": {
+      "style": "jungle_carnival",
+      "bars": 8,
+      "bpm": 75,
+      "loop_seconds": 25.6,
+      "coda_seconds": 1.6,
+      "result": "PASS"
+    },
+    "blind_audio_cross_check": {
+      "method": "Core Audio afconvert, 8× (384 kHz), 32-bit float, bats resampler, 4096 zero frames padded at each boundary before upsampling",
+      "intersample_probe": {
+        "sample_peak_dbfs": -3.186,
+        "resampled_peak_dbtp": -0.175
+      },
+      "most_positive_true_peak_dbtp": -1.3886915947773764,
+      "maximum_rms_target_error_db": 0.00059816524981,
+      "maximum_edge_difference_linear": 0,
+      "files_checked": 4,
+      "result": "PASS"
+    },
+    "worktree": {
+      "new_files": 79,
+      "prefix": "music-pack/MUSIC-01/m3_drum_upgrade/",
+      "tracked_diff": "empty",
+      "staged_diff": "empty"
+    }
+  },
+  "response_envelope": {
+    "mode": "VALIDATION",
+    "mode_source": "validation_command",
+    "task": "MUSIC-01M3B + M3C + M3E",
+    "task_authority": "user_request",
+    "scope": [
+      "music-pack/MUSIC-01/m3_drum_upgrade/"
+    ],
+    "done": [
+      "Built the original offline Swift drum-first synth and generated 24 validated MIDI/JSON arrangement pairs.",
+      "Generated 21 rendered WAVs and 4 anonymous equal-RMS blind WAVs with an independently checked true-peak ceiling.",
+      "Verified 64 masks over all frames, including masks rendered directly by the Build 26 source."
+    ],
+    "claim_ceiling": [
+      "Verified offline instrument synthesis, arrangements, and the anonymous 48 kHz PCM listening gate on Apple M4."
+    ],
+    "not_claimed": [
+      "Owner listening preference",
+      "iPhone speaker or child playtest acceptance",
+      "Byte equivalence with audio captured from the shipped iOS binary"
+    ],
+    "evidence_refs": [
+      {
+        "command": "python3 -B music-pack/MUSIC-01/m3_drum_upgrade/compose_drum_first_styles.py",
+        "result": "PASS"
+      },
+      {
+        "command": "python3 -B music-pack/MUSIC-01/m3_drum_upgrade/build_and_verify_m3e.py",
+        "result": "PASS"
+      },
+      {
+        "artifact": "music-pack/MUSIC-01/m3_drum_upgrade/blind_gate/m3e_verification_report.json",
+        "result": "PASS"
+      },
+      {
+        "command": "git status --short",
+        "result": "PASS"
+      },
+      {
+        "artifact": "iPhone and child listening acceptance",
+        "result": "NOT RUN"
+      }
+    ],
+    "risk": [
+      "RMS matching is an electrical level match. Listening preference and iPhone acoustic playback are outside the offline measurement.",
+      "Three tracks required a linked gain envelope during loudness matching.",
+      "PLAN and active-task milestone records unwritten under the explicit file boundary."
+    ],
+    "next_action": "Owner blind-listening selection."
+  },
+  "model_routing": [
+    {
+      "stage": "Swift synthesis",
+      "tier": "T2",
+      "reason": "localized implementation",
+      "requested_model": "gpt-6.1-terra",
+      "requested_effort": "medium",
+      "effective_model": "UNKNOWN",
+      "usage": "UNKNOWN"
+    },
+    {
+      "stage": "MIDI/JSON composition",
+      "tier": "T2",
+      "reason": "localized implementation",
+      "requested_model": "gpt-6.1-terra",
+      "requested_effort": "medium",
+      "effective_model": "UNKNOWN",
+      "usage": "UNKNOWN"
+    },
+    {
+      "stage": "blind gate builder",
+      "tier": "T2",
+      "reason": "localized implementation",
+      "requested_model": "gpt-6.1-terra",
+      "requested_effort": "medium",
+      "effective_model": "UNKNOWN",
+      "usage": "UNKNOWN"
+    }
+  ]
+}

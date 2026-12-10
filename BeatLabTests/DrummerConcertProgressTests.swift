@@ -90,4 +90,30 @@ final class DrummerConcertProgressTests: XCTestCase {
         XCTAssertEqual(below.joinedMask, 0)
     }
 
+    func testEightBarLessonMapsTwoBarsPerFriendAndPreservesSeventyFivePercentRule() throws {
+        let targets = (0..<64).map { TimingTarget(id: $0, time: 104 + Double($0) * 0.5, stroke: .right) }
+        func makeSnapshot(_ ids: [Int]) throws -> RhythmGameSnapshot {
+            var session = try TimingSession(targets: targets, calibrationOffset: 0)
+            for id in ids { session.tap(at: targets[id].time) }
+            return RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100,
+                                      duration: 36.18, alignment: 0, bpm: 60, subdivisions: 2)
+        }
+        let twelve = try makeSnapshot(Array(0..<12))
+        let eight = try makeSnapshot(Array(0..<8))
+        let afterFirstBar = DrummerConcertProgress(snapshot: eight, elapsed: 8.1)
+        XCTAssertEqual(afterFirstBar.currentBarIndex, 0)
+        XCTAssertEqual(afterFirstBar.currentBarAccepted, 8)
+        XCTAssertEqual(afterFirstBar.currentBarRequired, 12)
+        XCTAssertEqual(afterFirstBar.joinedMask, 0)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: twelve, elapsed: 11.68).joinedMask, 0)
+        XCTAssertEqual(DrummerConcertProgress(snapshot: twelve, elapsed: 11.681).joinedMask, 0b0001)
+        let eleven = try makeSnapshot(Array(0..<11))
+        XCTAssertEqual(DrummerConcertProgress(snapshot: eleven, elapsed: 11.681).joinedMask, 0)
+        let sparse = try makeSnapshot(Array(16..<28) + Array(48..<60))
+        let result = DrummerConcertProgress(snapshot: sparse, elapsed: 36)
+        XCTAssertEqual(result.joinedBars, [1, 3])
+        XCTAssertEqual(result.joinedMask, 0b1010)
+        XCTAssertEqual(result.lastJoinedBar, 3)
+    }
+
 }

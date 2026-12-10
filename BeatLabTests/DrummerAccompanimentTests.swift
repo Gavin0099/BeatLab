@@ -8,7 +8,9 @@ final class DrummerAccompanimentTests: XCTestCase {
     func testSynthesisIsDeterministicBoundedAndAudible() throws {
         for rate in [44_100.0, 48_000.0] {
             for bars in [1, 4] {
-                let make: (Double) -> [Float]? = bars == 1 ? DrummerBackingTrack.demoSamples : DrummerBackingTrack.concertSamples
+                let make: (Double) -> [Float]? = { rate in
+                    bars == 1 ? DrummerBackingTrack.demoSamples(sampleRate: rate) : DrummerBackingTrack.concertSamples(sampleRate: rate)
+                }
                 let samples = try XCTUnwrap(make(rate))
                 XCTAssertEqual(samples.map(\.bitPattern), try XCTUnwrap(make(rate)).map(\.bitPattern))
                 XCTAssertEqual(samples.count, Int(rate) * 4 * bars)
@@ -68,7 +70,8 @@ final class DrummerAccompanimentTests: XCTestCase {
         audio.start(configuration: config, practiceFeedback: false, drummerAccompaniment: true)
         XCTAssertFalse(audio.drummerAccompanimentAvailable)
         audio.stop()
-        audio.start(configuration: .defaultValue, practiceFeedback: true, drummerAccompaniment: true)
+        let incompatible = try MetronomeConfiguration(tempo: Tempo(bpm: 80), timeSignature: .threeFour, subdivision: .quarter, accentEnabled: true)
+        audio.start(configuration: incompatible, practiceFeedback: true, drummerAccompaniment: true)
         XCTAssertFalse(audio.drummerAccompanimentAvailable)
         audio.stop()
         audio.start(configuration: config, practiceFeedback: true)
@@ -156,6 +159,71 @@ final class DrummerAccompanimentTests: XCTestCase {
         audio.stopDrummerFinale()
         audio.setGap(1); audio.start(configuration: config, practiceFeedback: true, drummerAccompaniment: true)
         XCTAssertFalse(audio.drummerDynamicStemsAvailable)
+    }
+
+    func testVariableTempoMixerBoundaryAndResume() throws {
+        let rate: UInt32 = 44_100
+        for (bpm, startFrame, eighth) in [(65, 162_831, 20_354), (75, 141_120, 17_640)] {
+            let settings = BLSettings(bpm: Int32(bpm), meter: 2, subdivision: 0, accent: 1, beatPattern: 0, timbre: 0)
+            let original = try XCTUnwrap(RenderKernel(rate: rate, settings: settings))
+            let continuous = try XCTUnwrap(RenderKernel(rate: rate, settings: settings))
+            let stems = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: Double(rate), bpm: bpm, style: .dinoRock))
+            let a = DrummerStemMixer(stems: stems, startFrame: Int64(startFrame), gain: 1, bpm: bpm)
+            let b = DrummerStemMixer(stems: stems, startFrame: Int64(startFrame), gain: 1, bpm: bpm)
+            XCTAssertEqual(a.boundaryFrames, Int64(eighth))
+            func render(_ kernel: RenderKernel, mixer: DrummerStemMixer?, count: Int) -> [Float] {
+                var output = [Float](repeating: 0, count: count)
+                output.withUnsafeMutableBufferPointer {
+                    BLDSPRender(kernel.pointer, $0.baseAddress!, UInt32(count), 100)
+                    var clock = BLClock()
+                    XCTAssertTrue(BLDSPReadClock(kernel.pointer, &clock))
+                    mixer?.mix(into: $0.baseAddress!, startFrame: clock.renderStartFrame, count: UInt32(count))
+                }
+                return output
+            }
+            let prefix = render(original, mixer: a, count: startFrame + eighth - 257)
+            XCTAssertEqual(prefix, render(continuous, mixer: b, count: prefix.count))
+            a.setMask(2); b.setMask(2)
+            let beforePause = render(original, mixer: a, count: 769)
+            XCTAssertEqual(beforePause, render(continuous, mixer: b, count: beforePause.count))
+            let countIn = try XCTUnwrap(RenderKernel(rate: rate, settings: settings))
+            let referenceCountIn = try XCTUnwrap(RenderKernel(rate: rate, settings: settings))
+            let bridge = PracticeResumeBridge(original: original, countIn: countIn, frames: UInt32(startFrame), rate: Double(rate), stemMixer: a)
+            let tail = 4096
+            var resumed = [Float](repeating: 0, count: startFrame + tail)
+            resumed.withUnsafeMutableBufferPointer { bridge.render($0.baseAddress!, count: UInt32($0.count), host: 10_000_000_000) }
+            XCTAssertEqual(Array(resumed.prefix(startFrame)), render(referenceCountIn, mixer: nil, count: startFrame))
+            XCTAssertEqual(Array(resumed.suffix(tail)), render(continuous, mixer: b, count: tail))
+
+            let mixer = DrummerStemMixer(stems: stems, startFrame: Int64(startFrame), gain: 1, bpm: bpm)
+            mixer.setMask(1)
+            var initial = [Float](repeating: 0, count: eighth - 1)
+            initial.withUnsafeMutableBufferPointer { mixer.mix(into: $0.baseAddress!, startFrame: Int64(startFrame), count: UInt32($0.count)) }
+            mixer.setMask(2)
+            var boundary = [Float](repeating: 0, count: 400)
+            boundary.withUnsafeMutableBufferPointer { mixer.mix(into: $0.baseAddress!, startFrame: Int64(startFrame + eighth - 1), count: UInt32($0.count)) }
+            XCTAssertEqual(boundary[0], stems.base[eighth - 1] + stems.stems[0][eighth - 1], accuracy: 0.00001)
+            let rampFrames = Float((Double(rate) * 0.025).rounded())
+            for i in 1..<boundary.count {
+                let gain = min(1, Float(i) / rampFrames)
+                let offset = eighth - 1 + i
+                let expected = stems.base[offset] + (1 - gain) * stems.stems[0][offset] + gain * stems.stems[1][offset]
+                XCTAssertEqual(boundary[i], expected, accuracy: 0.00001)
+            }
+        }
+    }
+
+    func testTempoChangeDisablesActiveAccompaniment() throws {
+        let audio = MetronomeAudio(); defer { audio.stop() }
+        let initial = try MetronomeConfiguration(tempo: Tempo(bpm: 65), timeSignature: .fourFour, subdivision: .quarter, accentEnabled: true)
+        let changed = try MetronomeConfiguration(tempo: Tempo(bpm: 75), timeSignature: .fourFour, subdivision: .quarter, accentEnabled: true)
+        audio.start(configuration: initial, practiceFeedback: true, drummerAccompaniment: true, drummerBars: 8, drummerStyle: .dinoRock)
+        XCTAssertTrue(audio.drummerDynamicStemsAvailable)
+        audio.request(initial)
+        XCTAssertTrue(audio.drummerDynamicStemsAvailable)
+        audio.request(changed)
+        XCTAssertFalse(audio.drummerDynamicStemsAvailable)
+        XCTAssertFalse(audio.drummerAccompanimentAvailable)
     }
 
 }

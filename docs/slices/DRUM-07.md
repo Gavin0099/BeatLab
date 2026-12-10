@@ -38,4 +38,22 @@
 - **0 diff 保護範圍**：`Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Resources/**`、`BeatLab/Assets.xcassets/**`、`ai-governance-framework/**`、`AGENTS.base.md`。
 - **禁止事項**：不另建第二節拍時鐘、不把微時序偏移導入判分目標網格、不將 GPL 或未審核第三方音色打包進 iOS App、不啟動付費 API、未經 Owner 授權不上傳 Build 27 TestFlight、不提前開啟 `DRUM-07E1～K` 或 `MUSIC-01M4～M8`。
 
-Status：IN_PROGRESS（DRUM-07A 凍結中，準備五路平行 Codex 派工）
+## Phase 1（`DRUM-07A～D`）＋ Phase 2（`MUSIC-01M3A～M3E`）整合驗證結果（2026-12-10）
+
+- **Phase 1 共用多關卡基礎（`DRUM-07A` `ffecb94` ＋ `07B`／`07C`／`07D` 三路平行 Codex 零衝突整併）**：
+  - `DRUM-07C`（L2）：`DrummerBackingTrack`、`DrummerStemMixer` 與 `MetronomeAudio` 已解除 60 BPM／4 小節硬上限，支援 30–240 BPM（實測 60／65／70／75 BPM）、4／8 小節與 5 種獨立調性之鼓樂風格（`.forestMarch` C 大調、`.dinoRock` G 大調、`.jungleCarnival` F 大調、`.funkGroove` D 大調、`.forestAdventure` A 大調），全部 16 組遮罩嚴格線性疊加且峰值 `<= 0.19` 零削峰，嚴格複用單一 `BLDSP` sample clock（零第二時鐘）。
+  - `DRUM-07B`（L1）：`DrummerConcertProgress` 支援任意小節數映射 4 位夥伴（4 小節與 8 小節實測通過，75% ceil 規則不變）；`PracticeStore` 新增 `startDrummerLesson(_:audio:includeDemo:)` 讓正式 01～10 關皆可於共用恐龍舞台進行真實星星／解鎖／存檔；`DrummerHUD` 動態呈現各關卡編號與舞台名稱。
+  - `DRUM-07D`（L1）：`DrummerLevelCatalog` 完成全部 10 關資料驅動映射（三章節、曲風、技巧標籤、教學提示）與 11～30 關安全 fallback，並新增 `DrummerScalableFoundationTests`。
+- **Phase 2 外部研究與新版以鼓為核心盲聽 Gate（`MUSIC-01M3A～M3E` 兩路平行 Codex 零衝突整併）**：
+  - `M3A + M3D`：`music-pack/MUSIC-01/m3_drum_upgrade/repo_skill_evaluation_matrix.md`（10 項外部 Repo／Skill 授權與 App Store 風險矩陣）、`real_drummer_groove_analysis.md`（鼓為核心頻段分工、力度表與「微時序只限伴奏、判分目標嚴格定量網格」邊界）、`drum_rudiments_curriculum_map.json`（1～30 關七章節教學路線）。
+  - `M3B + M3C + M3E`：原創零第三方樣本物理建模引擎 `DrumFirstSynth.swift`（Apple M4 渲染單首 16s 5 分軌約 `0.15 s`）、3 首原創以鼓為核心風格（`forest_march`、`dino_rock`、`jungle_carnival`）4 小節與 8 小節 MIDI＋multi-BPM 變體，以及與 **Build 26 實機伴奏基準** 等響度對齊（`-18.00 dBFS RMS`、全 16 組遮罩零削峰、循環接點零跳動）之匿名四軌盲聽包 `music-pack/MUSIC-01/m3_drum_upgrade/blind_gate/M3E_Track_01..04.wav`（`m3e_verification_report.json` **`PASS`**，解答密封於 `SEALED_ANSWER_KEY.json`）。
+- **全套自動化回歸（`TestResults/DRUM-07-P1/`）**：
+  - `BeatLabCore`（`swift test`）：**59 / 59 PASS**
+  - 全套無負載 `BeatLabTests`：**213 / 213 PASS**（0 failures，涵蓋 `DrummerScalableFoundationTests` 4/4、`DrummerStemMixTests` 7/7、`DrummerAccompanimentTests` 8/8、`DrummerConcertProgressTests` 8/8 與全部既有回歸）
+  - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**
+  - 受保護路徑稽核（`Sources/`、`BeatLab/Resources/`、`BeatLab/Assets.xcassets/`、`ai-governance-framework/`、`AGENTS.base.md`）：**0 diff**。
+- **嚴格停於 Owner Gate（HOLD）**：
+  - `MUSIC-01M3E` 人工盲聽選曲（待 Owner 於 Issue #7 試聽 `M3E_Track_01..04` 後決策）
+  - `DRUM-07E1～K`、`MUSIC-01M4～M8`、Build 27 TestFlight 上傳皆維持 **HOLD**（尚未啟用正式十關 UI 切換，待 Owner 指示）。
+
+Status：AWAITING_OWNER_M3E_BLIND_GATE_AND_PHASE1_REVIEW（Phase 1 DRUM-07A–D 工程全綠 59+213+3 PASS、Phase 2 MUSIC-01M3A–E 完成並產出新版鼓樂盲聽包；M4–M8 與 DRUM-07E1–K 維持 HOLD）

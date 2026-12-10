@@ -40,7 +40,9 @@ struct PracticeComparisonView: View {
             if let lesson = practice.selected {
                 VStack(spacing: practice.presentation == .drummer ? 6 : 10) {
                     if practice.presentation == .drummer {
-                        DrummerHUD(lesson: lesson, snapshot: practice.gameSnapshot, elapsed: practice.elapsed,
+                        DrummerHUD(lesson: lesson,
+                                   lessonNumber: (practice.lessons.firstIndex { $0.id == lesson.id } ?? 2) + 1,
+                                   snapshot: practice.gameSnapshot, elapsed: practice.elapsed,
                                    pause: { practice.pause(audio: audio) }, exit: exit)
                             .padding(.horizontal, 12)
                     } else {
@@ -206,6 +208,7 @@ struct PracticeComparisonView: View {
         guard let lesson = practice.selected else { return }
         let comparison = practice.isComparison, variant = practice.presentation
         practice.cancel(audio: audio)
+        if !comparison, variant == .drummer { practice.startDrummerLesson(lesson, audio: audio, includeDemo: false); return }
         if comparison, variant == .drummer { practice.startComparison(lesson, presentation: .drummer, audio: audio); return }
         #if DEBUG
         if comparison { practice.startComparison(lesson, presentation: variant, audio: audio); return }

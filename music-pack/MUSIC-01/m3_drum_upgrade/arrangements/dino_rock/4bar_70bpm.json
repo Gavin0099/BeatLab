@@ -1,0 +1,1160 @@
+{
+  "style_id": "dino_rock",
+  "title_zh": "恐龍搖滾",
+  "key": "G major",
+  "seed": 4281,
+  "bpm": 70,
+  "bars": 4,
+  "sample_rate": 48000,
+  "beats_per_bar": 4,
+  "events": [
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 0,
+      "duration_beats": 0.4,
+      "midi_note": 43,
+      "velocity": 88,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 0.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 0,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 0.0,
+      "duration_beats": 0.45,
+      "midi_note": 55,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 0.0125,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 0.025,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 0.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 0.5,
+      "duration_beats": 0.22,
+      "midi_note": 67,
+      "velocity": 84,
+      "articulation": "accent"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 1.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 1,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 1,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 1,
+      "duration_beats": 0.22,
+      "midi_note": 70,
+      "velocity": 84,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 1.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 1.5,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 68,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 1.5,
+      "duration_beats": 0.22,
+      "midi_note": 71,
+      "velocity": 84,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 1.5125,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 65,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 1.525,
+      "duration_beats": 0.45,
+      "midi_note": 55,
+      "velocity": 62,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 2.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 2.5,
+      "duration_beats": 0.4,
+      "midi_note": 50,
+      "velocity": 75,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 2.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 2.5,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 86,
+      "articulation": "normal"
+    },
+    {
+      "role": "maracas",
+      "instrument": "maracas",
+      "beat": 2.5,
+      "duration_beats": 0.12,
+      "midi_note": 70,
+      "velocity": 59,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 2.5,
+      "duration_beats": 0.45,
+      "midi_note": 55,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 2.5125,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 2.525,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 3.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 3,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 3,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 3.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 4,
+      "duration_beats": 0.4,
+      "midi_note": 48,
+      "velocity": 88,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 4.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 4,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 4.0,
+      "duration_beats": 0.45,
+      "midi_note": 60,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 4.0125,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 4.025,
+      "duration_beats": 0.45,
+      "midi_note": 72,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 4.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 5.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 5,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 5,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 5.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 5.5,
+      "duration_beats": 0.45,
+      "midi_note": 72,
+      "velocity": 68,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 5.5125,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 65,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 5.525,
+      "duration_beats": 0.45,
+      "midi_note": 60,
+      "velocity": 62,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 6.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 6,
+      "duration_beats": 0.22,
+      "midi_note": 71,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 6.5,
+      "duration_beats": 0.4,
+      "midi_note": 55,
+      "velocity": 75,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 6.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 6.5,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 86,
+      "articulation": "normal"
+    },
+    {
+      "role": "maracas",
+      "instrument": "maracas",
+      "beat": 6.5,
+      "duration_beats": 0.12,
+      "midi_note": 70,
+      "velocity": 59,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 6.5,
+      "duration_beats": 0.45,
+      "midi_note": 60,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 6.5,
+      "duration_beats": 0.22,
+      "midi_note": 67,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 6.5125,
+      "duration_beats": 0.45,
+      "midi_note": 67,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 6.525,
+      "duration_beats": 0.45,
+      "midi_note": 72,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 7.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 7,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 7,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 7,
+      "duration_beats": 0.22,
+      "midi_note": 69,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 7.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 8,
+      "duration_beats": 0.4,
+      "midi_note": 45,
+      "velocity": 88,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 8.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 8,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 8.0,
+      "duration_beats": 0.45,
+      "midi_note": 57,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 8.0125,
+      "duration_beats": 0.45,
+      "midi_note": 64,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 8.025,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 8.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 8.5,
+      "duration_beats": 0.22,
+      "midi_note": 71,
+      "velocity": 84,
+      "articulation": "accent"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 9.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 9,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 9,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 9,
+      "duration_beats": 0.22,
+      "midi_note": 67,
+      "velocity": 84,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 9.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 9.5,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 68,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 9.5,
+      "duration_beats": 0.22,
+      "midi_note": 69,
+      "velocity": 84,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 9.5125,
+      "duration_beats": 0.45,
+      "midi_note": 64,
+      "velocity": 65,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 9.525,
+      "duration_beats": 0.45,
+      "midi_note": 57,
+      "velocity": 62,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 10.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 10.5,
+      "duration_beats": 0.4,
+      "midi_note": 52,
+      "velocity": 75,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 10.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 10.5,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 86,
+      "articulation": "normal"
+    },
+    {
+      "role": "maracas",
+      "instrument": "maracas",
+      "beat": 10.5,
+      "duration_beats": 0.12,
+      "midi_note": 70,
+      "velocity": 59,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 10.5,
+      "duration_beats": 0.45,
+      "midi_note": 57,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 10.5125,
+      "duration_beats": 0.45,
+      "midi_note": 64,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 10.525,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 11.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 11,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 11,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 11.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 12,
+      "duration_beats": 0.4,
+      "midi_note": 50,
+      "velocity": 88,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 12.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 12,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 12.0,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 12.0125,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 12.025,
+      "duration_beats": 0.45,
+      "midi_note": 74,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 12.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 13.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 13,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 13,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 13.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 13.5,
+      "duration_beats": 0.45,
+      "midi_note": 74,
+      "velocity": 68,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 13.5125,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 65,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 13.525,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 62,
+      "articulation": "strum_up"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 14,
+      "duration_beats": 0.4,
+      "midi_note": 57,
+      "velocity": 75,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 14.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 14,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 86,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 14,
+      "duration_beats": 0.22,
+      "midi_note": 67,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "bass",
+      "beat": 14.5,
+      "duration_beats": 0.4,
+      "midi_note": 50,
+      "velocity": 75,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 14.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "kick",
+      "beat": 14.5,
+      "duration_beats": 0.18,
+      "midi_note": 36,
+      "velocity": 86,
+      "articulation": "normal"
+    },
+    {
+      "role": "maracas",
+      "instrument": "maracas",
+      "beat": 14.5,
+      "duration_beats": 0.12,
+      "midi_note": 70,
+      "velocity": 59,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 14.5,
+      "duration_beats": 0.45,
+      "midi_note": 62,
+      "velocity": 68,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 14.5,
+      "duration_beats": 0.22,
+      "midi_note": 69,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 14.5125,
+      "duration_beats": 0.45,
+      "midi_note": 69,
+      "velocity": 65,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "ukulele",
+      "instrument": "ukulele",
+      "beat": 14.525,
+      "duration_beats": 0.45,
+      "midi_note": 74,
+      "velocity": 62,
+      "articulation": "strum_down"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 15.0,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 64,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "snare",
+      "beat": 15,
+      "duration_beats": 0.14,
+      "midi_note": 38,
+      "velocity": 100,
+      "articulation": "accent"
+    },
+    {
+      "role": "tambourine",
+      "instrument": "tambourine",
+      "beat": 15,
+      "duration_beats": 0.12,
+      "midi_note": 54,
+      "velocity": 68,
+      "articulation": "normal"
+    },
+    {
+      "role": "xylophone",
+      "instrument": "xylophone",
+      "beat": 15.25,
+      "duration_beats": 0.22,
+      "midi_note": 67,
+      "velocity": 77,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "closed_hat",
+      "beat": 15.5,
+      "duration_beats": 0.1,
+      "midi_note": 42,
+      "velocity": 50,
+      "articulation": "normal"
+    },
+    {
+      "role": "base",
+      "instrument": "open_hat",
+      "beat": 15.5,
+      "duration_beats": 0.18,
+      "midi_note": 46,
+      "velocity": 55,
+      "articulation": "normal"
+    }
+  ],
+  "coda": {
+    "beats": 2,
+    "events": [
+      {
+        "role": "base",
+        "instrument": "kick",
+        "beat": 0,
+        "duration_beats": 0.18,
+        "midi_note": 36,
+        "velocity": 100,
+        "articulation": "accent"
+      },
+      {
+        "role": "base",
+        "instrument": "bass",
+        "beat": 0,
+        "duration_beats": 1.5,
+        "midi_note": 55,
+        "velocity": 88,
+        "articulation": "normal"
+      },
+      {
+        "role": "xylophone",
+        "instrument": "xylophone",
+        "beat": 0.5,
+        "duration_beats": 1.25,
+        "midi_note": 67,
+        "velocity": 92,
+        "articulation": "accent"
+      },
+      {
+        "role": "tambourine",
+        "instrument": "tambourine",
+        "beat": 0,
+        "duration_beats": 0.2,
+        "midi_note": 54,
+        "velocity": 72,
+        "articulation": "normal"
+      },
+      {
+        "role": "maracas",
+        "instrument": "maracas",
+        "beat": 0.5,
+        "duration_beats": 0.12,
+        "midi_note": 70,
+        "velocity": 60,
+        "articulation": "normal"
+      },
+      {
+        "role": "ukulele",
+        "instrument": "ukulele",
+        "beat": 0.0,
+        "duration_beats": 1.5,
+        "midi_note": 55,
+        "velocity": 75,
+        "articulation": "strum_down"
+      },
+      {
+        "role": "ukulele",
+        "instrument": "ukulele",
+        "beat": 0.0125,
+        "duration_beats": 1.5,
+        "midi_note": 62,
+        "velocity": 72,
+        "articulation": "strum_down"
+      },
+      {
+        "role": "ukulele",
+        "instrument": "ukulele",
+        "beat": 0.025,
+        "duration_beats": 1.5,
+        "midi_note": 67,
+        "velocity": 69,
+        "articulation": "strum_down"
+      }
+    ]
+  }
+}

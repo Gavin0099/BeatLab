@@ -36,10 +36,10 @@ final class DrummerStemMixer: @unchecked Sendable {
     private var committedMask: UInt8 = 0
     private var stemGains: (Float, Float, Float, Float) = (0, 0, 0, 0)
 
-    init(stems: DrummerBandStems, startFrame: Int64, gain: Float) {
+    init(stems: DrummerBandStems, startFrame: Int64, gain: Float, bpm: Int = 60) {
         frameCount = stems.base.count
         self.startFrame = startFrame
-        boundaryFrames = max(1, Int64((stems.sampleRate * 0.5).rounded()))
+        boundaryFrames = max(1, Int64((30.0 / Double(max(30, min(240, bpm))) * stems.sampleRate).rounded()))
         rampFrames = max(1, Float((stems.sampleRate * 0.025).rounded()))
         let initialGain = gain.isFinite ? min(1, max(0, gain)) : 0
         requestedGain = initialGain; cachedGain = initialGain
@@ -249,6 +249,7 @@ final class MetronomeAudio: ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var latencyEstimate: Double = 0
     private var drummerStemMixer: DrummerStemMixer?
+    private var drummerStemBPM: Int?
     private(set) var drummerDynamicStemsAvailable = false
     private(set) var drummerBandMask: UInt8 = 0
     private var finaleEngine: AVAudioEngine?
@@ -284,7 +285,7 @@ final class MetronomeAudio: ObservableObject {
     private(set) var practiceGrooveAvailable = false
     private(set) var drummerAccompanimentAvailable = false
 
-    func start(configuration: MetronomeConfiguration, practiceFeedback: Bool = false, eggMission: Bool = false, drummerAccompaniment: Bool = false) {
+    func start(configuration: MetronomeConfiguration, practiceFeedback: Bool = false, eggMission: Bool = false, drummerAccompaniment: Bool = false, drummerBars: Int = 4, drummerStyle: DrummerMusicStyle = .forestMarch) {
         guard !isPlaying else { return }
         stop()
         let session = AVAudioSession.sharedInstance()
@@ -306,15 +307,19 @@ final class MetronomeAudio: ObservableObject {
             kernel = owner
             practicePlaybackKernel = practiceFeedback ? owner : nil
             if drummerAccompaniment, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
-               configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
+               (30...240).contains(configuration.tempo.bpm), configuration.timeSignature == .fourFour,
                configuration.subdivision == .quarter {
-                if let stems = DrummerBackingTrack.bandStems(sampleRate: sampleRate) {
-                    drummerStemMixer = DrummerStemMixer(stems: stems, startFrame: Int64(sampleRate) * 4, gain: volume)
+                let bpm = configuration.tempo.bpm
+                let bars = max(1, min(16, drummerBars))
+                let countInFrames = Int64((4.0 * 60.0 / Double(bpm) * sampleRate).rounded())
+                if let stems = DrummerBackingTrack.bandStems(
+                    sampleRate: sampleRate, bpm: bpm, bars: bars, style: drummerStyle
+                ) {
+                    drummerStemMixer = DrummerStemMixer(
+                        stems: stems, startFrame: countInFrames, gain: volume, bpm: bpm
+                    )
+                    drummerStemBPM = bpm
                     drummerAccompanimentAvailable = true; drummerDynamicStemsAvailable = true
-                } else if let samples = DrummerBackingTrack.concertSamples(sampleRate: sampleRate) {
-                    drummerAccompanimentAvailable = samples.withUnsafeBufferPointer {
-                        BLDSPSetPracticeBed(owner.pointer, $0.baseAddress, UInt32($0.count), UInt32(sampleRate) * 4)
-                    }
                 }
             } else if !drummerAccompaniment, eggMission, practiceFeedback, sound == .click, gapBars == 0, ladderBars == 0,
                configuration.tempo.bpm == 60, configuration.timeSignature == .fourFour,
@@ -381,7 +386,7 @@ final class MetronomeAudio: ObservableObject {
         kernel = nil; practicePlaybackKernel = nil; pausedKernel = nil
         practiceGrooveAvailable = false
         drummerAccompanimentAvailable = false
-        drummerStemMixer = nil; drummerBandMask = 0; drummerDynamicStemsAvailable = false
+        drummerStemMixer = nil; drummerStemBPM = nil; drummerBandMask = 0; drummerDynamicStemsAvailable = false
         isPlaying = false
         status = reason
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -427,8 +432,8 @@ final class MetronomeAudio: ObservableObject {
     }
 
     func request(_ configuration: MetronomeConfiguration) {
-        if configuration.tempo.bpm != 60 || configuration.timeSignature != .fourFour || configuration.subdivision != .quarter {
-            drummerStemMixer?.setGain(0); drummerStemMixer = nil
+        if let bpm = drummerStemBPM, configuration.tempo.bpm != bpm || configuration.timeSignature != .fourFour || configuration.subdivision != .quarter {
+            drummerStemMixer?.setGain(0); drummerStemMixer = nil; drummerStemBPM = nil
             drummerDynamicStemsAvailable = false; drummerAccompanimentAvailable = false
         }
         var settings = Self.settings(configuration)
@@ -561,9 +566,9 @@ final class MetronomeAudio: ObservableObject {
         return DemoSchedule(stepDuration: duration, drums: drums, clicks: clicks)
     }
 
-    func playDrummerDemo(steps: [Stroke], stepsPerBeat: Int, bpm: Int) -> DrummerDemoTiming? {
+    func playDrummerDemo(steps: [Stroke], stepsPerBeat: Int, bpm: Int, style: DrummerMusicStyle = .forestMarch) -> DrummerDemoTiming? {
         // Do not interrupt an active judged transport.
-        guard !isPlaying, pausedKernel == nil,
+        guard !isPlaying, pausedKernel == nil, (30...240).contains(bpm),
               Self.demoSchedule(steps: steps, stepsPerBeat: stepsPerBeat, bpm: bpm, sampleRate: 48_000) != nil else { return nil }
         stopDrummerDemo(); stopDrummerFinale()
         let session = AVAudioSession.sharedInstance()
@@ -581,7 +586,7 @@ final class MetronomeAudio: ObservableObject {
             let drums = AVAudioPlayerNode(), pulse = AVAudioPlayerNode()
             demoEngine = graph
             demoNodes = [drums, pulse]
-            if bpm == 60, let samples = DrummerBackingTrack.demoSamples(sampleRate: rate),
+            if let samples = DrummerBackingTrack.demoSamples(sampleRate: rate, bpm: bpm, style: style),
                let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
                let channel = buffer.floatChannelData?.pointee {
                 buffer.frameLength = AVAudioFrameCount(samples.count)
@@ -624,15 +629,15 @@ final class MetronomeAudio: ObservableObject {
     }
 
     @discardableResult
-    func playDrummerFinale(mask: UInt8) -> Bool {
-        guard !isPlaying, pausedKernel == nil, mask & 0x0f != 0, volume > 0 else { return false }
+    func playDrummerFinale(mask: UInt8, bpm: Int = 60, style: DrummerMusicStyle = .forestMarch) -> Bool {
+        guard !isPlaying, pausedKernel == nil, (30...240).contains(bpm), mask & 0x0f != 0, volume > 0 else { return false }
         stopDrummerFinale()
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
             let rate = session.sampleRate
-            guard let stems = DrummerBackingTrack.bandStems(sampleRate: rate),
+            guard let stems = DrummerBackingTrack.bandStems(sampleRate: rate, bpm: bpm, bars: 4, style: style),
                   let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else { throw AudioFailure.unsupportedRoute }
             let samples = stems.mixCoda(mask: mask & 0x0f)
             guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),

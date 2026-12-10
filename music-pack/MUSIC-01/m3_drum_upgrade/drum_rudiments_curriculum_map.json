@@ -1,0 +1,526 @@
+{
+  "schema_version": "proposal-1",
+  "runtime_use": false,
+  "source": "Sources/BeatLabCore/Resources/lessons.json",
+  "assignment_note": "Skills are derived from source patterns for 01–10 and proposed for 11–30. Every music_style assignment is proposed; the source has no skill or music_style fields. forest_adventure is the existing raw value for Dino Adventure. swing_jazz is a future accompaniment concept, not a catalog case. orderedSpecs is empty and fallback is forest_march.",
+  "roadmap_dependencies": "The current chart repeats one bar and accepts 1, 2, 3, or 4 steps per beat. Some drills can be practiced in isolation now. The full Levels 11–30 sequence is planned for DRUM-07I and uses distinct bar sequences, response sections, and swing listening or grid exercises. Any player swing exercise uses an approved deterministic quantized grid. The 54–62% expressive swing ratio belongs to accompaniment.",
+  "two_pad_limits": "TimingSession currently receives tap timestamps and compares them with the target grid. The pads prompt left and right choices, and current scoring reports timing, misses and extras. Pad identity would require a separate check. Two touch pads cannot verify physical hands, stick force, acoustic accents, rebound, flams, buzz rolls, or full-kit coordination.",
+  "pedagogy_reference": "https://pas.org/rudiments/",
+  "pedagogy_note": "Roadmap exercises were independently authored using rudiment concepts. The source notation and recordings stay outside the curriculum.",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Pulse",
+      "levels": [
+        {
+          "level": "01",
+          "id": "first-beat",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 1,
+          "steps": [
+            "R",
+            "R",
+            "R",
+            "R"
+          ],
+          "skill": "Steady quarter-note right-pad pulse",
+          "music_style": "forest_march",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "跟著大拍，用右手點螢幕。",
+          "mobile_2pad_feasibility": "Follow a steady pulse in time; right-pad choice is prompted, not scored."
+        },
+        {
+          "level": "02",
+          "id": "quarter-hands",
+          "bpm": 65,
+          "bars": 4,
+          "stepsPerBeat": 1,
+          "steps": [
+            "R",
+            "L",
+            "R",
+            "L"
+          ],
+          "skill": "Alternating pads on quarter notes",
+          "music_style": "forest_march",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "大拍交替右手、左手。",
+          "mobile_2pad_feasibility": "Time alternating taps on the beat; pad alternation is not scored."
+        },
+        {
+          "level": "03",
+          "id": "eighth",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "steps": [
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R"
+          ],
+          "skill": "Even right-pad eighth notes",
+          "music_style": "forest_march",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "聽到 1 & 2 &，每個格子都打一聲。",
+          "mobile_2pad_feasibility": "Space two taps evenly per beat; the right-pad choice is not scored."
+        },
+        {
+          "level": "04",
+          "id": "eighth-hands",
+          "bpm": 65,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "steps": [
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L"
+          ],
+          "skill": "Alternating pads on eighth notes",
+          "music_style": "forest_march",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "右、左交替，一拍兩下。",
+          "mobile_2pad_feasibility": "Keep eighth-note spacing even; left/right order is not scored."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Rests",
+      "levels": [
+        {
+          "level": "05",
+          "id": "quarter-rest",
+          "bpm": 70,
+          "bars": 4,
+          "stepsPerBeat": 1,
+          "steps": [
+            "R",
+            "-",
+            "R",
+            "-"
+          ],
+          "skill": "Quarter-note rests between right-pad hits",
+          "music_style": "dino_rock",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "看到 — 休息，手不要點。",
+          "mobile_2pad_feasibility": "Tap beats 1 and 3 and stay silent on 2 and 4; pad choice is not scored."
+        },
+        {
+          "level": "06",
+          "id": "eighth-rest",
+          "bpm": 70,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "steps": [
+            "R",
+            "L",
+            "-",
+            "R",
+            "-",
+            "L",
+            "R",
+            "-"
+          ],
+          "skill": "Eighth-note alternation with rests",
+          "music_style": "dino_rock",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "跟著 R/L 點，空格保持安靜。",
+          "mobile_2pad_feasibility": "Time the hits and preserve eighth-note rests; pad sequence is not scored."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Subdivisions, offbeats and mixed patterns",
+      "levels": [
+        {
+          "level": "07",
+          "id": "sixteenth",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 4,
+          "steps": [
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R",
+            "R"
+          ],
+          "skill": "Four even right-pad subdivisions per beat",
+          "music_style": "jungle_carnival",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "每個大拍分四下，先慢慢打。",
+          "mobile_2pad_feasibility": "Place four evenly spaced taps per beat; stick motion is not observable."
+        },
+        {
+          "level": "08",
+          "id": "sixteenth-hands",
+          "bpm": 65,
+          "bars": 4,
+          "stepsPerBeat": 4,
+          "steps": [
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L",
+            "R",
+            "L"
+          ],
+          "skill": "Alternating pads in sixteenth notes",
+          "music_style": "jungle_carnival",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "右左輪流，保持均勻。",
+          "mobile_2pad_feasibility": "Space four taps evenly; alternating pad choice is not scored."
+        },
+        {
+          "level": "09",
+          "id": "offbeat",
+          "bpm": 75,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "steps": [
+            "-",
+            "R",
+            "-",
+            "L",
+            "-",
+            "R",
+            "-",
+            "L"
+          ],
+          "skill": "Eighth-note offbeats with silent downbeats",
+          "music_style": "funk_groove",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "大拍也會休息，跟著格子走。",
+          "mobile_2pad_feasibility": "Place taps halfway between beats and leave downbeats silent; pad choice is not scored."
+        },
+        {
+          "level": "10",
+          "id": "mixed",
+          "bpm": 70,
+          "bars": 4,
+          "stepsPerBeat": 4,
+          "steps": [
+            "R",
+            "L",
+            "-",
+            "R",
+            "-",
+            "L",
+            "R",
+            "L",
+            "-",
+            "R",
+            "-",
+            "L",
+            "R",
+            "-",
+            "L",
+            "-"
+          ],
+          "skill": "Mixed sixteenths, pad alternation and rests",
+          "music_style": "forest_adventure",
+          "engine_status": "SUPPORTED_NOW",
+          "exercise": "把左右手、十六分和休止放在一起。",
+          "mobile_2pad_feasibility": "Time the mixed subdivision and rests; pad sequence is not scored."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Singles, doubles and paradiddles",
+      "levels": [
+        {
+          "level": "11",
+          "id": "single-stroke-relay",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 2,
+          "skill": "Single-stroke relay",
+          "music_style": "dino_rock",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM in 4/4, play R L R L R L R L as eighths in bar 1, then L R L R L R L R in bar 2. Repeat.",
+          "mobile_2pad_feasibility": "Time alternating single taps; actual hands and stick technique are not observable."
+        },
+        {
+          "level": "12",
+          "id": "single-stroke-gaps",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 2,
+          "skill": "Single-stroke gaps",
+          "music_style": "jungle_carnival",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R L R L as eighths on beats 1–2, rest beat 3, then R L on beat 4. Repeat the bar.",
+          "mobile_2pad_feasibility": "Keep time after a gap; physical sticking and pad order are not scored."
+        },
+        {
+          "level": "13",
+          "id": "double-stroke-pairs",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 2,
+          "skill": "Double-stroke pairs",
+          "music_style": "funk_groove",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R R L L as eighths on beats 1–2 and repeat on beats 3–4.",
+          "mobile_2pad_feasibility": "Space the two taps of each pair; rebound and double-stroke technique are not observable."
+        },
+        {
+          "level": "14",
+          "id": "double-stroke-exchange",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 2,
+          "skill": "Double-stroke exchange",
+          "music_style": "forest_adventure",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R R L L as eighths on beats 1–2, then L L R R on beats 3–4.",
+          "mobile_2pad_feasibility": "Maintain pair timing through a change of starting pad; pad identity and rebound are not scored."
+        },
+        {
+          "level": "15",
+          "id": "paradiddle-introduction",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 2,
+          "skill": "Paradiddle introduction",
+          "music_style": "swing_jazz",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play eighths R L R R on beats 1–2 and L R L L on beats 3–4.",
+          "mobile_2pad_feasibility": "Time the eight-note paradiddle sequence; pad order and actual sticking are not scored."
+        },
+        {
+          "level": "16",
+          "id": "paradiddle-accents",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 2,
+          "skill": "Paradiddle accents",
+          "music_style": "dino_rock",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play eighths R L R R L R L L, with visual accent cues on beats 1 and 3.",
+          "mobile_2pad_feasibility": "Keep paradiddle timing with a visual accent prompt; force and pad order are not scored."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Accents and fills",
+      "levels": [
+        {
+          "level": "17",
+          "id": "accent-dialogue",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 1,
+          "skill": "Accent dialogue",
+          "music_style": "jungle_carnival",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R L R L as quarter notes in bar 1 with a visual cue on beat 1. Repeat in bar 2 with the cue on beat 3.",
+          "mobile_2pad_feasibility": "Place accent cues at the intended moments; force or acoustic accent is not measured."
+        },
+        {
+          "level": "18",
+          "id": "two-bar-fill",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 2,
+          "skill": "Two-bar fill",
+          "music_style": "funk_groove",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R on each beat in bar 1. In bar 2 play eighths R L R L on beats 1–2, rest beats 3–4, then return to beat 1.",
+          "mobile_2pad_feasibility": "Time a distinct fill and return to beat one; bar-specific scoring requires the roadmap engine."
+        },
+        {
+          "level": "19",
+          "id": "four-bar-phrase",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "skill": "Four-bar phrase",
+          "music_style": "forest_adventure",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play quarter-note R L R L for bars 1–3. In bar 4 play eighths R L R L on beats 1–2, quarter R on beat 3 and rest beat 4. Return to bar 1.",
+          "mobile_2pad_feasibility": "Time the fourth-bar fill and accurate return; the current engine repeats one bar."
+        },
+        {
+          "level": "20",
+          "id": "accent-and-space",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 1,
+          "skill": "Accent and space",
+          "music_style": "swing_jazz",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play quarter R on beat 1, L with a visual accent cue on beat 2, rest beat 3 and R on beat 4.",
+          "mobile_2pad_feasibility": "Time the rest and return after an accent cue; strike force is not measured."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Triplets, shuffle and swing",
+      "levels": [
+        {
+          "level": "21",
+          "id": "triplet-counting",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 3,
+          "skill": "Triplet counting",
+          "music_style": "dino_rock",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM count 1-trip-let and play R L R on each beat of bar 1, then L R L on each beat of bar 2.",
+          "mobile_2pad_feasibility": "Space three equal taps per beat; physical stick motion is not observable."
+        },
+        {
+          "level": "22",
+          "id": "triplet-rests",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 3,
+          "skill": "Triplet rests",
+          "music_style": "jungle_carnival",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R on triplet position 1 and L on position 3 of beats 1 and 3, resting all of beats 2 and 4.",
+          "mobile_2pad_feasibility": "Time the outer triplet positions and silent middle; pad identity and physical shuffle technique are not scored."
+        },
+        {
+          "level": "23",
+          "id": "shuffle-shape",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 3,
+          "skill": "Shuffle shape",
+          "music_style": "funk_groove",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play R on position 1 and L on position 3 of every triplet beat across two bars, with the middle position silent. Return to beat 1.",
+          "mobile_2pad_feasibility": "Keep a triplet-grid shuffle across bars; real-player swing feel and rebound are not measured."
+        },
+        {
+          "level": "24",
+          "id": "swing-listening",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 1,
+          "skill": "Swing listening",
+          "music_style": "swing_jazz",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM listen to swing_jazz backing with a long-short eighth pair. Tap four quarter notes per bar for two bars, then describe the spacing.",
+          "mobile_2pad_feasibility": "Maintain quarter-note timing while listening to swing; perception and feel are not automatically scored."
+        },
+        {
+          "level": "25",
+          "id": "swing-grid-response",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 3,
+          "skill": "Swing grid response",
+          "music_style": "swing_jazz",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM hear one bar of swing_jazz backing. On a future approved triplet grid play R on positions 1 and 3 of beats 1 and 3 in the response bar.",
+          "mobile_2pad_feasibility": "Time a future approved quantized response; expressive swing feel and pad identity are not scored."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Ear memory and tempo",
+      "levels": [
+        {
+          "level": "26",
+          "id": "echo-two-beats",
+          "bpm": 60,
+          "bars": 1,
+          "stepsPerBeat": 1,
+          "skill": "Echo two beats",
+          "music_style": "dino_rock",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM hear R on beat 1, rest on beat 2, then echo R on beat 3 and rest on beat 4.",
+          "mobile_2pad_feasibility": "Reproduce the requested timing and rest; actual pad identity and unaided recall are not scored."
+        },
+        {
+          "level": "27",
+          "id": "echo-four-beats",
+          "bpm": 60,
+          "bars": 2,
+          "stepsPerBeat": 1,
+          "skill": "Echo four beats",
+          "music_style": "jungle_carnival",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM hear quarter notes R, L, rest, R in bar 1. Echo the same timing and prompted pad order in bar 2.",
+          "mobile_2pad_feasibility": "Reproduce the timing of a one-bar echo; actual pad order and unaided recall are not scored."
+        },
+        {
+          "level": "28",
+          "id": "sequence-memory",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 1,
+          "skill": "Sequence memory",
+          "music_style": "funk_groove",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM hear bar 1 R, rest, L, rest and bar 2 L, R, rest, R as quarter notes. Echo them in bars 3 and 4.",
+          "mobile_2pad_feasibility": "Time a two-bar response; distinct bars need roadmap support and pad order is not scored."
+        },
+        {
+          "level": "29",
+          "id": "tempo-ladder",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "skill": "Tempo ladder",
+          "music_style": "forest_adventure",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "Play R L R L R L R L as eighth notes for four bars at 60 BPM. Repeat in separate fixed-tempo passes at 70 and 80 BPM and compare timing.",
+          "mobile_2pad_feasibility": "Compare timing across separate fixed-tempo passes; no in-lesson tempo ladder or physical technique is scored."
+        },
+        {
+          "level": "30",
+          "id": "band-finale",
+          "bpm": 60,
+          "bars": 4,
+          "stepsPerBeat": 2,
+          "skill": "Band finale",
+          "music_style": "swing_jazz",
+          "engine_status": "ROADMAP_REQUIRES_DRUM07I_MULTIBAR_OR_SWING",
+          "exercise": "At 60 BPM play eighths R L R L R L R L in bar 1, R R L L R R L L in bar 2, quarter R, rest, L, rest in bar 3, and eighths R L R L then quarter R and rest in bar 4. Repeat in a separate 70 BPM pass.",
+          "mobile_2pad_feasibility": "Time the combined phrase and return; distinct bars need roadmap support and pad order or rebound is not scored."
+        }
+      ]
+    }
+  ]
+}
