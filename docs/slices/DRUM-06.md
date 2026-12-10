@@ -27,4 +27,19 @@
 - **0 diff 保護範圍**：`Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Audio/MetronomeAudio.swift`、`BeatLab/App/PracticeStore.swift`、`BeatLab/Resources/**`、`BeatLab/Assets.xcassets/**`、`ai-governance-framework/**`、`AGENTS.base.md`。
 - **回退**：每一工作包獨立提交；TestFlight 上 Build 21–25 完整保留對照。
 
-Status：IN_PROGRESS（Batch 1 四路平行 Codex 派工中）
+## DRUM-06 整合回歸與視覺驗證結果（2026-12-10）
+
+- **Batch 1 提交**：`a6a9128`（`DRUM-06-AUDIO`／`06A`／`06C`／`06D`，4 路平行 Codex worktree 零檔案衝突整合）
+- **Batch 2 + 整合修正**：`DRUM-06BE`（`DrummerRhythmScene.swift`）＋整合修復 2 項初跑回歸（保留原始紀錄 `TestResults/DRUM-06-TF/full-app-tests-initial-203of205.log`：修正 SpriteKit `//band.rig.base` 從場景根節點誤找導致後排夾邊失效，改為逐成員路徑 `band.rig.\(index)/band.rig.group/band.rig.base`；並將 `DrummerRigTests` 改為讀取共用 `DrummerStageLayout`）。
+- **保護邊界稽核（`b7f93d9..HEAD`）**：
+  - `Sources/`、`BeatLab/Audio/MetronomeAudio.swift`、`BeatLab/App/`、`BeatLab/Resources/`、`BeatLab/Assets.xcassets/`、`ai-governance-framework/`、`AGENTS.base.md`：**0 diff**。
+- **全套自動化測試（`TestResults/DRUM-06-TF/`）**：
+  - `BeatLabCore`（`swift test`）：**59 / 59 PASS**
+  - 全套無負載 `BeatLabTests`：**205 / 205 PASS**（0 failures，含 `testAudibleMidrangePresenceForIPhoneSpeakers`、`testDrum06FeedbackLabelsNonGhostWaitingAndFiveStageLighting`、`testAllBandMembersStayStrictlyInsideStageBoundsAcrossPeakEntranceAndBeatFrames`）
+  - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（含 Demo→Playing、實際點擊與 AX5 最大字級）
+- **iPhone 17 模擬器實景截圖目視確認（`TestResults/DRUM-06-TF/ui-shots/`）**：
+  - 頂部 HUD 精簡為兩層兒童視覺層級、無右上 `1 & 2 &`、無遮擋軌道的浮動「接下一拍」膠囊；舞台擴展至 ~30%（主角與 4 位夥伴明顯放大且零裁切）；未加入夥伴改為溫暖暮色探頭等待（非幽靈半透明）；Demo 與 Playing 畫面高度零跳動；AX5 最大字級全按鈕可操作。
+- **待真機驗收（NOT RUN）**：
+  - `DRUM-06F`：iPhone 實體喇叭確認 Bar 1 基礎伴奏與 4 夥伴樂器分軌明顯可聽、打擊爽感、五階段舞台演出與兒童主動重玩意願（須上傳 Build 26 TestFlight 後由 Owner 與孩子實測）。
+
+Status：ENGINEERING_VERIFIED_READY_FOR_BUILD26（Core 59/59、App 205/205、UI 3/3 全綠，保護路徑 0 diff，模擬器實景目視通過；Build 26 TestFlight 上傳待 Owner 授權，真機喇叭聽感與 DRUM-06F 兒童體驗驗收 PENDING）

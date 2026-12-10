@@ -2723,9 +2723,9 @@ final class DrummerStageEffectTests: XCTestCase {
         let combo=try XCTUnwrap(scene.childNode(withName:"comboNumber") as? SKLabelNode)
         XCTAssertEqual(judge.alpha,0);XCTAssertEqual(spark.alpha,0);XCTAssertEqual(combo.alpha,0)
 
-        // A real perfect match on the right lane pops "Perfect!" and sparks there only.
+        // A real perfect match on the right lane pops "完美！" and sparks there only.
         session.tap(at:104);now=4.05;scene.update(1)
-        XCTAssertEqual(judge.text,"Perfect!");XCTAssertGreaterThan(judge.alpha,0.9);XCTAssertGreaterThan(spark.alpha,0)
+        XCTAssertEqual(judge.text,"完美！");XCTAssertGreaterThan(judge.alpha,0.9);XCTAssertGreaterThan(spark.alpha,0)
         XCTAssertEqual(try XCTUnwrap(scene.childNode(withName:"judge.left")).alpha,0)
         let frozen=spark.position
         scene.update(99999);XCTAssertEqual(spark.position,frozen,"Wall-clock frames cannot move a frozen effect")

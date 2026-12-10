@@ -12,9 +12,9 @@ final class DrummerStagePolishTests: XCTestCase {
             scene.showActor = true
             scene.concertState = { (0x0F, 1.0) }
             scene.didMove(to: SKView()); scene.update(0)
-            let rigHeight = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
-            let topY = max(66 + 110, size.height - (rigHeight + 18))
-            let floorY = topY + 24
+            let layout = DrummerStageLayout(size: size, showActor: true)
+            let topY = layout.topY
+            let floorY = layout.stageFloorY
             XCTAssertGreaterThan(floorY, topY + 20)
             for name in ["concert.stageFloor", "concert.stageHorizon"] {
                 let node = try XCTUnwrap(scene.childNode(withName: "//" + name) as? SKShapeNode)
@@ -23,7 +23,7 @@ final class DrummerStagePolishTests: XCTestCase {
             for index in 0..<2 {
                 let beam = try XCTUnwrap(scene.childNode(withName: "concert.beam.\(index)") as? SKShapeNode)
                 XCTAssertEqual(try XCTUnwrap(beam.path).boundingBox.minY, floorY, accuracy: 0.001)
-                XCTAssertEqual(beam.alpha, 0.24, accuracy: 0.001)
+                XCTAssertEqual(beam.alpha, 0.27, accuracy: 0.001)
             }
             let glow = try XCTUnwrap(scene.childNode(withName: "//concert.fullBandGlow") as? SKShapeNode)
             XCTAssertGreaterThanOrEqual(glow.position.y + (try XCTUnwrap(glow.path)).boundingBox.minY + 0.001, floorY)
@@ -40,8 +40,8 @@ final class DrummerStagePolishTests: XCTestCase {
                 let drum = try XCTUnwrap(scene.childNode(withName: "drum.\(side)") as? SKShapeNode)
                 let bounds = try XCTUnwrap(drum.path).boundingBox
                 XCTAssertEqual(bounds.midX, size.width * fraction, accuracy: 0.001)
-                XCTAssertEqual(bounds.minY, 14, accuracy: 0.001)
-                XCTAssertEqual(bounds.maxY, 66, accuracy: 0.001)
+                XCTAssertEqual(bounds.minY, 12, accuracy: 0.001)
+                XCTAssertEqual(bounds.maxY, 68, accuracy: 0.001)
             }
         }
     }
@@ -61,12 +61,12 @@ final class DrummerStagePolishTests: XCTestCase {
     func testResponsiveRigAndKit() throws {
         for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
             let scene = DrummerRhythmScene(size: size); scene.rigTexture = texture; scene.didMove(to: SKView())
-            let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let layout = DrummerStageLayout(size: size, showActor: true)
             let body = try XCTUnwrap(scene.childNode(withName: "drummer/drummer.rig/drummer.rig.body") as? SKSpriteNode)
-            let heroHeight = height * 0.85
+            let heroHeight = layout.heroHeight
             XCTAssertEqual(body.size.height, heroHeight, accuracy: 0.001)
             let center = try XCTUnwrap(scene.childNode(withName: "drummer")).position
-            XCTAssertEqual(center.y, size.height - height * 0.54, accuracy: 0.001)
+            XCTAssertEqual(center.y, layout.heroCenter.y, accuracy: 0.001)
             for (side, offset) in [("left", CGFloat(-58)), ("right", CGFloat(60))] {
                 let head = try XCTUnwrap(scene.childNode(withName: "kit.head.\(side)") as? SKShapeNode)
                 let rect = try XCTUnwrap(head.path).boundingBox
@@ -132,8 +132,9 @@ final class DrummerStagePolishTests: XCTestCase {
         for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
             let scene = DrummerRhythmScene(size: size)
             scene.showActor = true; scene.didMove(to: SKView())
-            let rigHeight = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
-            let topY = max(66 + 110, size.height - (rigHeight + 18))
+            let layout = DrummerStageLayout(size: size, showActor: true)
+            let rigHeight = layout.rigHeight
+            let topY = layout.topY
             for index in 0..<4 {
                 let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
                 XCTAssertGreaterThan(friend.position.y, topY + 24)
@@ -264,8 +265,7 @@ final class DrummerStagePolishTests: XCTestCase {
                     XCTAssertNotEqual(try XCTUnwrap(rig.childNode(withName: "//band.rig.instrument")).zRotation, 0)
                     XCTAssertTrue(friend.position.x.isFinite && friend.position.y.isFinite)
                     if showActor {
-                        let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
-                        let topY = max(176, size.height - (height + 18))
+                        let topY = DrummerStageLayout(size: size, showActor: true).topY
                         XCTAssertGreaterThan(friend.position.y, topY + 24)
                         XCTAssertLessThanOrEqual(friend.position.y, size.height - 34)
                     }
@@ -333,11 +333,11 @@ final class DrummerStagePolishTests: XCTestCase {
             scene.isDemo = { true }; scene.demoTime = { now }
             scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
             scene.concert = { (joined, 0.5) }; scene.didMove(to: SKView()); scene.update(0)
-            let height = min(176, max(144, min(size.width * 0.48, size.height * 0.34)))
+            let bandSize = DrummerStageLayout(size: size, showActor: true).bandSize
             let friend = try XCTUnwrap(scene.childNode(withName: "friend.0"))
             let sprite = try XCTUnwrap(friend.childNode(withName: "//band.rig.base") as? SKSpriteNode)
-            XCTAssertGreaterThanOrEqual(sprite.size.height / (height * 0.85), 0.55)
-            XCTAssertLessThanOrEqual(sprite.size.height / (height * 0.85), 0.75)
+            XCTAssertGreaterThanOrEqual(sprite.size.height / bandSize, 0.9)
+            XCTAssertLessThanOrEqual(sprite.size.height / bandSize, 1.1)
             let beam = try XCTUnwrap(friend.childNode(withName: "friend.beam"))
             let note = try XCTUnwrap(friend.childNode(withName: "friend.note"))
             let halo = try XCTUnwrap(friend.childNode(withName: "friend.halo"))
@@ -373,10 +373,12 @@ final class DrummerStagePolishTests: XCTestCase {
         mask = 0b0101; scene.update(1)
         for index in 0..<4 { try check(index, index == 0 || index == 2) }
         let glow = try XCTUnwrap(scene.childNode(withName: "//concert.fullBandGlow"))
-        XCTAssertEqual(glow.alpha, 0)
+        let partialGlow = glow.alpha
+        XCTAssertGreaterThan(partialGlow, 0)
         mask = 0b1111; scene.update(2)
-        XCTAssertGreaterThan(glow.alpha, 0.2); XCTAssertEqual(label.text, "森林樂團全員到齊！")
+        XCTAssertGreaterThan(glow.alpha, partialGlow); XCTAssertEqual(label.text, "森林樂團全員到齊！")
         mask = 0; scene.update(3)
+        XCTAssertEqual(glow.alpha, 0)
         for index in 0..<4 { try check(index, false) }
     }
 
@@ -489,6 +491,31 @@ final class DrummerStagePolishTests: XCTestCase {
         XCTAssertEqual(head.yScale, 1); XCTAssertEqual(head.xScale, 1)
         now = 1.3; scene.update(3)
         XCTAssertEqual(ring.alpha, 0)
+    }
+
+    func testDrum06PerfectEarlyAndExtraSparkCounts() throws {
+        let targets = [TimingTarget(id: 0, time: 104, stroke: .left), TimingTarget(id: 1, time: 106, stroke: .left)]
+        var session = try TimingSession(targets: targets)
+        var now = 4.05
+        let scene = DrummerRhythmScene(size: CGSize(width: 390, height: 600))
+        scene.elapsed = { now }; scene.pressedStroke = { .left }
+        scene.snapshot = { RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100, duration: 10, alignment: 0, bpm: 60) }
+        scene.didMove(to: SKView())
+        func visibleSparks() throws -> Int {
+            try (0..<12).filter { try XCTUnwrap(scene.childNode(withName: "spark.left.\($0)")).alpha > 0 }.count
+        }
+        session.tap(at: 104); scene.update(0)
+        let perfectCount = try visibleSparks(); XCTAssertEqual(perfectCount, 12)
+        for index in 0..<12 { XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName: "spark.left.\(index)")).alpha, 0) }
+        session.tap(at: 104.1); now = 4.11; scene.update(1)
+        XCTAssertEqual(try visibleSparks(), 0)
+        session.tap(at: 105.85); now = 5.9; scene.update(2)
+        let earlyCount = try visibleSparks(); XCTAssertEqual(earlyCount, 6)
+        for index in 0..<12 {
+            let alpha = try XCTUnwrap(scene.childNode(withName: "spark.left.\(index)")).alpha
+            if index.isMultiple(of: 2) { XCTAssertGreaterThan(alpha, 0) } else { XCTAssertEqual(alpha, 0) }
+        }
+        XCTAssertGreaterThan(perfectCount, earlyCount); XCTAssertGreaterThan(earlyCount, 0)
     }
 
 }

@@ -152,38 +152,75 @@ final class DrummerStageEvolutionTests: XCTestCase {
 
     func testAllBandMembersStayStrictlyInsideStageBoundsAcrossPeakEntranceAndBeatFrames() throws {
         for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
-            var now = 4.0
-            var mask: UInt8 = 0
-            let scene = DrummerRhythmScene(size: size)
-            let texture = SKTexture(image: UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
-                UIColor.white.setFill(); context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
-            })
-            scene.bandRigTexture = { _, _ in texture }
-            scene.isDemo = { true }; scene.demoTime = { now }
-            scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
-            scene.concertState = { (mask, 0.5) }
-            scene.didMove(to: SKView()); scene.update(0)
-            mask = 0x0F; scene.update(1)
-            for time in [4.0, 4.15, 4.25, 4.35, 4.5, 4.65, 4.75, 5.0, 5.25, 5.5] {
-                now = time; scene.update(time)
-                for index in 0..<4 {
-                    let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
-                    for part in ["base", "happy"] {
-                        let sprite = try XCTUnwrap(friend.childNode(withName: "band.rig.\(index)/band.rig.group/band.rig.\(part)") as? SKSpriteNode)
-                        let left = -sprite.anchorPoint.x * sprite.size.width
-                        let bottom = -sprite.anchorPoint.y * sprite.size.height
-                        let points = [CGPoint(x: left, y: bottom), CGPoint(x: left + sprite.size.width, y: bottom),
-                                      CGPoint(x: left, y: bottom + sprite.size.height),
-                                      CGPoint(x: left + sprite.size.width, y: bottom + sprite.size.height)]
-                            .map { scene.convert($0, from: sprite) }
-                        let detail = "size=\(size) time=\(time) member=\(index) part=\(part)"
-                        XCTAssertLessThanOrEqual(points.map(\.y).max()!, size.height + 0.5, detail)
-                        XCTAssertGreaterThanOrEqual(points.map(\.x).min()!, -0.5, detail)
-                        XCTAssertLessThanOrEqual(points.map(\.x).max()!, size.width + 0.5, detail)
+            for showActor in [true, false] {
+                var now = 4.0
+                var mask: UInt8 = 0
+                let scene = DrummerRhythmScene(size: size)
+                scene.showActor = showActor
+                let texture = SKTexture(image: UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+                    UIColor.white.setFill(); context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+                })
+                scene.bandRigTexture = { _, _ in texture }
+                scene.isDemo = { true }; scene.demoTime = { now }
+                scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
+                scene.concertState = { (mask, 0.5) }
+                scene.didMove(to: SKView()); scene.update(0)
+                mask = 0x0F; scene.update(1)
+                for time in [4.0, 4.15, 4.25, 4.35, 4.5, 4.65, 4.75, 5.0, 5.25, 5.5] {
+                    now = time; scene.update(time)
+                    for index in 0..<4 {
+                        let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                        for part in ["base", "happy"] {
+                            let sprite = try XCTUnwrap(friend.childNode(withName: "band.rig.\(index)/band.rig.group/band.rig.\(part)") as? SKSpriteNode)
+                            let left = -sprite.anchorPoint.x * sprite.size.width
+                            let bottom = -sprite.anchorPoint.y * sprite.size.height
+                            let points = [CGPoint(x: left, y: bottom), CGPoint(x: left + sprite.size.width, y: bottom),
+                                          CGPoint(x: left, y: bottom + sprite.size.height),
+                                          CGPoint(x: left + sprite.size.width, y: bottom + sprite.size.height)]
+                                .map { scene.convert($0, from: sprite) }
+                            let detail = "size=\(size) time=\(time) member=\(index) part=\(part)"
+                            XCTAssertLessThanOrEqual(points.map(\.y).max()!, size.height - 0.20, detail)
+                            XCTAssertGreaterThanOrEqual(points.map(\.y).min()!, 0.20, detail)
+                            XCTAssertGreaterThanOrEqual(points.map(\.x).min()!, 0.20, detail)
+                            XCTAssertLessThanOrEqual(points.map(\.x).max()!, size.width - 0.20, detail)
+                        }
                     }
                 }
             }
         }
+    }
+
+    func testDrum06FeedbackLabelsNonGhostWaitingAndFiveStageLighting() throws {
+        let targets = [TimingTarget(id: 0, time: 104, stroke: .left), TimingTarget(id: 1, time: 106, stroke: .left)]
+        var session = try TimingSession(targets: targets)
+        var now = 4.05
+        var mask: UInt8 = 0
+        let scene = DrummerRhythmScene(size: CGSize(width: 390, height: 600))
+        scene.elapsed = { now }; scene.pressedStroke = { .left }; scene.concertState = { (mask, 0) }
+        scene.snapshot = { RhythmGameSnapshot(targets: targets, hits: session.hits, epoch: 100, duration: 10, alignment: 0, bpm: 60) }
+        scene.didMove(to: SKView()); scene.update(0)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(scene.childNode(withName: "friend.0")).alpha, 0.85)
+        XCTAssertFalse(scene.children.compactMap { ($0 as? SKLabelNode)?.text }.contains("1 & 2 &"))
+        let dimmer = try XCTUnwrap(scene.childNode(withName: "concert.dimmer"))
+        let beam = try XCTUnwrap(scene.childNode(withName: "concert.beam.0"))
+        var dimmers: [CGFloat] = [], beams: [CGFloat] = []
+        for count in 0...4 {
+            mask = UInt8((1 << count) - 1); scene.update(Double(count + 1))
+            dimmers.append(dimmer.alpha); beams.append(beam.alpha)
+        }
+        for index in 1...4 { XCTAssertLessThan(dimmers[index], dimmers[index - 1]); XCTAssertGreaterThan(beams[index], beams[index - 1]) }
+        session.tap(at: 104); scene.update(6)
+        let judge = try XCTUnwrap(scene.childNode(withName: "judge.left") as? SKLabelNode)
+        XCTAssertEqual(judge.text, "完美！"); XCTAssertEqual(judge.fontSize, 22)
+        session.tap(at: 105.85); now = 5.9; scene.update(7)
+        XCTAssertEqual(judge.text, "很棒！"); XCTAssertEqual(judge.fontSize, 19)
+        let missScene = DrummerRhythmScene(size: scene.size)
+        missScene.elapsed = { 4.3 }
+        missScene.snapshot = { RhythmGameSnapshot(targets: [targets[0]], hits: [], epoch: 100, duration: 10, alignment: 0, bpm: 60) }
+        missScene.didMove(to: SKView()); missScene.update(0)
+        let miss = try XCTUnwrap(missScene.childNode(withName: "miss.left") as? SKLabelNode)
+        XCTAssertEqual(miss.text, "再試試"); XCTAssertEqual(miss.fontSize, 18)
+        XCTAssertGreaterThan(miss.alpha, 0)
     }
 
 }
