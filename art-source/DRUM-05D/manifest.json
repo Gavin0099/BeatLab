@@ -1,0 +1,101 @@
+{
+  "slice": "DRUM-05D",
+  "generator": "art-source/DRUM-05D/generate_bplus_assets.py",
+  "raw_background": {
+    "path": "art-source/DRUM-05D/raw/starlit_treehouse_bg_raw.jpg",
+    "sha256": "de2634a18fce4c742827a01d5e5d8fbf33226794cd974284ad27eea630ce99d6",
+    "source_note": "Generated via built-in Antigravity image-generator (zero paid API); commercial App Store licensing verification remains tracked as open item."
+  },
+  "assets": [
+    {
+      "name": "DrummerStageTreehouseBg",
+      "size": [
+        1206,
+        2622
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerStageTreehouseBg.imageset/DrummerStageTreehouseBg.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerStageTreehouseBg.png",
+      "sha256": "a1c054c16ced744906c54398652fa4fea780ef46c7434edbd95e3cc47efa577a"
+    },
+    {
+      "name": "DrummerStageFoliageLeft",
+      "size": [
+        380,
+        360
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerStageFoliageLeft.imageset/DrummerStageFoliageLeft.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerStageFoliageLeft.png",
+      "sha256": "12072f614d3ce1eb8463614bc848832436622d9ccc8f421ad6600325cb892204"
+    },
+    {
+      "name": "DrummerStageFoliageRight",
+      "size": [
+        380,
+        360
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerStageFoliageRight.imageset/DrummerStageFoliageRight.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerStageFoliageRight.png",
+      "sha256": "8e8fd4f6ac4ee733fe91c8bf7c219c8caa2880585c32c9d8829f6c87fb0cfa5f"
+    },
+    {
+      "name": "DrummerDrumShellLeft",
+      "size": [
+        440,
+        280
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerDrumShellLeft.imageset/DrummerDrumShellLeft.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerDrumShellLeft.png",
+      "sha256": "fbdefa5bc46aa7c7ede9d9f908614731010b79ed4672946f6b92a9b28abd2c51"
+    },
+    {
+      "name": "DrummerDrumShellRight",
+      "size": [
+        440,
+        280
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerDrumShellRight.imageset/DrummerDrumShellRight.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerDrumShellRight.png",
+      "sha256": "99664327c4f640c2bf328a11833f63be69db3ea246ab8302b030d94a9286abab"
+    },
+    {
+      "name": "DrummerDrumHeadLeft",
+      "size": [
+        440,
+        240
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerDrumHeadLeft.imageset/DrummerDrumHeadLeft.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerDrumHeadLeft.png",
+      "sha256": "3bd5bd387be1c6eb4a65a2bbe7eac694c9036557731f259657c071f989466a6e"
+    },
+    {
+      "name": "DrummerDrumHeadRight",
+      "size": [
+        440,
+        240
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerDrumHeadRight.imageset/DrummerDrumHeadRight.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerDrumHeadRight.png",
+      "sha256": "5fc378b0cd2ece40f55e08568892739603273b6c02b7c28bf5d529a05f777258"
+    },
+    {
+      "name": "DrummerMiniDrumLeft",
+      "size": [
+        220,
+        170
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerMiniDrumLeft.imageset/DrummerMiniDrumLeft.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerMiniDrumLeft.png",
+      "sha256": "a191773ce0a5a79008b2d7d4fc4a502d4d7046163c2ecee4d0d657ff6fc21735"
+    },
+    {
+      "name": "DrummerMiniDrumRight",
+      "size": [
+        220,
+        170
+      ],
+      "asset_path": "BeatLab/Resources/Assets.xcassets/DrummerMiniDrumRight.imageset/DrummerMiniDrumRight.png",
+      "export_path": "art-source/DRUM-05D/exported/DrummerMiniDrumRight.png",
+      "sha256": "0076fbfde8c691f277049484946d0e54bc5f0bfb76d8eb829255a7e7a3713250"
+    }
+  ]
+}
