@@ -74,26 +74,8 @@ final class DrummerRhythmScene: SKScene {
     private let shadowInk = UIColor(red: 0.08, green: 0.07, blue: 0.14, alpha: 1)
 
     static let unjoinedFriendAlpha: CGFloat = 0.58
-    private var hitY: CGFloat { 66 }
-    private var rigHeight: CGFloat { min(176, max(144, min(size.width * 0.48, size.height * 0.34))) }
-    private var heroHeight: CGFloat { rigHeight * 0.85 }
-    private var bandSize: CGFloat { showActor ? min(98, max(76, rigHeight * 0.56)) : 38 }
-    private var topY: CGFloat { max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 46)) }
-    private var stageFloorY: CGFloat { topY + 24 }
-    private func friendHomePosition(for index: Int) -> CGPoint {
-        if !showActor {
-            return CGPoint(x: size.width * [CGFloat(0.10), 0.20, 0.80, 0.90][index], y: size.height - 22)
-        }
-        let heroCenterY = size.height - rigHeight * 0.54
-        switch index {
-        case 0: return CGPoint(x: max(38, size.width * 0.115), y: max(stageFloorY + bandSize * 0.36, heroCenterY - rigHeight * 0.12))
-        case 1: return CGPoint(x: max(60, size.width * 0.255), y: min(size.height - 38, heroCenterY + rigHeight * 0.29))
-        case 2: return CGPoint(x: min(size.width - 38, size.width * 0.885), y: max(stageFloorY + bandSize * 0.36, heroCenterY - rigHeight * 0.12))
-        default: return CGPoint(x: min(size.width - 60, size.width * 0.745), y: min(size.height - 38, heroCenterY + rigHeight * 0.29))
-        }
-    }
-
-    private func laneX(_ hand: Stroke) -> CGFloat { size.width * (hand == .left ? 0.25 : 0.75) }
+    private var layout: DrummerStageLayout { DrummerStageLayout(size: size, showActor: showActor) }
+    private func laneX(_ hand: Stroke) -> CGFloat { layout.laneX(for: hand) }
     private func laneColor(_ hand: Stroke) -> UIColor { hand == .left ? leftColor : rightColor }
     private func laneIndex(_ hand: Stroke) -> Int { hand == .left ? 0 : 1 }
 
@@ -143,42 +125,42 @@ final class DrummerRhythmScene: SKScene {
             let beam = CGMutablePath()
             let source = CGPoint(x: side == 0 ? -10 : size.width + 10, y: size.height + 10)
             beam.move(to: source)
-            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.14 : 0.48), y: stageFloorY))
-            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.52 : 0.86), y: stageFloorY))
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.14 : 0.48), y: layout.stageFloorY))
+            beam.addLine(to: CGPoint(x: size.width * (side == 0 ? 0.52 : 0.86), y: layout.stageFloorY))
             beam.closeSubpath()
             beams.append(shape(beam, fill: gold, name: "concert.beam.\(beams.count)", z: -8))
         }
-        shape(CGPath(rect: CGRect(x: 0, y: 0, width: size.width, height: hitY + 6), transform: nil), fill: shadowInk.withAlphaComponent(0.55), z: -7)
-        shape(CGPath(rect: CGRect(x: 0, y: hitY + 5, width: size.width, height: 2), transform: nil), fill: gold.withAlphaComponent(0.35), z: -6)
+        shape(CGPath(rect: CGRect(x: 0, y: 0, width: size.width, height: layout.hitY + 6), transform: nil), fill: shadowInk.withAlphaComponent(0.55), z: -7)
+        shape(CGPath(rect: CGRect(x: 0, y: layout.hitY + 5, width: size.width, height: 2), transform: nil), fill: gold.withAlphaComponent(0.35), z: -6)
 
         if showActor {
-            shape(CGPath(rect: CGRect(x: 0, y: stageFloorY, width: size.width, height: max(22, rigHeight * 0.24)), transform: nil),
+            shape(CGPath(rect: CGRect(x: 0, y: layout.stageFloorY, width: size.width, height: layout.stageDeckHeight), transform: nil),
                   fill: UIColor(red: 0.16, green: 0.13, blue: 0.27, alpha: 0.78), name: "concert.stageFloor", z: -7.2)
-            shape(CGPath(rect: CGRect(x: 10, y: stageFloorY, width: max(0, size.width - 20), height: 2), transform: nil),
+            shape(CGPath(rect: CGRect(x: 10, y: layout.stageFloorY, width: max(0, size.width - 20), height: 2), transform: nil),
                   fill: gold.withAlphaComponent(0.45), name: "concert.stageHorizon", z: -5.8)
         }
         let dimmer = SKSpriteNode(color: .black, size: size); dimmer.position = CGPoint(x: size.width / 2, y: size.height / 2)
         dimmer.zPosition = -8.5; dimmer.name = "concert.dimmer"; addChild(dimmer)
-        let glowHeight = max(0, min(rigHeight * 0.72, (size.height - stageFloorY) * 0.92))
+        let glowHeight = max(0, min(layout.rigHeight * 0.72, (size.height - layout.stageFloorY) * 0.92))
         let glow = SKShapeNode(ellipseOf: CGSize(width: size.width * 0.90, height: glowHeight))
-        glow.name = "concert.fullBandGlow"; glow.position = CGPoint(x: size.width / 2, y: stageFloorY + glowHeight / 2)
+        glow.name = "concert.fullBandGlow"; glow.position = CGPoint(x: size.width / 2, y: layout.stageFloorY + glowHeight / 2)
         glow.fillColor = gold.withAlphaComponent(0.45); glow.strokeColor = .clear; glow.zPosition = -6.5; glow.alpha = 0; addChild(glow)
         for member in ForestBandMember.allCases {
             let index = member.rawValue
             let friend = SKNode(); friend.name = "friend.\(index)"
-            friend.position = friendHomePosition(for: index)
+            friend.position = layout.bandPositions[index]
             friend.zPosition = (member == .pterodactyl || member == .brachiosaurus) ? 0.45 : 0.85
             let color = member.accentColor
-            let pad = SKShapeNode(ellipseOf: CGSize(width: bandSize * 0.68, height: bandSize * 0.18))
-            pad.name = "friend.pad"; pad.position.y = -bandSize * 0.38; pad.fillColor = color.withAlphaComponent(0.18)
+            let pad = SKShapeNode(ellipseOf: CGSize(width: layout.bandSize * 0.68, height: layout.bandSize * 0.18))
+            pad.name = "friend.pad"; pad.position.y = -layout.bandSize * 0.38; pad.fillColor = color.withAlphaComponent(0.18)
             pad.strokeColor = color.withAlphaComponent(0.40); pad.zPosition = -1.2; friend.addChild(pad)
-            let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: bandSize * 0.95))
-            let beamBottomY = max(-bandSize * 0.40, stageFloorY - friend.position.y)
-            cone.addLine(to: CGPoint(x: -bandSize * 0.42, y: beamBottomY))
-            cone.addLine(to: CGPoint(x: bandSize * 0.42, y: beamBottomY)); cone.closeSubpath()
+            let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: layout.bandSize * 0.95))
+            let beamBottomY = max(-layout.bandSize * 0.40, layout.stageFloorY - friend.position.y)
+            cone.addLine(to: CGPoint(x: -layout.bandSize * 0.42, y: beamBottomY))
+            cone.addLine(to: CGPoint(x: layout.bandSize * 0.42, y: beamBottomY)); cone.closeSubpath()
             let beam = shape(cone, fill: color.withAlphaComponent(0.22), name: "friend.beam", z: -1.5, parent: friend)
             beam.isHidden = true
-            let halo = SKShapeNode(circleOfRadius: bandSize * 0.46); halo.name = "friend.halo"
+            let halo = SKShapeNode(circleOfRadius: layout.bandSize * 0.46); halo.name = "friend.halo"
             halo.fillColor = color.withAlphaComponent(0.20); halo.strokeColor = color.withAlphaComponent(0.75)
             halo.lineWidth = 2; halo.zPosition = -1; halo.isHidden = true; friend.addChild(halo)
             let note = SKLabelNode(text: index.isMultiple(of: 2) ? "♪" : "♫")
@@ -189,10 +171,10 @@ final class DrummerRhythmScene: SKScene {
                 burst.name = "friend.burst.\(k)"; burst.fillColor = index.isMultiple(of: 2) ? gold : color
                 burst.strokeColor = .clear; burst.zPosition = 2.2; burst.alpha = 0; friend.addChild(burst)
             }
-            if let bandRig = ForestBandMemberRig.make(member: member, size: bandSize, texture: bandRigTexture) {
+            if let bandRig = ForestBandMemberRig.make(member: member, size: layout.bandSize, texture: bandRigTexture) {
                 friend.addChild(bandRig); bandRigs.append(bandRig)
             } else {
-            let silhouette = SKNode(); silhouette.setScale(bandSize * 0.6 / 48); friend.addChild(silhouette)
+            let silhouette = SKNode(); silhouette.setScale(layout.bandSize * 0.6 / 48); friend.addChild(silhouette)
             let body = SKShapeNode(ellipseOf: CGSize(width: 27, height: 28)); body.fillColor = color; body.strokeColor = skin; body.lineWidth = 1.5; silhouette.addChild(body)
             let neck = SKShapeNode(ellipseOf: CGSize(width: 14, height: 23)); neck.position = CGPoint(x: 5, y: 12); neck.fillColor = color; neck.strokeColor = skin; neck.lineWidth = 1; silhouette.addChild(neck)
             let head = SKShapeNode(ellipseOf: CGSize(width: 22, height: 18)); head.position = CGPoint(x: 5, y: 20); head.fillColor = color; head.strokeColor = skin; head.lineWidth = 1.5; silhouette.addChild(head)
@@ -204,32 +186,32 @@ final class DrummerRhythmScene: SKScene {
             }
             addChild(friend); friends.append(friend)
         }
-        let bannerY = min(size.height * 0.64, topY - 18)
+        let bannerY = layout.demoBannerY
         friendLabel = label("", x: size.width / 2, y: bannerY - 42, font: 20, color: gold, name: "friend.joined")
         demoBanner = label("", x: size.width / 2, y: bannerY, font: 27, color: white, name: "demo.banner")
         for index in 0..<4 {
             let dot = shape(CGPath(ellipseIn: CGRect(x: -5, y: -5, width: 10, height: 10), transform: nil), fill: white, name: "demo.dot.\(index)", z: 8)
             dot.position = CGPoint(x: size.width / 2 + CGFloat(index * 22 - 33), y: bannerY - 27); demoDots.append(dot)
         }
-        let laneWidth = min(114, size.width * 0.36)
+        let laneWidth = layout.laneWidth
         for hand in [Stroke.left, .right] {
             let x = laneX(hand), color = laneColor(hand)
-            shape(CGPath(roundedRect: CGRect(x: x - laneWidth / 2, y: hitY, width: laneWidth, height: topY - hitY + 20), cornerWidth: 18, cornerHeight: 18, transform: nil),
+            shape(CGPath(roundedRect: CGRect(x: x - laneWidth / 2, y: layout.hitY, width: laneWidth, height: layout.topY - layout.hitY + 20), cornerWidth: 18, cornerHeight: 18, transform: nil),
                   fill: color.withAlphaComponent(0.10), stroke: color.withAlphaComponent(0.45), width: 2, z: -2)
-            let rail = CGMutablePath(); rail.move(to: CGPoint(x: x, y: hitY)); rail.addLine(to: CGPoint(x: x, y: topY + 16))
+            let rail = CGMutablePath(); rail.move(to: CGPoint(x: x, y: layout.hitY)); rail.addLine(to: CGPoint(x: x, y: layout.topY + 16))
             shape(rail, fill: .clear, stroke: white.withAlphaComponent(0.10), width: 1, z: -1)
 
             // Approach ring tightens onto the drum head as the next note arrives.
             let ring = shape(CGPath(ellipseIn: CGRect(x: -50, y: -27, width: 100, height: 54), transform: nil), fill: .clear, stroke: white, width: 3,
                              name: hand == .left ? "approach.left" : "approach.right", z: 4)
-            ring.position = CGPoint(x: x, y: hitY); ring.alpha = 0; approach.append(ring)
+            ring.position = CGPoint(x: x, y: layout.hitY); ring.alpha = 0; approach.append(ring)
 
             let halo = shape(CGPath(ellipseIn: CGRect(x: -57, y: -31, width: 114, height: 62), transform: nil), fill: .clear, stroke: color.withAlphaComponent(0.8), width: 3,
                              name: hand == .left ? "strike.left" : "strike.right", z: 1)
-            halo.position = CGPoint(x: x, y: hitY); halos.append(halo)
+            halo.position = CGPoint(x: x, y: layout.hitY); halos.append(halo)
 
             // Drum shell with a rim stripe, a cream head and the hand marker.
-            let base = shape(CGPath(roundedRect: CGRect(x: x - 48, y: 14, width: 96, height: 52), cornerWidth: 12, cornerHeight: 12, transform: nil),
+            let base = shape(CGPath(roundedRect: CGRect(x: x - 48, y: layout.drumBottomY, width: 96, height: layout.drumHeight), cornerWidth: 12, cornerHeight: 12, transform: nil),
                              fill: color, stroke: shadowInk.withAlphaComponent(0.5), width: 2, z: 1)
             base.name = hand == .left ? "drum.left" : "drum.right"
             for stripe in 0..<3 {
@@ -238,8 +220,8 @@ final class DrummerRhythmScene: SKScene {
                 shape(line, fill: .clear, stroke: white.withAlphaComponent(0.35), width: 2, z: 1.5)
             }
             let head = shape(CGPath(ellipseIn: CGRect(x: -48, y: -24, width: 96, height: 48), transform: nil), fill: skin, stroke: color, width: 4, z: 2)
-            head.position = CGPoint(x: x, y: hitY); drumHeads.append(head)
-            shape(CGPath(ellipseIn: CGRect(x: x - 34, y: hitY - 15, width: 68, height: 30), transform: nil), fill: .clear, stroke: color.withAlphaComponent(0.35), width: 1.5, z: 3)
+            head.position = CGPoint(x: x, y: layout.hitY); drumHeads.append(head)
+            shape(CGPath(ellipseIn: CGRect(x: x - 34, y: layout.hitY - 15, width: 68, height: 30), transform: nil), fill: .clear, stroke: color.withAlphaComponent(0.35), width: 1.5, z: 3)
             label(hand == .left ? "左" : "右", x: x, y: 32, font: 22, color: white, z: 3)
 
             var pool: [SKShapeNode] = []
@@ -249,17 +231,17 @@ final class DrummerRhythmScene: SKScene {
                 spark.alpha = 0; pool.append(spark)
             }
             sparks.append(pool)
-            let judge = label("", x: x, y: hitY + 46, font: 24, color: gold, z: 10, name: hand == .left ? "judge.left" : "judge.right")
+            let judge = label("", x: x, y: layout.hitY + 46, font: 24, color: gold, z: 10, name: hand == .left ? "judge.left" : "judge.right")
             let outline = SKLabelNode(); outline.name = "judgeShadow"; outline.fontName = "AvenirNext-Heavy"; outline.fontSize = 24
             outline.fontColor = shadowInk.withAlphaComponent(0.75); outline.verticalAlignmentMode = .center
             outline.position = CGPoint(x: 1.5, y: -2); outline.zPosition = -0.5; judge.addChild(outline)
             judge.alpha = 0; judges.append(judge)
-            let miss = label("漏了", x: x, y: hitY + 40, font: 18, color: white.withAlphaComponent(0.8), z: 10, name: hand == .left ? "miss.left" : "miss.right")
+            let miss = label("漏了", x: x, y: layout.hitY + 40, font: 18, color: white.withAlphaComponent(0.8), z: 10, name: hand == .left ? "miss.left" : "miss.right")
             miss.alpha = 0; misses.append(miss)
         }
         for _ in 0..<10 { let grid = SKShapeNode(); grid.strokeColor = white.withAlphaComponent(0.10); grid.lineWidth = 1; grid.zPosition = -1; addChild(grid); grids.append(grid) }
 
-        let comboY = hitY + (topY - hitY) * 0.55
+        let comboY = layout.comboY
         comboNumber = label("", x: size.width / 2, y: comboY, font: 40, color: gold, z: 7, name: "comboNumber")
         comboCaption = label("連擊", x: size.width / 2, y: comboY - 30, font: 15, color: white.withAlphaComponent(0.85), z: 7, name: "comboCaption")
         comboNumber?.alpha = 0; comboCaption?.alpha = 0
@@ -269,13 +251,13 @@ final class DrummerRhythmScene: SKScene {
     }
 
     private func buildActor() {
-        let center = CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54)
-        let scale = heroHeight / 140
+        let center = layout.heroCenter
+        let scale = layout.heroHeight / 140
         // Spotlight pool on the stage floor behind the drummer.
         let pool = shape(CGPath(ellipseIn: CGRect(x: center.x - 80, y: center.y - 58, width: 160, height: 28), transform: nil), fill: gold.withAlphaComponent(0.22), z: 0)
         pool.name = "performerStage"
         pool.strokeColor = gold.withAlphaComponent(0.65); pool.lineWidth = 2
-        if let newRig = DrummerRig.make(height: heroHeight, texture: rigTexture) {
+        if let newRig = DrummerRig.make(height: layout.heroHeight, texture: rigTexture) {
             let wrapper = SKNode(); wrapper.name = "drummer"; wrapper.position = center; wrapper.zPosition = 1
             wrapper.addChild(newRig); addChild(wrapper); rig = newRig
         } else {
@@ -356,13 +338,13 @@ final class DrummerRhythmScene: SKScene {
                 addChild(cue); notes[target.id] = cue
             }
         }
-        let travel = topY - hitY, accepted = value.accepted, missed = value.missed(at: now)
+        let travel = layout.topY - layout.hitY, accepted = value.accepted, missed = value.missed(at: now)
         var nearest: [Double] = [.infinity, .infinity]
         for target in value.targets {
             guard let distance = value.distance(target, elapsed: now), let cue = notes[target.id] else { continue }
             cue.isHidden = distance > 1 + 1e-10 || accepted.contains(target.id) || missed.contains(target.id)
             let projected = reduced ? ceil(max(0, distance) * 4) / 4 : max(0, distance)
-            cue.position = CGPoint(x: laneX(target.stroke), y: hitY + CGFloat(projected) * travel)
+            cue.position = CGPoint(x: laneX(target.stroke), y: layout.hitY + CGFloat(projected) * travel)
             cue.alpha = reduced && distance > 0.10 ? 0.65 : 1
             if !cue.isHidden, distance >= -0.05 { nearest[laneIndex(target.stroke)] = min(nearest[laneIndex(target.stroke)], max(0, distance)) }
         }
@@ -378,8 +360,8 @@ final class DrummerRhythmScene: SKScene {
         let aligned = (now - value.alignment) / beat * Double(divisions)
         let phase = reduced ? 0 : aligned - floor(aligned)
         for (index, grid) in grids.enumerated() {
-            let y = hitY + CGFloat((Double(index) - phase) / Double(2 * divisions)) * travel
-            grid.isHidden = index > 2 * divisions + 1 || y < hitY || y > topY
+            let y = layout.hitY + CGFloat((Double(index) - phase) / Double(2 * divisions)) * travel
+            grid.isHidden = index > 2 * divisions + 1 || y < layout.hitY || y > layout.topY
             let path = CGMutablePath()
             for hand in [Stroke.left, .right] { let x = laneX(hand); path.move(to: CGPoint(x: x - 48, y: y)); path.addLine(to: CGPoint(x: x + 48, y: y)) }
             grid.path = path
@@ -390,7 +372,7 @@ final class DrummerRhythmScene: SKScene {
         for (index, head) in drumHeads.enumerated() {
             let active = pressing && ((index == 0) == (hand == .left))
             let sink = active && !reduced ? pow(sin(CGFloat(age / 0.13) * .pi), 2) : 0
-            head.position.y = hitY - 3 * sink
+            head.position.y = layout.hitY - 3 * sink
             head.fillColor = active ? white : skin
             let glowing = age >= 0 && age < 0.3 && ((index == 0) == (hand == .left))
             let glow = glowing ? 1 - CGFloat(age / 0.3) : 0
@@ -513,12 +495,12 @@ final class DrummerRhythmScene: SKScene {
             let pop = sin(entrance * .pi)
             friend.setScale(isJoined && entrance > 0 && !reduced ? 1 + 0.28 * pop : 1)
             let leap: CGFloat = isJoined && entrance > 0 && !reduced ? 18 * pop : 0
-            friend.position.y = friendHomePosition(for: index).y + bounce + leap
+            friend.position.y = layout.bandPositions[index].y + bounce + leap
             for k in 0..<6 {
                 guard let burst = friend.childNode(withName: "friend.burst.\(k)") else { continue }
                 if isJoined && entrance > 0 && !reduced {
                     let angle = CGFloat(k) * .pi / 3 + 0.3
-                    let radius = bandSize * (0.26 + 0.42 * (1 - entrance))
+                    let radius = layout.bandSize * (0.26 + 0.42 * (1 - entrance))
                     burst.position = CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
                     burst.alpha = min(1, entrance * 1.25); burst.setScale(0.6 + 0.6 * pop)
                 } else {
@@ -531,17 +513,17 @@ final class DrummerRhythmScene: SKScene {
                 halo.setScale(isJoined && !reduced ? 1 + 0.30 * sin(entrance * .pi) + 0.05 * pulse : 1)
             }
             if let beam = friend.childNode(withName: "friend.beam") as? SKShapeNode {
-                let bottom = max(-bandSize * 0.40, (stageFloorY - friend.position.y) / friend.yScale)
-                let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: bandSize * 0.95))
-                cone.addLine(to: CGPoint(x: -bandSize * 0.42, y: bottom))
-                cone.addLine(to: CGPoint(x: bandSize * 0.42, y: bottom)); cone.closeSubpath()
+                let bottom = max(-layout.bandSize * 0.40, (layout.stageFloorY - friend.position.y) / friend.yScale)
+                let cone = CGMutablePath(); cone.move(to: CGPoint(x: 0, y: layout.bandSize * 0.95))
+                cone.addLine(to: CGPoint(x: -layout.bandSize * 0.42, y: bottom))
+                cone.addLine(to: CGPoint(x: layout.bandSize * 0.42, y: bottom)); cone.closeSubpath()
                 beam.path = cone
                 beam.isHidden = !isJoined
                 beam.alpha = isJoined ? (allJoined ? 0.32 : 0.22) + (reduced ? 0 : 0.14 * sin(entrance * .pi)) : 0
             }
             friend.childNode(withName: "friend.pad")?.alpha = isJoined ? 1 : 0.45
             if let note = friend.childNode(withName: "friend.note") {
-                note.position = CGPoint(x: sin(beatPhase * 2 * .pi) * 6, y: bandSize * (0.28 + 0.34 * beatPhase))
+                note.position = CGPoint(x: sin(beatPhase * 2 * .pi) * 6, y: layout.bandSize * (0.28 + 0.34 * beatPhase))
                 note.alpha = isJoined && !reduced && showActor ? sin(beatPhase * .pi) : 0
             }
         }
@@ -580,7 +562,7 @@ final class DrummerRhythmScene: SKScene {
             cue.fillColor = laneColor(stroke)
             cue.isHidden = stroke == .rest || distance < 0 || distance > 1
             let projected = reduced ? ceil(max(0, distance) * 4) / 4 : max(0, distance)
-            cue.position = CGPoint(x: laneX(stroke), y: hitY + CGFloat(projected) * (topY - hitY))
+            cue.position = CGPoint(x: laneX(stroke), y: layout.hitY + CGFloat(projected) * (layout.topY - layout.hitY))
         }
         let serial = pressSerial?() ?? 0
         if serial != lastPress { lastPress = serial; pressTime = now }
@@ -591,7 +573,7 @@ final class DrummerRhythmScene: SKScene {
         for (index, head) in drumHeads.enumerated() {
             let hand: Stroke = index == 0 ? .left : .right
             let active = striking && stroke == hand
-            head.position.y = hitY - ((tapped == hand && !reduced) ? 3 : 0)
+            head.position.y = layout.hitY - ((tapped == hand && !reduced) ? 3 : 0)
             head.fillColor = tapped == hand ? white : skin
             halos[index].alpha = active ? 1 : 0.35; halos[index].setScale(1)
             halos[index].strokeColor = laneColor(hand).withAlphaComponent(active ? 1 : 0.5)
@@ -640,7 +622,7 @@ final class DrummerRhythmScene: SKScene {
                 guard live, !reduced, let hit else { spark.alpha = 0; continue }
                 let t = CGFloat(age / 0.45), eased = 1 - (1 - t) * (1 - t)
                 let angle = CGFloat(index) / 8 * 2 * .pi + 0.2
-                spark.position = CGPoint(x: x + cos(angle) * (16 + 54 * eased), y: hitY + 8 + sin(angle) * (10 + 40 * eased))
+                spark.position = CGPoint(x: x + cos(angle) * (16 + 54 * eased), y: layout.hitY + 8 + sin(angle) * (10 + 40 * eased))
                 spark.fillColor = hit.grade == .perfect ? gold : laneColor(hand)
                 spark.alpha = 1 - t; spark.setScale(1.2 - 0.6 * t)
             }
@@ -650,7 +632,7 @@ final class DrummerRhythmScene: SKScene {
                 judge.text = text; judge.fontColor = color
                 (judge.childNode(withName: "judgeShadow") as? SKLabelNode)?.text = text
                 let t = CGFloat(age / 0.6)
-                judge.position = CGPoint(x: x, y: hitY + 46 + (reduced ? 0 : 26 * t))
+                judge.position = CGPoint(x: x, y: layout.hitY + 46 + (reduced ? 0 : 26 * t))
                 judge.setScale(reduced ? 1 : (age < 0.08 ? 1.35 - CGFloat(age / 0.08) * 0.35 : 1))
                 judge.alpha = t < 0.6 ? 1 : (1 - t) / 0.4
             } else { judge.alpha = 0 }
@@ -662,7 +644,7 @@ final class DrummerRhythmScene: SKScene {
             if let expired, expired < age { judge.alpha = 0 }
             if let expired, expired < 0.6, !(live && age < expired) {
                 miss.alpha = 1 - CGFloat(expired / 0.6)
-                miss.position = CGPoint(x: x, y: hitY + 40 - (reduced ? 0 : CGFloat(expired / 0.6) * 14))
+                miss.position = CGPoint(x: x, y: layout.hitY + 40 - (reduced ? 0 : CGFloat(expired / 0.6) * 14))
             } else { miss.alpha = 0 }
         }
     }

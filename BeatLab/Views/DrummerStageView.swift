@@ -42,6 +42,7 @@ struct DrummerStageView: View {
                 .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("jumpCue")
         }
+        GeometryReader { proxy in
         ZStack(alignment: .bottom) {
             SpriteView(scene: scene, preferredFramesPerSecond: 60, options: [.allowsTransparency])
                 .accessibilityElement(children: .ignore)
@@ -69,11 +70,12 @@ struct DrummerStageView: View {
             HStack(spacing: 0) {
                 pad(.left)
                 pad(.right)
-            }.frame(height: 110)
+            }.frame(height: DrummerStageLayout(size: proxy.size, showActor: !textSize.isAccessibilitySize).drumTouchHeight)
         }
         .background(ConcertStageTheme.skyTop)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(ConcertStageTheme.border))
+        }
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("rhythmGameStage")
         .onAppear { configure(); haptic.prepare() }
