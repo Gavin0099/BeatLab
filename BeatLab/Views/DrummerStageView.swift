@@ -144,7 +144,7 @@ struct DrummerHUD: View {
         "森林樂團 \(min(4, max(0, joinedCount)))/4"
     }
     static func conciseFriendCue(friendsJoined: Int, nextFriendName: String?, remaining: Int) -> String {
-        if friendsJoined >= 4 { return "森林樂團全員到齊！" }
+        if friendsJoined >= 4 { return "全員大合奏中！" }
         if let name = nextFriendName, remaining > 0 { return "再跟上 \(remaining) 拍 · 邀\(name)" }
         return "跟拍邀森林朋友"
     }

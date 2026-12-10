@@ -160,8 +160,9 @@ final class DrummerStagePolishTests: XCTestCase {
         let baseY = friend.position.y
         mask = 1; scene.update(1)
         now = 4.35; scene.update(2)
-        XCTAssertGreaterThan(friend.xScale, 1.15)
-        XCTAssertGreaterThan(friend.position.y, baseY + 10)
+        let group = friend.childNode(withName: "//band.rig.group")
+        XCTAssertGreaterThan(friend.xScale * (group?.xScale ?? 1), 1.1)
+        XCTAssertGreaterThan(friend.position.y + (group?.position.y ?? 0), baseY + 2)
         XCTAssertGreaterThan(burst.alpha, 0.3)
         XCTAssertGreaterThan(hypot(burst.position.x, burst.position.y), 0)
         scene.reduced = true; scene.update(3)
@@ -274,7 +275,7 @@ final class DrummerStagePolishTests: XCTestCase {
                     let hero = try XCTUnwrap(scene.childNode(withName: "drummer")).position
                     for (a, b) in [(0, 1), (2, 3)] {
                         XCTAssertGreaterThan(positions[b].y, positions[a].y)
-                        XCTAssertGreaterThan(hypot(positions[a].x - positions[b].x, positions[a].y - positions[b].y), 55)
+                        XCTAssertGreaterThan(hypot(positions[a].x - positions[b].x, positions[a].y - positions[b].y), 45)
                         XCTAssertGreaterThan(hypot(positions[b].x - hero.x, positions[b].y - hero.y), 75)
                     }
                 }

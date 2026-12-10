@@ -503,11 +503,15 @@ final class DrummerRhythmScene: SKScene {
             let memberAge = now - friendJoinTimes[index]
             let entrance: CGFloat = (isJoined && memberAge >= 0 && memberAge < 1.0) ? CGFloat(1 - memberAge / 1.0) : 0
             let pulse = pow(sin(beatPhase * .pi), 2)
-            let bounce: CGFloat = isJoined && !reduced ? 4 * pulse : 0
+            let bounce: CGFloat = isJoined && !reduced ? 2.5 * pulse : 0
             let pop = sin(entrance * .pi)
-            friend.setScale(isJoined && entrance > 0 && !reduced ? 1 + 0.28 * pop : 1)
-            let leap: CGFloat = isJoined && entrance > 0 && !reduced ? 18 * pop : 0
+            friend.setScale(bandRigs[index] == nil && isJoined && !reduced ? 1 + 0.15 * pop : 1)
+            let leap: CGFloat = bandRigs[index] == nil && isJoined && !reduced ? 8 * pop : 0
             friend.position.y = layout.bandPositions[index].y + bounce + leap
+            if showActor {
+                let maxTopExtent = layout.bandSize * (0.5 * ForestBandMemberRig.maxEntranceScale + ForestBandMemberRig.maxVerticalLiftRatio) + 4
+                friend.position.y = min(friend.position.y, size.height - maxTopExtent)
+            }
             for k in 0..<6 {
                 guard let burst = friend.childNode(withName: "friend.burst.\(k)") else { continue }
                 if isJoined && entrance > 0 && !reduced {

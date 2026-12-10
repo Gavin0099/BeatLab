@@ -15,7 +15,7 @@ struct DrummerStageLayout: Equatable, Sendable {
     var rigHeight: CGFloat { min(176, max(144, min(size.width * 0.48, size.height * 0.34))) }
     var heroHeight: CGFloat { rigHeight * 0.85 }
     var heroCenter: CGPoint { CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54) }
-    var bandSize: CGFloat { showActor ? min(98, max(76, rigHeight * 0.56)) : 38 }
+    var bandSize: CGFloat { showActor ? min(88, max(70, rigHeight * 0.50)) : 38 }
     var topY: CGFloat { max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 46)) }
     var laneTopY: CGFloat { topY + 20 }
     var stageFloorY: CGFloat { topY + 24 }
@@ -24,12 +24,14 @@ struct DrummerStageLayout: Equatable, Sendable {
         guard showActor else {
             return [0.10, 0.20, 0.80, 0.90].map { CGPoint(x: size.width * $0, y: size.height - 22) }
         }
-        let frontY = max(stageFloorY + bandSize * 0.36, heroCenter.y - rigHeight * 0.12)
-        let backY = min(size.height - 38, heroCenter.y + rigHeight * 0.29)
-        return [CGPoint(x: max(38, size.width * 0.115), y: frontY),
-                CGPoint(x: max(60, size.width * 0.255), y: backY),
-                CGPoint(x: min(size.width - 38, size.width * 0.885), y: frontY),
-                CGPoint(x: min(size.width - 60, size.width * 0.745), y: backY)]
+        let maxBandTopReach = bandSize * (0.5 * ForestBandMemberRig.maxEntranceScale + ForestBandMemberRig.maxVerticalLiftRatio) + 7
+        let maxBandHalfWidth = bandSize * 0.5 * ForestBandMemberRig.maxEntranceScale + 2
+        let backY = min(size.height - maxBandTopReach, max(stageFloorY + bandSize * 0.44, heroCenter.y + rigHeight * 0.18))
+        let frontY = max(stageFloorY + bandSize * 0.34, min(backY - 22, heroCenter.y - rigHeight * 0.16))
+        return [CGPoint(x: max(maxBandHalfWidth, size.width * 0.13), y: frontY),
+                CGPoint(x: max(maxBandHalfWidth + 16, size.width * 0.27), y: backY),
+                CGPoint(x: min(size.width - maxBandHalfWidth, size.width * 0.87), y: frontY),
+                CGPoint(x: min(size.width - maxBandHalfWidth - 16, size.width * 0.73), y: backY)]
     }
     var demoBannerY: CGFloat { min(size.height * 0.64, topY - 18) }
     var stagePromptY: CGFloat { stageFloorY - 16 }

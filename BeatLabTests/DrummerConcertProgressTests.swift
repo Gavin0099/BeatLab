@@ -10,7 +10,7 @@ final class DrummerConcertProgressTests: XCTestCase {
         }
         XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 0, nextFriendName: nil, remaining: 0), "跟拍邀森林朋友")
         XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 1, nextFriendName: "小兔", remaining: 3), "再跟上 3 拍 · 邀小兔")
-        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 4, nextFriendName: nil, remaining: 0), "森林樂團全員到齊！")
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 4, nextFriendName: nil, remaining: 0), "全員大合奏中！")
         XCTAssertEqual(DrummerHUD.songProgressLabel, "曲目進度")
     }
     private func snapshot(_ ids: [Int], alignment: Double = 0, late: Int? = nil) throws -> RhythmGameSnapshot {

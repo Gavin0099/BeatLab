@@ -1,5 +1,6 @@
 import XCTest
 import SpriteKit
+import UIKit
 @testable import BeatLab
 import BeatLabCore
 
@@ -64,7 +65,7 @@ final class DrummerStageEvolutionTests: XCTestCase {
                 for i in positions.indices {
                     XCTAssertGreaterThan(hypot(positions[i].x - layout.heroCenter.x, positions[i].y - layout.heroCenter.y), 75)
                     for j in positions.indices where j > i {
-                        XCTAssertGreaterThan(hypot(positions[i].x - positions[j].x, positions[i].y - positions[j].y), 55)
+                        XCTAssertGreaterThan(hypot(positions[i].x - positions[j].x, positions[i].y - positions[j].y), 45)
                     }
                 }
             }
@@ -104,6 +105,44 @@ final class DrummerStageEvolutionTests: XCTestCase {
             let positions = handles.fireflies.map(\.position)
             DrummerStageBackdrop.update(handles, layout: layout, now: 10, energy: 0.5, beatPhase: 0.5, joinedMask: 0x0F, reduced: true)
             XCTAssertEqual(handles.fireflies.map(\.position), positions)
+        }
+    }
+
+    func testAllBandMembersStayStrictlyInsideStageBoundsAcrossPeakEntranceAndBeatFrames() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            var now = 4.0
+            var mask: UInt8 = 0
+            let scene = DrummerRhythmScene(size: size)
+            let texture = SKTexture(image: UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+                UIColor.white.setFill(); context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+            })
+            scene.bandRigTexture = { _, _ in texture }
+            scene.isDemo = { true }; scene.demoTime = { now }
+            scene.demo = { DrummerDemoTiming(start: 0, steps: [.left], stepDuration: 1) }
+            scene.concertState = { (mask, 0.5) }
+            scene.didMove(to: SKView()); scene.update(0)
+            mask = 0x0F; scene.update(1)
+            let layout = DrummerStageLayout(size: size, showActor: true)
+            for time in [4.0, 4.15, 4.25, 4.35, 4.5, 4.65, 4.75, 5.0, 5.25, 5.5] {
+                now = time; scene.update(time)
+                for index in 0..<4 {
+                    let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                    for part in ["base", "happy", "instrument"] {
+                        let sprite = try XCTUnwrap(friend.childNode(withName: "//band.rig.\(part)") as? SKSpriteNode)
+                        let left = -sprite.anchorPoint.x * sprite.size.width
+                        let bottom = -sprite.anchorPoint.y * sprite.size.height
+                        let points = [CGPoint(x: left, y: bottom), CGPoint(x: left + sprite.size.width, y: bottom),
+                                      CGPoint(x: left, y: bottom + sprite.size.height),
+                                      CGPoint(x: left + sprite.size.width, y: bottom + sprite.size.height)]
+                            .map { scene.convert($0, from: sprite) }
+                        let detail = "size=\(size) time=\(time) member=\(index) part=\(part)"
+                        XCTAssertLessThanOrEqual(points.map(\.y).max()!, size.height + 0.5, detail)
+                        XCTAssertGreaterThanOrEqual(points.map(\.x).min()!, -0.5, detail)
+                        XCTAssertLessThanOrEqual(points.map(\.x).max()!, size.width + 0.5, detail)
+                        XCTAssertGreaterThanOrEqual(points.map(\.y).min()!, layout.stageFloorY - 8, detail)
+                    }
+                }
+            }
         }
     }
 
