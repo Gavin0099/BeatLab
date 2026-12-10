@@ -673,6 +673,6 @@ final class DrummerRhythmScene: SKScene {
         let pop = !reduced && age >= 0 && age < 0.15 ? 1.3 - CGFloat(age / 0.15) * 0.3 : 1
         comboNumber.setScale(pop); comboNumber.fontColor = streak >= 8 ? gold : white
         let fade = CGFloat(max(0, min(1, (0.8 - age) / 0.4)))
-        comboNumber.alpha = 0.75 * fade; comboCaption.alpha = 0.65 * fade
+        comboNumber.alpha = fade; comboCaption.alpha = 0.78 * fade
     }
 }
