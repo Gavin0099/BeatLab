@@ -8,10 +8,12 @@
 
 | Slice | 工作內容 | 優先級 | 本輪狀態 |
 | --- | --- | --- | --- |
-| **DRUM-05A** | 修正 `1.28×1.28=1.64×` 雙重縮放＋`+18pt` 跳躍造成長頸龍頭部截斷之 P0 缺陷，建立逐幀動態邊界測試，移除重複全員到齊文字 | P0 | **執行中（本輪）** |
-| **DRUM-05B** | 成熟音樂遊戲 Art Direction 與構圖研究（《太鼓之達人》、《Muse Dash》、《Sackboy》、《DrumDrum》對照五大根本改變） | P0 | **執行中（本輪）** |
-| **DRUM-05C** | 使用真實 BeatLab 恐龍 PNG 素材產出**三套完全不同風格與構圖之完整遊戲設計稿（A／B／C）**，並附 4/4 全員高潮過場示意，與 Build 24 直接對照送審 **Owner Design Gate** | P0 | **執行中（本輪）** |
-| **DRUM-05D** | 依 Owner 選定設計稿製作正式森林場景與操作元件美術 | P1 | **HOLD（待 Design Gate 核准）** |
+| **DRUM-05A** | 修正 `1.28×1.28=1.64×` 雙重縮放＋`+18pt` 跳躍造成長頸龍頭部截斷之 P0 缺陷，建立逐幀動態邊界測試，移除重複全員到齊文字 | P0 | **完成（聚焦測試通過，真機待驗）** |
+| **DRUM-05B** | 成熟音樂遊戲 Art Direction 與構圖研究（《太鼓之達人》、《Muse Dash》、《Sackboy》、《DrumDrum》對照五大根本改變） | P0 | **完成** |
+| **DRUM-05C** | 使用真實 BeatLab 恐龍 PNG 素材產出**三套完全不同風格與構圖之完整遊戲設計稿（A／B／C）**，並附 4/4 全員高潮過場示意，與 Build 24 直接對照送審 **Owner Design Gate** | P0 | **完成（Owner 評選採用 B+ 方向，Design Gate 維持 HOLD）** |
+| **DRUM-05C2** | **B+ 混合設計與構圖精修**：以 B 星光樹屋奇幻音樂節為主＋A 木質皮革鼓面；縮減上方天空留白、擴大舞台與恐龍占比、左右雙色（青藍／暖橘）透視軌道與鼓面對齊落點、固定不干擾音符之回饋區、相同遊戲狀態控制變因對照 Build 24，並驗證 iOS Safe Area 與動態角色邊界 | P0 | **執行中（本輪）** |
+| **DRUM-05C3** | **B+ 五階段完整遊戲設計稿（真實恐龍素材）**：(1) 開場與倒數（零跳動固定容器）、(2) 正式演奏、(3) 夥伴加入瞬間、(4) 最後一拍完成且判定結束後鏡頭聚焦全員合奏高潮（無大字卡空白區）、(5) 統一星光音樂會結算與重新挑戰 | P0 | **執行中（本輪）** |
+| **DRUM-05D** | 依 Owner 核准之 B+ 設計稿製作正式森林場景與操作元件美術 | P1 | **HOLD（待 Owner Design Gate 核准）** |
 | **DRUM-05E** | 重建舞台構圖、景深、統一光影與去圓圈角色整合 | P1 | **HOLD** |
 | **DRUM-05F** | 重建融合場景之節奏軌道與立體打擊鼓面 | P1 | **HOLD** |
 | **DRUM-05G** | 完整開場、演奏、最後一拍淡出軌道→全員大合奏高潮與結算演出 | P1 | **HOLD** |
@@ -35,6 +37,18 @@
   - 方向 C（陽光林間派對大舞台）：`docs/design/drum05-mockups/drum05c_design_c_golden_carnival.png`
   - 4/4 全員大合奏高潮（空軌淡出）：`docs/design/drum05-mockups/drum05c_encore_4of4_climax.png`
   - Build 24 vs A/B/C 四欄並排比較圖：`docs/design/drum05-mockups/drum05c_side_by_side_comparison.png`
-- **本輪不執行（HOLD）**：`DRUM-05D～05H` 實作、Build 25 建置與 TestFlight 上傳，靜候 Owner Design Gate 選定方向。
+- **`DRUM-05C2`（B+ 混合構圖精修與同狀態控制對照 Build 24）**：
+  - 以 B 星光樹屋奇幻音樂節為世界觀基底＋A 立體木框皮革鼓面；裁切上方多餘天空使樹屋舞台上移擴大，主角恐龍放大至 `465px`、四位夥伴保持 **100% 原始 1:1 比例（無水平壓縮）** 站於木製露台。
+  - 左右透視軌道明確分色（左軌青藍＋右軌暖橘＋星光金中線），鼓面整合對應顏色落點目標環與柔光金色震波；`Perfect!` 與 `6 連擊` 移至舞台與軌道交界的固定回饋橋區，不干擾音符視線。
+  - 動態邊界與 iOS Safe Area 驗證（`1206×2622` @3x，頂部 HUD 下緣 `y=340`、左右邊界 `>= 12px`、底部 Home Indicator 保留 `y >= 2520`）：四位夥伴在靜止與 `1.32×` 縮放＋`+20%` 抬升峰值下皆嚴格留於舞台內（峰值左／右／頂邊距：翼龍 `18/648/149`、長頸龍 `739/54/105`、三角龍 `18/771/363`、甲龍 `710/16/421` px）。
+  - 交付圖：`docs/design/drum05-mockups/drum05c2_controlled_vs_build24.png`（嚴格控制相同狀態：`0/4`、`命中 1/32`、`60 BPM`、相同右軌 5 顆音符排列）、`docs/design/drum05-mockups/drum05c2_bplus_controlled_same_state.png`、`docs/design/drum05-mockups/drum05c2_bplus_master.png`。
+- **`DRUM-05C3`（B+ 五階段完整遊戲流程設計稿，真實恐龍素材）**：
+  - 1. 開場與倒數（零跳動固定容器＋浮層倒數）：`docs/design/drum05-mockups/drum05c3_stage1_opening_countin.png`
+  - 2. 正式演奏（雙色透視軌道＋固定回饋橋區）：`docs/design/drum05-mockups/drum05c3_stage2_playing.png`
+  - 3. 夥伴加入瞬間（甲龍彈跳＋金光音符＋非阻斷回饋條，軌道維持不中斷）：`docs/design/drum05-mockups/drum05c3_stage3_member_join.png`
+  - 4. 最後一拍完成後全員合奏高潮（僅於曲目最後一拍判定完成後才淡出軌道，鏡頭放大聚焦木製樹屋舞台與五隻恐龍主角，無大字卡空白區）：`docs/design/drum05-mockups/drum05c3_stage4_encore_climax.png`
+  - 5. 統一星光音樂會結算與重新挑戰（真實五恐龍慶祝橫幅＋三金星＋真實成員與成績卡＋大按鈕）：`docs/design/drum05-mockups/drum05c3_stage5_result.png`
+  - 五階段並排總覽：`docs/design/drum05-mockups/drum05c3_five_stages_overview.png`
+- **本輪不執行（HOLD）**：`DRUM-05D～05H` 實作、Build 25 建置與 TestFlight 上傳，靜候 Owner Design Gate v2 核准 B+ 方向。
 
-Status：AWAITING_OWNER_DESIGN_GATE（DRUM-05A～C 完成，待 Owner 選定 A／B／C／混合／重做方向後才啟動 05D～H 與 Build 25）
+Status：AWAITING_OWNER_DESIGN_GATE_V2（DRUM-05A～C3 完成，待 Owner 核准 B+ 設計稿通過 Design Gate 後才啟動 05D～H 與 Build 25）
