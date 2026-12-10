@@ -1,4 +1,5 @@
 import XCTest
+import SpriteKit
 @testable import BeatLab
 
 @MainActor
@@ -41,4 +42,41 @@ final class DrummerStageEvolutionTests: XCTestCase {
             }
         }
     }
+
+    func testForestConcertBackdropStaysStrictlyAboveStageFloorAndRespectsReduceMotion() {
+        for size in [CGSize(width: 355, height: 460), CGSize(width: 390, height: 620)] {
+            let layout = DrummerStageLayout(size: size, showActor: true)
+            let handles = DrummerStageBackdrop.build(layout: layout)
+            let names = ["concert.forest.far", "concert.forest.near", "concert.stageFloor", "concert.stageHorizon", "concert.fairylight.wire", "concert.stagePlank.0", "concert.stagePlank.1"]
+            for name in names {
+                XCTAssertNotNil(handles.root.childNode(withName: name), name)
+            }
+            XCTAssertEqual(handles.fairyLights.count, 8)
+            XCTAssertEqual(handles.fireflies.count, 6)
+            XCTAssertEqual(handles.bandShadows.count, 4)
+            XCTAssertNotNil(handles.heroShadow)
+            XCTAssertNotNil(handles.climaxRing)
+            for node in handles.root.children {
+                guard let shape = node as? SKShapeNode, let path = shape.path else {
+                    XCTFail("Expected a shape path for \(node.name ?? "unnamed")")
+                    continue
+                }
+                XCTAssertGreaterThanOrEqual(path.boundingBoxOfPath.minY + shape.position.y, layout.stageFloorY, node.name ?? "unnamed")
+            }
+            DrummerStageBackdrop.update(handles, layout: layout, now: 1, energy: 0.5, beatPhase: 0.5, joinedMask: 0, reduced: false)
+            XCTAssertEqual(handles.fullBandGlow.alpha, 0)
+            XCTAssertEqual(handles.climaxRing?.alpha, 0)
+            DrummerStageBackdrop.update(handles, layout: layout, now: 2, energy: 0.5, beatPhase: 0.5, joinedMask: 0x0F, reduced: false)
+            XCTAssertGreaterThan(handles.fullBandGlow.alpha, 0.2)
+            XCTAssertGreaterThan(handles.climaxRing?.alpha ?? 0, 0.4)
+            for fly in handles.fireflies {
+                XCTAssertGreaterThanOrEqual(fly.position.y - 2.5, layout.stageFloorY)
+            }
+            DrummerStageBackdrop.update(handles, layout: layout, now: 3, energy: 0.5, beatPhase: 0.5, joinedMask: 0x0F, reduced: true)
+            let positions = handles.fireflies.map(\.position)
+            DrummerStageBackdrop.update(handles, layout: layout, now: 10, energy: 0.5, beatPhase: 0.5, joinedMask: 0x0F, reduced: true)
+            XCTAssertEqual(handles.fireflies.map(\.position), positions)
+        }
+    }
+
 }
