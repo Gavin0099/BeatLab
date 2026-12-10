@@ -1,0 +1,1004 @@
+{
+  "status": "PASS",
+  "passed": 4,
+  "total": 4,
+  "grid": "60 BPM, 4/4, 48 kHz; times are relative to bar 1, beat 1 (no count-in)",
+  "charts": {
+    "chart_forest_carnival.json": {
+      "status": "PASS",
+      "details": {
+        "full": {
+          "targets": 36,
+          "R": 18,
+          "L": 18,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 3.0,
+              "frame": 144000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 6.5,
+              "frame": 312000
+            },
+            {
+              "seconds": 7.5,
+              "frame": 360000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 11.0,
+              "frame": 528000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 14.5,
+              "frame": 696000
+            },
+            {
+              "seconds": 15.5,
+              "frame": 744000
+            },
+            {
+              "seconds": 16.0,
+              "frame": 768000
+            },
+            {
+              "seconds": 17.0,
+              "frame": 816000
+            },
+            {
+              "seconds": 18.0,
+              "frame": 864000
+            },
+            {
+              "seconds": 19.0,
+              "frame": 912000
+            },
+            {
+              "seconds": 20.0,
+              "frame": 960000
+            },
+            {
+              "seconds": 21.0,
+              "frame": 1008000
+            },
+            {
+              "seconds": 21.5,
+              "frame": 1032000
+            },
+            {
+              "seconds": 22.5,
+              "frame": 1080000
+            },
+            {
+              "seconds": 23.5,
+              "frame": 1128000
+            },
+            {
+              "seconds": 24.0,
+              "frame": 1152000
+            },
+            {
+              "seconds": 25.0,
+              "frame": 1200000
+            },
+            {
+              "seconds": 26.0,
+              "frame": 1248000
+            },
+            {
+              "seconds": 27.0,
+              "frame": 1296000
+            },
+            {
+              "seconds": 28.0,
+              "frame": 1344000
+            },
+            {
+              "seconds": 29.0,
+              "frame": 1392000
+            },
+            {
+              "seconds": 29.5,
+              "frame": 1416000
+            },
+            {
+              "seconds": 30.5,
+              "frame": 1464000
+            },
+            {
+              "seconds": 31.5,
+              "frame": 1512000
+            }
+          ]
+        },
+        "preview": {
+          "targets": 18,
+          "R": 9,
+          "L": 9,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            4,
+            5,
+            4,
+            5
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 3.0,
+              "frame": 144000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 6.5,
+              "frame": 312000
+            },
+            {
+              "seconds": 7.5,
+              "frame": 360000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 11.0,
+              "frame": 528000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 14.5,
+              "frame": 696000
+            },
+            {
+              "seconds": 15.5,
+              "frame": 744000
+            }
+          ]
+        }
+      }
+    },
+    "chart_tropical_adventure.json": {
+      "status": "PASS",
+      "details": {
+        "full": {
+          "targets": 32,
+          "R": 16,
+          "L": 16,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 2.5,
+              "frame": 120000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 7.0,
+              "frame": 336000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 10.5,
+              "frame": 504000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 15.0,
+              "frame": 720000
+            },
+            {
+              "seconds": 16.0,
+              "frame": 768000
+            },
+            {
+              "seconds": 17.0,
+              "frame": 816000
+            },
+            {
+              "seconds": 18.0,
+              "frame": 864000
+            },
+            {
+              "seconds": 18.5,
+              "frame": 888000
+            },
+            {
+              "seconds": 20.0,
+              "frame": 960000
+            },
+            {
+              "seconds": 21.0,
+              "frame": 1008000
+            },
+            {
+              "seconds": 22.0,
+              "frame": 1056000
+            },
+            {
+              "seconds": 23.0,
+              "frame": 1104000
+            },
+            {
+              "seconds": 24.0,
+              "frame": 1152000
+            },
+            {
+              "seconds": 25.0,
+              "frame": 1200000
+            },
+            {
+              "seconds": 26.0,
+              "frame": 1248000
+            },
+            {
+              "seconds": 26.5,
+              "frame": 1272000
+            },
+            {
+              "seconds": 28.0,
+              "frame": 1344000
+            },
+            {
+              "seconds": 29.0,
+              "frame": 1392000
+            },
+            {
+              "seconds": 30.0,
+              "frame": 1440000
+            },
+            {
+              "seconds": 31.0,
+              "frame": 1488000
+            }
+          ]
+        },
+        "preview": {
+          "targets": 16,
+          "R": 8,
+          "L": 8,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 2.5,
+              "frame": 120000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 7.0,
+              "frame": 336000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 10.5,
+              "frame": 504000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 15.0,
+              "frame": 720000
+            }
+          ]
+        }
+      }
+    },
+    "chart_light_rock.json": {
+      "status": "PASS",
+      "details": {
+        "full": {
+          "targets": 52,
+          "R": 26,
+          "L": 26,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            6,
+            7,
+            6,
+            7,
+            6,
+            7,
+            6,
+            7
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 0.5,
+              "frame": 24000
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 2.5,
+              "frame": 120000
+            },
+            {
+              "seconds": 3.5,
+              "frame": 168000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 4.5,
+              "frame": 216000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 6.5,
+              "frame": 312000
+            },
+            {
+              "seconds": 7.0,
+              "frame": 336000
+            },
+            {
+              "seconds": 7.5,
+              "frame": 360000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 8.5,
+              "frame": 408000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 10.5,
+              "frame": 504000
+            },
+            {
+              "seconds": 11.5,
+              "frame": 552000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 12.5,
+              "frame": 600000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 14.5,
+              "frame": 696000
+            },
+            {
+              "seconds": 15.0,
+              "frame": 720000
+            },
+            {
+              "seconds": 15.5,
+              "frame": 744000
+            },
+            {
+              "seconds": 16.0,
+              "frame": 768000
+            },
+            {
+              "seconds": 16.5,
+              "frame": 792000
+            },
+            {
+              "seconds": 17.0,
+              "frame": 816000
+            },
+            {
+              "seconds": 18.0,
+              "frame": 864000
+            },
+            {
+              "seconds": 18.5,
+              "frame": 888000
+            },
+            {
+              "seconds": 19.5,
+              "frame": 936000
+            },
+            {
+              "seconds": 20.0,
+              "frame": 960000
+            },
+            {
+              "seconds": 20.5,
+              "frame": 984000
+            },
+            {
+              "seconds": 21.0,
+              "frame": 1008000
+            },
+            {
+              "seconds": 22.0,
+              "frame": 1056000
+            },
+            {
+              "seconds": 22.5,
+              "frame": 1080000
+            },
+            {
+              "seconds": 23.0,
+              "frame": 1104000
+            },
+            {
+              "seconds": 23.5,
+              "frame": 1128000
+            },
+            {
+              "seconds": 24.0,
+              "frame": 1152000
+            },
+            {
+              "seconds": 24.5,
+              "frame": 1176000
+            },
+            {
+              "seconds": 25.0,
+              "frame": 1200000
+            },
+            {
+              "seconds": 26.0,
+              "frame": 1248000
+            },
+            {
+              "seconds": 26.5,
+              "frame": 1272000
+            },
+            {
+              "seconds": 27.5,
+              "frame": 1320000
+            },
+            {
+              "seconds": 28.0,
+              "frame": 1344000
+            },
+            {
+              "seconds": 28.5,
+              "frame": 1368000
+            },
+            {
+              "seconds": 29.0,
+              "frame": 1392000
+            },
+            {
+              "seconds": 30.0,
+              "frame": 1440000
+            },
+            {
+              "seconds": 30.5,
+              "frame": 1464000
+            },
+            {
+              "seconds": 31.0,
+              "frame": 1488000
+            },
+            {
+              "seconds": 31.5,
+              "frame": 1512000
+            }
+          ]
+        },
+        "preview": {
+          "targets": 26,
+          "R": 13,
+          "L": 13,
+          "minimum_ioi_ms": 500.0,
+          "max_grid_drift_ms": 0.0,
+          "bar_target_counts": [
+            6,
+            7,
+            6,
+            7
+          ],
+          "onsets": [
+            {
+              "seconds": 0.0,
+              "frame": 0
+            },
+            {
+              "seconds": 0.5,
+              "frame": 24000
+            },
+            {
+              "seconds": 1.0,
+              "frame": 48000
+            },
+            {
+              "seconds": 2.0,
+              "frame": 96000
+            },
+            {
+              "seconds": 2.5,
+              "frame": 120000
+            },
+            {
+              "seconds": 3.5,
+              "frame": 168000
+            },
+            {
+              "seconds": 4.0,
+              "frame": 192000
+            },
+            {
+              "seconds": 4.5,
+              "frame": 216000
+            },
+            {
+              "seconds": 5.0,
+              "frame": 240000
+            },
+            {
+              "seconds": 6.0,
+              "frame": 288000
+            },
+            {
+              "seconds": 6.5,
+              "frame": 312000
+            },
+            {
+              "seconds": 7.0,
+              "frame": 336000
+            },
+            {
+              "seconds": 7.5,
+              "frame": 360000
+            },
+            {
+              "seconds": 8.0,
+              "frame": 384000
+            },
+            {
+              "seconds": 8.5,
+              "frame": 408000
+            },
+            {
+              "seconds": 9.0,
+              "frame": 432000
+            },
+            {
+              "seconds": 10.0,
+              "frame": 480000
+            },
+            {
+              "seconds": 10.5,
+              "frame": 504000
+            },
+            {
+              "seconds": 11.5,
+              "frame": 552000
+            },
+            {
+              "seconds": 12.0,
+              "frame": 576000
+            },
+            {
+              "seconds": 12.5,
+              "frame": 600000
+            },
+            {
+              "seconds": 13.0,
+              "frame": 624000
+            },
+            {
+              "seconds": 14.0,
+              "frame": 672000
+            },
+            {
+              "seconds": 14.5,
+              "frame": 696000
+            },
+            {
+              "seconds": 15.0,
+              "frame": 720000
+            },
+            {
+              "seconds": 15.5,
+              "frame": 744000
+            }
+          ]
+        }
+      }
+    },
+    "educational_progression_5levels.json": {
+      "status": "PASS",
+      "details": {
+        "levels": [
+          {
+            "targets": 4,
+            "R": 2,
+            "L": 2,
+            "minimum_ioi_ms": 1000.0,
+            "max_grid_drift_ms": 0.0,
+            "bar_target_counts": [
+              4
+            ],
+            "onsets": [
+              {
+                "seconds": 0.0,
+                "frame": 0
+              },
+              {
+                "seconds": 1.0,
+                "frame": 48000
+              },
+              {
+                "seconds": 2.0,
+                "frame": 96000
+              },
+              {
+                "seconds": 3.0,
+                "frame": 144000
+              }
+            ]
+          },
+          {
+            "targets": 2,
+            "R": 1,
+            "L": 1,
+            "minimum_ioi_ms": 2000.0,
+            "max_grid_drift_ms": 0.0,
+            "bar_target_counts": [
+              2
+            ],
+            "onsets": [
+              {
+                "seconds": 0.0,
+                "frame": 0
+              },
+              {
+                "seconds": 2.0,
+                "frame": 96000
+              }
+            ]
+          },
+          {
+            "targets": 8,
+            "R": 4,
+            "L": 4,
+            "minimum_ioi_ms": 500.0,
+            "max_grid_drift_ms": 0.0,
+            "bar_target_counts": [
+              8
+            ],
+            "onsets": [
+              {
+                "seconds": 0.0,
+                "frame": 0
+              },
+              {
+                "seconds": 0.5,
+                "frame": 24000
+              },
+              {
+                "seconds": 1.0,
+                "frame": 48000
+              },
+              {
+                "seconds": 1.5,
+                "frame": 72000
+              },
+              {
+                "seconds": 2.0,
+                "frame": 96000
+              },
+              {
+                "seconds": 2.5,
+                "frame": 120000
+              },
+              {
+                "seconds": 3.0,
+                "frame": 144000
+              },
+              {
+                "seconds": 3.5,
+                "frame": 168000
+              }
+            ]
+          },
+          {
+            "targets": 4,
+            "R": 2,
+            "L": 2,
+            "minimum_ioi_ms": 1000.0,
+            "max_grid_drift_ms": 0.0,
+            "bar_target_counts": [
+              4
+            ],
+            "onsets": [
+              {
+                "seconds": 0.0,
+                "frame": 0
+              },
+              {
+                "seconds": 1.0,
+                "frame": 48000
+              },
+              {
+                "seconds": 2.0,
+                "frame": 96000
+              },
+              {
+                "seconds": 3.0,
+                "frame": 144000
+              }
+            ]
+          },
+          {
+            "targets": 5,
+            "R": 3,
+            "L": 2,
+            "minimum_ioi_ms": 500.0,
+            "max_grid_drift_ms": 0.0,
+            "bar_target_counts": [
+              5
+            ],
+            "onsets": [
+              {
+                "seconds": 0.0,
+                "frame": 0
+              },
+              {
+                "seconds": 1.0,
+                "frame": 48000
+              },
+              {
+                "seconds": 1.5,
+                "frame": 72000
+              },
+              {
+                "seconds": 2.5,
+                "frame": 120000
+              },
+              {
+                "seconds": 3.5,
+                "frame": 168000
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "contract_version": "1.0.0",
+  "generator": {
+    "file": "compose_styles.py",
+    "sha256": "aae1017db61c92ddf0625930f28be54d72219d1b9ed140d1656ba76b0c3d40f5"
+  },
+  "styles": {
+    "forest_carnival": {
+      "seed": 101,
+      "event_counts": {
+        "base": 32,
+        "triceratops_xylophone": 47,
+        "pterodactyl_maracas": 36,
+        "ankylosaurus_tambourine": 19,
+        "brachiosaurus_ukulele": 96
+      },
+      "coda_event_counts": {
+        "base": 1,
+        "triceratops_xylophone": 1,
+        "pterodactyl_maracas": 1,
+        "ankylosaurus_tambourine": 1,
+        "brachiosaurus_ukulele": 3
+      },
+      "files": {
+        "forest_carnival/arrangement.json": "658be1fbbb2f8e14cf17ee9ebf86f9a6758967e1de38edb4fd056198813f2504",
+        "forest_carnival/forest_carnival_60bpm.mid": "359c918aa790c3b7dfe7b647d344d80bcb03808229153b1366dad62966a30209",
+        "forest_carnival/forest_carnival_80bpm.mid": "ae35f5037a502ce6a08fc2b02b6f3355321b35e9421ef34f9424a96b44c47ae0",
+        "forest_carnival/forest_carnival_96bpm.mid": "eca2a5346324892f3d65e7500ebcaa3e960d23fa012815ebefa6ef0a58d2b209",
+        "forest_carnival/forest_carnival_112bpm.mid": "7e9425c93f35ad952a1b9f5242c0b9767afa0760ed0283679d1dada5e9eb60c1"
+      }
+    },
+    "tropical_adventure": {
+      "seed": 202,
+      "event_counts": {
+        "base": 32,
+        "triceratops_xylophone": 40,
+        "pterodactyl_maracas": 64,
+        "ankylosaurus_tambourine": 32,
+        "brachiosaurus_ukulele": 144
+      },
+      "coda_event_counts": {
+        "base": 1,
+        "triceratops_xylophone": 1,
+        "pterodactyl_maracas": 1,
+        "ankylosaurus_tambourine": 1,
+        "brachiosaurus_ukulele": 3
+      },
+      "files": {
+        "tropical_adventure/arrangement.json": "4df70bd6fcc88fc8296d94040205f8cad0463ed644784893bdc7cd7d7d3ceef8",
+        "tropical_adventure/tropical_adventure_60bpm.mid": "f4bcef11709086a550c238116de234e7fb222c20b9bbc20c3cd525d49dcb0b8d",
+        "tropical_adventure/tropical_adventure_80bpm.mid": "a01b93e6b71946aa6686011f5483895daaddeeb0ff6324eb0b8b161bf444e5f9",
+        "tropical_adventure/tropical_adventure_96bpm.mid": "eca100223e301bc66407a5d59e77106f2b14f8070c12d842ed80d78be2c1b5e0",
+        "tropical_adventure/tropical_adventure_112bpm.mid": "a66f671ed508b1a4d13382cc703201e82a346349dbbdbe2b9584fb7e85843c29"
+      }
+    },
+    "light_rock": {
+      "seed": 303,
+      "event_counts": {
+        "base": 32,
+        "triceratops_xylophone": 52,
+        "pterodactyl_maracas": 64,
+        "ankylosaurus_tambourine": 20,
+        "brachiosaurus_ukulele": 144
+      },
+      "coda_event_counts": {
+        "base": 1,
+        "triceratops_xylophone": 1,
+        "pterodactyl_maracas": 1,
+        "ankylosaurus_tambourine": 1,
+        "brachiosaurus_ukulele": 3
+      },
+      "files": {
+        "light_rock/arrangement.json": "cfc5dd14c9d250eb0dfc33c531789be067c5eeca0f0ee77876485a4e0125b6aa",
+        "light_rock/light_rock_60bpm.mid": "13c9c03848b67dc2dabc89704c1160f4cc656c321b01bc3961fe058d96c0c3e4",
+        "light_rock/light_rock_80bpm.mid": "aabc5958e0b968e7ccf0912e9ec2797fadd6de5ae45e3d97ff66e57924d5855f",
+        "light_rock/light_rock_96bpm.mid": "7fff246ed3adf9906f821e9623a9f49b852d432b35d12739b08cbb51685a55b1",
+        "light_rock/light_rock_112bpm.mid": "5e13e91eed024a2db07ea88fbb728672bb6259142bff841bf9b2fb890f9b28b8"
+      }
+    }
+  }
+}

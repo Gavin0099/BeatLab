@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "bpm": 60,
+  "meter": "4/4",
+  "sampleRate": 48000,
+  "notation": ". is a rest; accent indices are zero-based.",
+  "levels": [
+    {
+      "level": 1,
+      "title": "Quarter Steady Pulse",
+      "teachingGoal": "Tap one even beat at a time.",
+      "difficultyTier": "beginner",
+      "demoPattern": {
+        "stepsPerBeat": 2,
+        "steps": [
+          "R",
+          ".",
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          "."
+        ]
+      },
+      "handErgonomics": {
+        "alternating": true,
+        "guidance": "Alternate on each quarter note."
+      },
+      "accentSteps": []
+    },
+    {
+      "level": 2,
+      "title": "Breath & Rests",
+      "teachingGoal": "Let the silent beats breathe.",
+      "difficultyTier": "beginner",
+      "demoPattern": {
+        "stepsPerBeat": 2,
+        "steps": [
+          "R",
+          ".",
+          ".",
+          ".",
+          "L",
+          ".",
+          ".",
+          "."
+        ]
+      },
+      "handErgonomics": {
+        "alternating": true,
+        "guidance": "Alternate hands with time to reset."
+      },
+      "accentSteps": []
+    },
+    {
+      "level": 3,
+      "title": "Eighth-Note Groove",
+      "teachingGoal": "Count 1-and-2-and with even taps.",
+      "difficultyTier": "developing",
+      "demoPattern": {
+        "stepsPerBeat": 2,
+        "steps": [
+          "R",
+          "L",
+          "R",
+          "L",
+          "R",
+          "L",
+          "R",
+          "L"
+        ]
+      },
+      "handErgonomics": {
+        "alternating": true,
+        "guidance": "Alternate relaxed hands on every hit."
+      },
+      "accentSteps": []
+    },
+    {
+      "level": 4,
+      "title": "Strong-Beat Accents",
+      "teachingGoal": "Play beats 1 and 3 a little stronger, without speeding up.",
+      "difficultyTier": "developing",
+      "demoPattern": {
+        "stepsPerBeat": 2,
+        "steps": [
+          "R",
+          ".",
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          "."
+        ]
+      },
+      "handErgonomics": {
+        "alternating": true,
+        "guidance": "Alternate hands; accents are gentle."
+      },
+      "accentSteps": [
+        0,
+        4
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Gentle Syncopation",
+      "teachingGoal": "Notice a tap between beats and return to the pulse.",
+      "difficultyTier": "exploring",
+      "demoPattern": {
+        "stepsPerBeat": 2,
+        "steps": [
+          "R",
+          ".",
+          "L",
+          "R",
+          ".",
+          "L",
+          ".",
+          "R"
+        ]
+      },
+      "handErgonomics": {
+        "alternating": true,
+        "guidance": "Alternate hands through the offbeat."
+      },
+      "accentSteps": []
+    }
+  ]
+}

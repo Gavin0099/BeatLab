@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "tropical_adventure",
+  "title": "Tropical Adventure",
+  "bpm": 60,
+  "meter": "4/4",
+  "bars": 8,
+  "sampleRate": 48000,
+  "patterns": [
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        "R",
+        ".",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        ".",
+        "R",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        "R",
+        ".",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        ".",
+        "R",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        "R",
+        ".",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        ".",
+        "R",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        "R",
+        ".",
+        "."
+      ]
+    },
+    {
+      "stepsPerBeat": 2,
+      "steps": [
+        "L",
+        ".",
+        "R",
+        ".",
+        "L",
+        ".",
+        "R",
+        "."
+      ]
+    }
+  ],
+  "preview": {
+    "bars": 4,
+    "patterns": [
+      {
+        "stepsPerBeat": 2,
+        "steps": [
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          "R",
+          ".",
+          "."
+        ]
+      },
+      {
+        "stepsPerBeat": 2,
+        "steps": [
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          ".",
+          "R",
+          "."
+        ]
+      },
+      {
+        "stepsPerBeat": 2,
+        "steps": [
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          "R",
+          ".",
+          "."
+        ]
+      },
+      {
+        "stepsPerBeat": 2,
+        "steps": [
+          "L",
+          ".",
+          "R",
+          ".",
+          "L",
+          ".",
+          "R",
+          "."
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "name": "Invitation",
+      "bars": [
+        1,
+        2
+      ],
+      "joinThreshold": 0.75
+    },
+    {
+      "name": "First friend",
+      "bars": [
+        3,
+        4
+      ],
+      "joinThreshold": 0.75
+    },
+    {
+      "name": "More friends",
+      "bars": [
+        5,
+        6
+      ],
+      "joinThreshold": 0.75
+    },
+    {
+      "name": "Full band",
+      "bars": [
+        7,
+        8
+      ],
+      "joinThreshold": 0.75
+    }
+  ],
+  "handErgonomics": {
+    "alternating": true,
+    "guidance": "Alternate hands on successive hits; keep wrists relaxed."
+  },
+  "accentSteps": [
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      4
+    ]
+  ],
+  "teachingGoal": "Leave space for sunny rests and bounce gently on the marked beats.",
+  "notation": "Each pattern is one 4/4 bar; . is a rest. Accent indices are zero-based within each bar.",
+  "integrationNote": "Draft only: BeatLab currently accepts one repeating bar and uses '-' for rests; adapt explicitly before integration."
+}

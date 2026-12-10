@@ -15,10 +15,10 @@
 | --- | --- | --- | --- |
 | **MUSIC-01M0** | 現況盤點、效率基準定義、5 角色音訊與譜面介面凍結（`contract.json`） | P0 | **完成** |
 | **MUSIC-01M1** | 本機工具、商用授權與 Mac mini M4 16GB 可行性矩陣 | P0 | **完成** |
-| **MUSIC-01M2A** | 確定性 MIDI 原創編曲三風格（森林嘉年華、熱帶探險、輕搖滾，60 BPM 4/4，32s / 8 小節＋離線 80/96/112 BPM 參數變體） | M0（平行 Worker A） | **執行中（本輪）** |
-| **MUSIC-01M2B** | 本機零授權風險物理建模音色引擎（Swift `swiftc -O`：木琴／沙鈴／鈴鼓／Karplus-Strong 烏克麗麗／木質低音基底＋原創打擊與夥伴加入 SFX） | M1（平行 Worker B） | **執行中（本輪）** |
-| **MUSIC-01M2C** | 節奏教育難度與原創離線譜面三候選（四分、空拍、八分、重音、切分，同 MIDI 時間網格，零改動 `lessons.json`）＋獨立譜面驗證器 | M0（平行 Worker C） | **執行中（本輪）** |
-| **MUSIC-01M3** | **Music Design Gate（強制停下）**：匿名 4 軌同音量（`-18.0 dBFS RMS`）、同 60 BPM、同 32.000s 盲聽包（3 新候選＋既有 `DRUM-04J` 基準）＋單軌／0/部分/4 成員混音＋獨立 Verifier 報告＋密封解答 | M2A/B/C（本輪終點） | **執行中（本輪）** |
+| **MUSIC-01M2A** | 確定性 MIDI 原創編曲三風格（森林嘉年華、熱帶探險、輕搖滾，60 BPM 4/4，32s / 8 小節＋離線 80/96/112 BPM 參數變體） | M0（平行 Worker A） | **完成（3 套編曲＋12 份標準 MIDI 驗證通過）** |
+| **MUSIC-01M2B** | 本機零授權風險物理建模音色引擎（Swift `swiftc -O`：木琴／沙鈴／鈴鼓／Karplus-Strong 烏克麗麗／木質低音基底＋原創打擊與夥伴加入 SFX） | M1（平行 Worker B） | **完成（M4 渲染 32s 5 分軌僅 0.29–0.34s、峰值 RAM ~45 MB＋8 份原創 SFX）** |
+| **MUSIC-01M2C** | 節奏教育難度與原創離線譜面三候選（四分、空拍、八分、重音、切分，同 MIDI 時間網格，零改動 `lessons.json`）＋獨立譜面驗證器 | M0（平行 Worker C） | **完成（4/4 譜面 0.000 ms 網格誤差＋負向測試全通過）** |
+| **MUSIC-01M3** | **Music Design Gate（強制停下）**：匿名 4 軌同音量（`-18.00 dBFS RMS`）、同 60 BPM、同 32.000s 盲聽包（3 新候選＋既有 `DRUM-04J` 基準）＋單軌／0/部分/4 成員混音＋獨立 Verifier 報告＋密封解答 | M2A/B/C（本輪終點） | **AWAITING_OWNER_M3_BLIND_LISTENING_GATE（停於此處）** |
 | **MUSIC-01M4** | 單關五角色完整音樂包與 16 masks 獨立驗證 | M3 GO | **HOLD** |
 | **MUSIC-01M5** | 整合至既有 `DrummerBackingTrack` / `DrummerStemMixer`（零改 DSP／Core） | M4 GO | **HOLD** |
 | **MUSIC-01M6** | 真機試玩與兒童體驗 Gate | M5 GO | **HOLD** |
@@ -55,3 +55,18 @@
 - **允許寫入範圍（M0–M3）**：`docs/slices/MUSIC-01.md`、`PLAN.md`（狀態摘要）、`music-pack/MUSIC-01/**`（其中 `m2a_midi/` 專屬 Worker A、`m2b_timbre/` 專屬 Worker B、`m2c_charts/` 專屬 Worker C、`m3_blind_gate/` 由 Orchestrator 彙整驗證）。
 - **嚴格禁止修改（0 diff）**：`BeatLab/**`、`Sources/**`、`BeatLabTests/**`、`BeatLabUITests/**`、`BeatLab.xcodeproj/**`、`art-source/DRUM-03/**`、`art-source/DRUM-04I/**`、`art-source/DRUM-05D/**`、`ai-governance-framework/**`、`AGENTS.base.md`。
 - **Rollback**：本階段所有產出皆為 `music-pack/MUSIC-01/` 離線檔案與文件，移除該目錄並還原 `PLAN.md` 即可 100% 無副作用回退。
+
+## 本輪實測證據（M0–M3，停於 M3 Music Design Gate）
+
+- **Apple M4 原生渲染實測（`swiftc -O AcousticSynth.swift`）**：
+  - `forest_carnival`（230 events）：`0.34 s`、峰值 RSS `47.5 MB`
+  - `tropical_adventure`（312 events）：`0.30 s`、峰值 RSS `47.6 MB`
+  - `light_rock`（312 events）：`0.29 s`、峰值 RSS `47.6 MB`
+  - 8 份原創 SFX 產出：`0.04 s`、峰值 RSS `10.1 MB`
+- **獨立音訊與譜面 Verifier 結果（`music-pack/MUSIC-01/m3_blind_gate/m3_verification_report.json`）**：
+  - 4 軌匿名盲聽混音（`Track_01.wav`～`Track_04.wav`）：皆為 `48,000 Hz` / 16-bit mono / 精準 `32.000 s`（`1,536,000 frames`），響度精準對齊 **`-18.00 dBFS RMS`**（誤差 `0.00 dB`），峰值 `-3.14 ～ -1.51 dBFS`（全 16 組加入 mask 零爆音），循環邊界 `-120.0 dBFS` 零喀嚓聲。
+  - 28 份匿名分軌與漸進混音（每軌含 `0/4 base`、4 單軌、`2/4 partial`、`2s coda`）全數通過非靜音與零削波檢查。
+  - `m2c_charts/verify_charts.py`：**4/4 PASS**，`0.000 ms` 網格誤差、最小 IOI `>= 250 ms`、零重疊拍點，且 4 項負向突變測試正確攔截；既有 `lessons.json` 零修改（註：現行 App `lessons.json` 僅支援單一重複小節與 `-` 休止符，M4/M5 整合時須對應轉譯）。
+- **誠實非宣稱**：本輪尚未進行人工聽感盲聽、真機播放或兒童試玩，亦尚未量測人類 DAW 基準工時，**不宣稱任何 300× 達成率或音樂好聽度通過**；`M4～M8` 全部維持 **HOLD**。
+
+Status：AWAITING_OWNER_M3_BLIND_LISTENING_GATE（M0–M3 完成，待 Owner 盲聽評分選出音樂方向後再評估 M4–M5）

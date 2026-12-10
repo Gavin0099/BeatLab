@@ -1,0 +1,22 @@
+{
+  "warning": "DO NOT OPEN BEFORE COMPLETING BLIND LISTENING EVALUATION!",
+  "seed": 20261210,
+  "tracks": {
+    "Track_01": {
+      "style_id": "forest_carnival",
+      "label": "原創森林嘉年華（M2A+M2B）"
+    },
+    "Track_02": {
+      "style_id": "baseline_drum04j",
+      "label": "既有基準（DRUM-04J）"
+    },
+    "Track_03": {
+      "style_id": "tropical_adventure",
+      "label": "原創熱帶探險（M2A+M2B）"
+    },
+    "Track_04": {
+      "style_id": "light_rock",
+      "label": "原創輕搖滾（M2A+M2B）"
+    }
+  }
+}

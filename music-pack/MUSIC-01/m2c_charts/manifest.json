@@ -1,0 +1,9 @@
+{
+  "algorithm": "SHA-256",
+  "charts": {
+    "chart_forest_carnival.json": "0c3f41f8cc129def90b1c3df0436e39570e9e18b2072b11a99ec21b9d6f88ed5",
+    "chart_tropical_adventure.json": "86c7ef9675adf5150b0018e7b98275ad9dcd1423f88c7caf55bd16406073122c",
+    "chart_light_rock.json": "0d2ded87e7978e40ef031ff77f09c344e49ba86d9e8d48aa5a70ff0e35b9c1e2",
+    "educational_progression_5levels.json": "d2c6a8199cac43e3311880863264e3a92fc64c00edc75b396a76bf8754759d44"
+  }
+}

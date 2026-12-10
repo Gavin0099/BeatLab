@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "blind_target_rms_dbfs": -18.0,
+  "sample_rate": 48000,
+  "duration_s": 32.0,
+  "tracks": {
+    "Track_01": {
+      "file": "Track_01.wav",
+      "sha256": "9ad5e495bf0cc945ec8875bf3c96b57f71b60699863f94fcc8c1399e47b4aac1",
+      "metrics": {
+        "frames": 1536000,
+        "duration_s": 32.0,
+        "peak_linear": 0.696289,
+        "peak_dbfs": -3.144,
+        "rms_dbfs": -18.0,
+        "loop_edge_dbfs": -120.0
+      },
+      "all_16_masks_max_peak_dbfs": -3.237,
+      "stems_verified": 7
+    },
+    "Track_02": {
+      "file": "Track_02.wav",
+      "sha256": "ea60c0695a2d79ecc3e1729afd827198157636fe970c83de04c939e4d1575c5e",
+      "metrics": {
+        "frames": 1536000,
+        "duration_s": 32.0,
+        "peak_linear": 0.839996,
+        "peak_dbfs": -1.514,
+        "rms_dbfs": -18.0,
+        "loop_edge_dbfs": -120.0
+      },
+      "all_16_masks_max_peak_dbfs": -1.864,
+      "stems_verified": 7
+    },
+    "Track_03": {
+      "file": "Track_03.wav",
+      "sha256": "d34df46a33ab0bdea7d0069ebee5b95fa46ecb59b61b9709084de79736fa3c08",
+      "metrics": {
+        "frames": 1536000,
+        "duration_s": 32.0,
+        "peak_linear": 0.753326,
+        "peak_dbfs": -2.46,
+        "rms_dbfs": -18.0,
+        "loop_edge_dbfs": -120.0
+      },
+      "all_16_masks_max_peak_dbfs": -2.697,
+      "stems_verified": 7
+    },
+    "Track_04": {
+      "file": "Track_04.wav",
+      "sha256": "20235df1b8935d762d05e327cbf0f10bb436e28fa0389073c2d506af341b5c8d",
+      "metrics": {
+        "frames": 1536000,
+        "duration_s": 32.0,
+        "peak_linear": 0.757172,
+        "peak_dbfs": -2.416,
+        "rms_dbfs": -18.0,
+        "loop_edge_dbfs": -120.0
+      },
+      "all_16_masks_max_peak_dbfs": -2.715,
+      "stems_verified": 7
+    }
+  },
+  "charts_verification": "PASS: 4/4 chart files; grid drift 0.000 ms, minimum IOI >= 250 ms, no duplicate targets (for passing files).\n  chart_forest_carnival.json: PASS\n  chart_tropical_adventure.json: PASS\n  chart_light_rock.json: PASS\n  educational_progression_5levels.json: PASS",
+  "m4_render_benchmarks": {
+    "forest_carnival": {
+      "wall_seconds": 0.34,
+      "peak_rss_bytes": 47513600
+    },
+    "tropical_adventure": {
+      "wall_seconds": 0.3,
+      "peak_rss_bytes": 47644672
+    },
+    "light_rock": {
+      "wall_seconds": 0.29,
+      "peak_rss_bytes": 47611904
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "cpu": "Apple M4",
+  "architecture": "arm64",
+  "compiler": "Apple Swift 6.4.2, swiftc -O",
+  "benchmark_fixture": "smoke_fixture.json",
+  "benchmarks": {
+    "render": {
+      "wall_seconds": 0.22,
+      "peak_rss_bytes": 47022080,
+      "source": "render_time.txt"
+    },
+    "sfx": {
+      "wall_seconds": 0.04,
+      "peak_rss_bytes": 10125312,
+      "source": "sfx_time.txt"
+    }
+  },
+  "sfx": {
+    "sfx_drum_left.wav": {
+      "sha256": "94c1f2da82abc28444d06f286d05a005e6add2dc58068ba375503e98f6576d22",
+      "frames": 28800,
+      "peak_linear": 0.315256202887051
+    },
+    "sfx_drum_right.wav": {
+      "sha256": "66e0d2f23a7524f8fc90686061db50ff418d3ae011bc084c1698b43368e17561",
+      "frames": 28800,
+      "peak_linear": 0.3224890896328623
+    },
+    "sfx_finale_fanfare.wav": {
+      "sha256": "daacda5f9aa004c5017ff43ba15956e394d78488a13a7135e2cb27bda9b4b9ae",
+      "frames": 72000,
+      "peak_linear": 0.26917325357829525
+    },
+    "sfx_join_ankylosaurus.wav": {
+      "sha256": "072ab5d7451971ef3f07fa4bcf33ddfc7fdc4e945090b2d8b792120b1d0ddd9d",
+      "frames": 72000,
+      "peak_linear": 0.06823938718832973
+    },
+    "sfx_join_brachiosaurus.wav": {
+      "sha256": "3e01f94b0003db651cb6adc639fb7ffa1fe37ca6f9d52ca1caa90c453be33877",
+      "frames": 72000,
+      "peak_linear": 0.10348826563310648
+    },
+    "sfx_join_pterodactyl.wav": {
+      "sha256": "a02c41bd80149eaa9c00d715a33897bfc19e49e8164614d7ceb8defd87a2a4f8",
+      "frames": 72000,
+      "peak_linear": 0.037110507522812586
+    },
+    "sfx_join_triceratops.wav": {
+      "sha256": "94504fa2f5f90a0a67947ba32e2e8999b832abbeeb118c9f14273f3e4d76dd36",
+      "frames": 72000,
+      "peak_linear": 0.1986754966887417
+    },
+    "sfx_perfect_chime.wav": {
+      "sha256": "3d332556d032b33bc20d11d72e7e6ffa2086da6cd6e1f1732a85ce0d8eb41c11",
+      "frames": 72000,
+      "peak_linear": 0.17133091219824823
+    }
+  },
+  "verification": "WAV format, frame counts, peak below 0.92, additive mixes within PCM rounding, and invalid event rejection checked; listening evaluation not performed."
+}
