@@ -25,6 +25,12 @@
 		B10700000000000000000004 = { isa = PBXBuildFile; fileRef = B10700000000000000000003; };
 		B10800000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DrummerStemMixTests.swift; sourceTree = SOURCE_ROOT; };
 		B10800000000000000000002 = { isa = PBXBuildFile; fileRef = B10800000000000000000001; };
+		B10900000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLab/Views/DrummerStageLayout.swift; sourceTree = SOURCE_ROOT; };
+		B10900000000000000000002 = { isa = PBXBuildFile; fileRef = B10900000000000000000001; };
+		B10900000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLab/Views/DrummerStageBackdrop.swift; sourceTree = SOURCE_ROOT; };
+		B10900000000000000000004 = { isa = PBXBuildFile; fileRef = B10900000000000000000003; };
+		B10900000000000000000005 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DrummerStageEvolutionTests.swift; sourceTree = SOURCE_ROOT; };
+		B10900000000000000000006 = { isa = PBXBuildFile; fileRef = B10900000000000000000005; };
 		B10400000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLab/Audio/DrummerDemoAudio.swift; sourceTree = SOURCE_ROOT; };
 		B10400000000000000000002 = { isa = PBXBuildFile; fileRef = B10400000000000000000001; };
 		B10400000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLab/App/DrummerConcertProgress.swift; sourceTree = SOURCE_ROOT; };
@@ -348,6 +354,8 @@
 			files = (
 				B10300000000000000000002,
 				B10300000000000000000004,
+				B10900000000000000000002,
+				B10900000000000000000004,
 				B10400000000000000000002,
 				B10400000000000000000004,
 				B10500000000000000000002,
@@ -529,6 +537,7 @@
 				B10600000000000000000006,
 				B10700000000000000000004,
 				B10800000000000000000002,
+				B10900000000000000000006,
 				5C3B21258D400791BD3ABB93,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -771,6 +780,8 @@
 			children = (
 				B10300000000000000000001,
 				B10300000000000000000003,
+				B10900000000000000000001,
+				B10900000000000000000003,
 				B10400000000000000000001,
 				B10400000000000000000003,
 				B10500000000000000000001,
@@ -817,6 +828,7 @@
 				B10600000000000000000005,
 				B10700000000000000000003,
 				B10800000000000000000001,
+				B10900000000000000000005,
 				D0840374FAC37A8DA203B37F,
 			);
 			name = BeatLabTests;
