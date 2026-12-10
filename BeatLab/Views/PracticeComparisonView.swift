@@ -67,9 +67,12 @@ struct PracticeComparisonView: View {
                     }
                     // While paused the UIKit tap pads and SpriteKit stage must not
                     // take touches or accessibility hits meant for the pause panel.
-                    .allowsHitTesting(practice.phase != .paused)
-                    .accessibilityHidden(practice.phase == .paused)
-                    .overlay { if practice.phase == .paused { pausePanel } }
+                    .allowsHitTesting(practice.phase != .paused && !isInitialDrummerPreparation)
+                    .accessibilityHidden(practice.phase == .paused || isInitialDrummerPreparation)
+                    .overlay {
+                        if practice.phase == .paused { pausePanel }
+                        else if isInitialDrummerPreparation { preparationPanel }
+                    }
             }
         }
         .onAppear { configureScene() }
@@ -140,6 +143,19 @@ struct PracticeComparisonView: View {
                 practice.tap(at: time, accessibility: accessibility, stroke: stroke)
             }
         }.frame(maxWidth: .infinity).opacity(practice.phase == .paused ? 0.4 : 1)
+    }
+    private var isInitialDrummerPreparation: Bool {
+        practice.presentation == .drummer && practice.phase == .preparing && !practice.isResuming
+    }
+    private var preparationPanel: some View {
+        ZStack {
+            ConcertStageTheme.skyTop.opacity(0.95).ignoresSafeArea()
+            VStack(spacing: 20) {
+                ProgressView("森林音樂會準備中…").tint(ConcertStageTheme.gold)
+                Button("取消這次練習", action: exit).buttonStyle(ConcertSecondaryButtonStyle())
+            }.padding(24).frame(maxWidth: 480)
+                .background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 22))
+        }
     }
     private var pausePanel: some View {
         ZStack {

@@ -29,7 +29,7 @@ struct PracticeView: View {
 
     private var phaseContent: some View {
         Group {
-        if (practice.phase == .demo || practice.phase == .playing || practice.phase == .paused || (practice.phase == .preparing && practice.isResuming)) && !practice.isCalibrating, let lesson = practice.selected {
+        if (practice.phase == .demo || practice.phase == .playing || practice.phase == .paused || (practice.phase == .preparing && (practice.isResuming || practice.presentation == .drummer))) && !practice.isCalibrating && practice.selected != nil {
             PracticeComparisonView(theme: missionTheme, exit: {
                 practice.cancel(audio: audio, message: "這次挑戰已停止，沒有計入成績。"); showingJourney = true
             })

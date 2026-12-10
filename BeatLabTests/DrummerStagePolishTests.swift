@@ -400,4 +400,54 @@ final class DrummerStagePolishTests: XCTestCase {
         now = 7.4; scene.update(7); XCTAssertEqual(pool.alpha, staticAlpha, accuracy: 0.001)
     }
 
+    func testCountInRemainingBeatsUsesTempoInsteadOfHardcodedFourSeconds() {
+        for (bpm, values) in [(60, [(0.0, 4), (1.2, 3), (3.9, 1)]), (120, [(0.0, 4), (0.6, 3), (1.9, 1)])] {
+            for (elapsed, expected) in values {
+                XCTAssertEqual(DrummerStageView.countInRemainingBeats(elapsed: elapsed, bpm: bpm), expected)
+            }
+            XCTAssertNil(DrummerStageView.countInRemainingBeats(elapsed: bpm == 60 ? 4 : 2, bpm: bpm))
+        }
+        for elapsed in [-1.0, Double.nan, .infinity] {
+            XCTAssertNil(DrummerStageView.countInRemainingBeats(elapsed: elapsed, bpm: 60))
+        }
+    }
+
+    func testSceneIgnoresSubPointResizePreservesJoinedStateAndResetsCleanlyAcross20Restarts() throws {
+        var mask: UInt8 = 0
+        var now = 0.0
+        var epoch = 100.0
+        var session = try TimingSession(targets: [TimingTarget(id: 0, time: epoch + 1, stroke: .left)])
+        let scene = DrummerRhythmScene(size: CGSize(width: 390, height: 600))
+        scene.elapsed = { now }; scene.concertState = { (mask, 0.5) }
+        scene.snapshot = { RhythmGameSnapshot(targets: [TimingTarget(id: 0, time: epoch + 1, stroke: .left)], hits: session.hits, epoch: epoch, duration: 10, alignment: 0, bpm: 60) }
+        scene.didMove(to: SKView()); scene.update(0)
+        XCTAssertEqual(scene.rebuildCount, 1)
+        scene.size = CGSize(width: 390.4, height: 599.7); scene.update(1)
+        XCTAssertEqual(scene.rebuildCount, 1)
+        mask = 3; now = 1; scene.update(1.5)
+        scene.size = CGSize(width: 375, height: 560); scene.update(2)
+        XCTAssertEqual(scene.rebuildCount, 2)
+        for index in 0..<2 {
+            let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+            XCTAssertEqual(friend.alpha, 1); XCTAssertEqual(friend.xScale, 1)
+            XCTAssertEqual(try XCTUnwrap(friend.childNode(withName: "friend.burst.0")).alpha, 0)
+        }
+        for run in 0..<20 {
+            epoch = 100 + Double(run * 30)
+            let targets = [TimingTarget(id: 0, time: epoch + 1, stroke: .left)]
+            session = try TimingSession(targets: targets); session.tap(at: epoch + 1)
+            mask = 15; now = 1.1; scene.update(Double(run * 2 + 3))
+            epoch += 20; session = try TimingSession(targets: [TimingTarget(id: 0, time: epoch + 1, stroke: .left)])
+            mask = 0; now = 0; scene.update(Double(run * 2 + 4))
+            for index in 0..<4 {
+                let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
+                XCTAssertEqual(friend.alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.0001)
+                XCTAssertTrue([friend.position.x, friend.position.y, friend.xScale, friend.yScale, friend.zRotation].allSatisfy(\.isFinite))
+            }
+            for name in ["spark.left.0", "spark.right.0", "judge.left", "judge.right", "miss.left", "miss.right", "comboNumber", "comboCaption"] {
+                XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: name)).alpha, 0)
+            }
+        }
+    }
+
 }

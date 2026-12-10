@@ -7,15 +7,22 @@ struct DrummerStageView: View {
     static let missCueText = "接下一拍"
     @EnvironmentObject private var practice: PracticeStore
     @EnvironmentObject private var store: ConfigurationStore
+    @EnvironmentObject private var audio: MetronomeAudio
     @State private var haptic = UIImpactFeedbackGenerator(style: .medium)
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var scene = DrummerRhythmScene(size: CGSize(width: 340, height: 450))
+    static func countInRemainingBeats(elapsed: Double, bpm: Int) -> Int? {
+        guard elapsed.isFinite, elapsed >= 0 else { return nil }
+        let beatDuration = 60.0 / Double(max(1, bpm))
+        guard elapsed < beatDuration * 4 else { return nil }
+        return min(4, max(1, 4 - Int(elapsed / beatDuration)))
+    }
     private var cue: String {
         if practice.phase == .demo { return "先聽，等一下換你" }
         if practice.phase == .paused { return "已暫停" }
         if practice.isResuming { return "先聽 \(practice.resumeCountdown ?? 4) 拍" }
-        if practice.elapsed < 4 { return "先聽 \(max(1,4-Int(practice.elapsed))) 拍" }
+        if let remaining = Self.countInRemainingBeats(elapsed: practice.elapsed, bpm: practice.selected?.bpm ?? 60) { return "先聽 \(remaining) 拍" }
         let snapshot = practice.gameSnapshot
         if let target = snapshot?.targets.last(where: { snapshot?.missed(at: practice.elapsed).contains($0.id) == true }),
            target.time + (snapshot?.alignment ?? 0) + TimingSession.matchingWindow > (practice.latestHit?.inputTime ?? 0) { return Self.missCueText }
@@ -32,7 +39,7 @@ struct DrummerStageView: View {
         VStack(spacing: 8) {
         if textSize.isAccessibilitySize {
             Text(cue).font(.subheadline.bold()).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("jumpCue")
         }
         ZStack(alignment: .bottom) {
@@ -53,6 +60,12 @@ struct DrummerStageView: View {
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("jumpCue")
             }
+            if practice.phase == .demo {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { demoButtons }
+                    VStack(spacing: 4) { demoButtons }
+                }.padding(.bottom, 152)
+            }
             HStack(spacing: 0) {
                 pad(.left)
                 pad(.right)
@@ -71,6 +84,16 @@ struct DrummerStageView: View {
         }
         .onChange(of: reduced) { _ in configure() }
         .onChange(of: textSize) { _ in configure() }
+    }
+    @ViewBuilder private var demoButtons: some View {
+        Button("再聽一次") { practice.replayDrummerDemo(audio: audio) }
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .accessibilityIdentifier("drummer.demo.replay")
+        Button("跳過") { practice.skipDrummerDemo(audio: audio) }
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .accessibilityIdentifier("drummer.demo.skip")
     }
     private func pad(_ stroke: Stroke) -> some View {
         TapPad(feedback: cue, label: stroke == .left ? "左手 L 鼓面" : "右手 R 鼓面",
@@ -113,8 +136,6 @@ struct DrummerHUD: View {
     let pause: () -> Void
     let exit: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
-    @EnvironmentObject private var practice: PracticeStore
-    @EnvironmentObject private var audio: MetronomeAudio
     private var progress: DrummerConcertProgress { DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed) }
     private var friendCue: String {
         if progress.friendsJoined == 4 { return "森林樂團全員集合！" }
@@ -133,25 +154,18 @@ struct DrummerHUD: View {
                 control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
                 control("xmark", label: "退出", identifier: "stopPractice", action: exit)
             }
-            if practice.phase == .demo {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { demoButtons }
-                    VStack(spacing: 4) { demoButtons }
-                }
-            }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    avatars
-                    collectionBadge
-                    Text(friendCue).font(.caption.bold()).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    ViewThatFits(in: .horizontal) {
+            Group {
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) { avatars; collectionBadge }
-                        VStack(alignment: .leading, spacing: 4) { avatars; collectionBadge }
-                    }
-                    Text(friendCue).font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
-                }.frame(maxWidth: .infinity, alignment: .leading)
+                        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: 6) {
+                        avatars; collectionBadge
+                        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
@@ -211,14 +225,5 @@ struct DrummerHUD: View {
                 .background(ConcertStageTheme.surfaceElevated.opacity(0.85), in: Circle())
         }.accessibilityLabel(label).accessibilityIdentifier(identifier)
     }
-    @ViewBuilder private var demoButtons: some View {
-        Button("再聽一次") { practice.replayDrummerDemo(audio: audio) }
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
-            .accessibilityIdentifier("drummer.demo.replay")
-        Button("跳過") { practice.skipDrummerDemo(audio: audio) }
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
-            .accessibilityIdentifier("drummer.demo.skip")
-    }
+
 }

@@ -40,6 +40,10 @@ final class DrummerRhythmScene: SKScene {
     private var rig: DrummerRig?
     var reduced = false
     var showActor = true
+    private(set) var rebuildCount = 0
+    private var lastEpoch: Double?
+    private var lastVisualTime: Double?
+    private var wasDemo = false
     private var builtSize = CGSize.zero
     private var builtActor = true
     private var targetIDs: [Int] = []
@@ -116,11 +120,14 @@ final class DrummerRhythmScene: SKScene {
 
     private func rebuild() {
         guard size.width > 0, size.height > 0 else { return }
+        guard rebuildCount == 0 || abs(builtSize.width - size.width) > 0.5 || abs(builtSize.height - size.height) > 0.5 || builtActor != showActor else { return }
+        let preservedMask = rebuildCount > 0 ? (concertState?().joinedMask ?? previousJoinedMask) : 0
+        rebuildCount += 1
         removeAllChildren(); notes = [:]; targetIDs = []; drumHeads = []; kitHeads = []; halos = []; approach = []; sticks = []
         music = []; sparks = []; judges = []; misses = []; grids = []; actor = nil; rig = nil; comboNumber = nil; comboCaption = nil
         friends = []; bandRigs = []; friendJoinTimes = Array(repeating: -.infinity, count: 4)
         stars = []; beams = []; demoNotes = []; demoDots = []
-        previousJoinedMask = 0; lastJoinedMemberIndex = nil; joinedTime = -.infinity
+        previousJoinedMask = preservedMask; lastJoinedMemberIndex = nil; joinedTime = -.infinity
         builtSize = size; builtActor = showActor
         stage.position = CGPoint(x: size.width / 2, y: size.height / 2); addChild(stage); camera = stage
 
@@ -309,12 +316,29 @@ final class DrummerRhythmScene: SKScene {
         }
     }
 
+    func resetTransientVisuals() {
+        lastPress = 0; pressTime = -.infinity
+        previousJoinedMask = 0; lastJoinedMemberIndex = nil; joinedTime = -.infinity
+        friendJoinTimes = Array(repeating: -.infinity, count: 4)
+        sparks.flatMap { $0 }.forEach { $0.alpha = 0 }
+        judges.forEach { $0.alpha = 0 }; misses.forEach { $0.alpha = 0 }
+        music.forEach { $0.alpha = 0 }; comboNumber?.alpha = 0; comboCaption?.alpha = 0
+        friendLabel?.alpha = 0
+    }
+
     override func update(_ currentTime: TimeInterval) {
         guard size.width > 0, size.height > 0 else { return }
         if builtSize != size || builtActor != showActor { rebuild() }
         let showingDemo = isDemo?() == true
         let now = showingDemo ? (demoTime?() ?? 0) : (elapsed?() ?? 0)
         guard now.isFinite, now >= 0 else { return }
+        let epoch = showingDemo ? nil : snapshot?()?.epoch
+        if (epoch != nil && lastEpoch != nil && epoch != lastEpoch) ||
+            (now < 0.05 && (lastVisualTime ?? 0) >= 0.05) || (wasDemo && !showingDemo) {
+            resetTransientVisuals()
+        }
+        if let epoch { lastEpoch = epoch }
+        lastVisualTime = now; wasDemo = showingDemo
         updateConcert(now: now)
         if showingDemo { updateDemo(now: now); return }
         demoBanner?.alpha = 0; demoDots.forEach { $0.alpha = 0 }; demoNotes.forEach { $0.removeFromParent() }; demoNotes = []
