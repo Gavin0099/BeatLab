@@ -6,28 +6,40 @@ struct DrummerStageLayout: Equatable, Sendable {
     let size: CGSize
     let showActor: Bool
     let hitY: CGFloat = 66
-    let drumBottomY: CGFloat = 14
-    let drumHeight: CGFloat = 52
-    var drumTouchHeight: CGFloat { min(max(hitY + 44, 96), max(96, size.height * 0.28)) }
+    let drumBottomY: CGFloat = 12
+    let drumHeight: CGFloat = 56
+    var drumTouchHeight: CGFloat { min(max(hitY + 50, 108), max(108, size.height * 0.28)) }
     var leftLaneX: CGFloat { size.width * 0.25 }
     var rightLaneX: CGFloat { size.width * 0.75 }
     var laneWidth: CGFloat { min(114, size.width * 0.36) }
-    var rigHeight: CGFloat { min(176, max(144, min(size.width * 0.48, size.height * 0.34))) }
-    var heroHeight: CGFloat { rigHeight * 0.85 }
+    var rigHeight: CGFloat {
+        let expandedHeight = min(254, max(154, min(size.width * 0.62, size.height * 0.37)))
+        let expansion = min(1, max(0, (size.height - 440) / 20))
+        return 144 + (expandedHeight - 144) * expansion
+    }
+    var heroHeight: CGFloat { rigHeight * 0.86 }
     var heroCenter: CGPoint { CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54) }
-    var bandSize: CGFloat { showActor ? min(88, max(70, rigHeight * 0.50)) : 38 }
-    var topY: CGFloat { max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 46)) }
+    var bandSize: CGFloat { showActor ? min(106, max(72, rigHeight * 0.45)) : 38 }
+    var topY: CGFloat {
+        // Leave room for both compact band rows and their entrance motion.
+        max(hitY + 110, size.height - (showActor ? rigHeight + 18 : 78))
+    }
     var laneTopY: CGFloat { topY + 20 }
     var stageFloorY: CGFloat { topY + 24 }
     var stageDeckHeight: CGFloat { max(22, rigHeight * 0.24) }
     var bandPositions: [CGPoint] {
-        guard showActor else {
-            return [0.10, 0.20, 0.80, 0.90].map { CGPoint(x: size.width * $0, y: size.height - 22) }
-        }
         let maxBandTopReach = bandSize * (0.5 * ForestBandMemberRig.maxEntranceScale + ForestBandMemberRig.maxVerticalLiftRatio) + 7
+        guard showActor else {
+            let backY = size.height - maxBandTopReach
+            let frontY = backY - 8
+            return [CGPoint(x: size.width * 0.10, y: frontY),
+                    CGPoint(x: size.width * 0.25, y: backY),
+                    CGPoint(x: size.width * 0.90, y: frontY),
+                    CGPoint(x: size.width * 0.75, y: backY)]
+        }
         let maxBandHalfWidth = bandSize * 0.5 * ForestBandMemberRig.maxEntranceScale + 2
         let backY = min(size.height - maxBandTopReach, max(stageFloorY + bandSize * 0.44, heroCenter.y + rigHeight * 0.18))
-        let frontY = max(stageFloorY + bandSize * 0.34, min(backY - 22, heroCenter.y - rigHeight * 0.16))
+        let frontY = max(stageFloorY + bandSize * 0.34, min(backY - 40, heroCenter.y - rigHeight * 0.16))
         return [CGPoint(x: max(maxBandHalfWidth, size.width * 0.13), y: frontY),
                 CGPoint(x: max(maxBandHalfWidth + 12, size.width * 0.255), y: backY),
                 CGPoint(x: min(size.width - maxBandHalfWidth, size.width * 0.87), y: frontY),
@@ -37,7 +49,7 @@ struct DrummerStageLayout: Equatable, Sendable {
     var highwayTopRightX: CGFloat { size.width * 0.75 }
     var highwayBottomLeftX: CGFloat { size.width * 0.06 }
     var highwayBottomRightX: CGFloat { size.width * 0.94 }
-    var feedbackBridgeY: CGFloat { max(hitY + 58, topY - 12) }
+    var feedbackBridgeY: CGFloat { max(hitY + 64, topY - 10) }
     func perspectiveCenterX(for stroke: Stroke, progress: CGFloat) -> CGFloat {
         let p = min(1, max(0, progress))
         let top = size.width * (stroke == .left ? 0.375 : 0.625)
@@ -66,7 +78,10 @@ struct DrummerStageLayout: Equatable, Sendable {
     var visualDrumBoundsLeft: CGRect { drumBounds(x: leftLaneX) }
     var visualDrumBoundsRight: CGRect { drumBounds(x: rightLaneX) }
     private func drumBounds(x: CGFloat) -> CGRect {
-        CGRect(x: x - 48, y: drumBottomY, width: 96, height: hitY + 24 - drumBottomY)
+        // Enclose the textured shell and head at rest.
+        let shellBottom = drumBottomY + (drumHeight - 74) / 2
+        let headTop = hitY + 32
+        return CGRect(x: x - 59, y: shellBottom, width: 118, height: headTop - shellBottom)
     }
     var touchZoneLeft: CGRect { CGRect(x: 0, y: 0, width: size.width / 2, height: drumTouchHeight) }
     var touchZoneRight: CGRect { CGRect(x: size.width / 2, y: 0, width: size.width / 2, height: drumTouchHeight) }

@@ -8,10 +8,18 @@ final class DrummerConcertProgressTests: XCTestCase {
         for (count, expected) in [(-1, "森林樂團 0/4"), (0, "森林樂團 0/4"), (1, "森林樂團 1/4"), (4, "森林樂團 4/4"), (9, "森林樂團 4/4")] {
             XCTAssertEqual(DrummerHUD.collectionLabel(joinedCount: count), expected)
         }
-        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 0, nextFriendName: nil, remaining: 0), "跟拍邀森林朋友")
-        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 1, nextFriendName: "小兔", remaining: 3), "再跟上 3 拍 · 邀小兔")
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 0, nextFriendName: nil, remaining: 0), "跟拍邀請森林朋友！")
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 1, nextFriendName: "小兔", remaining: 3), "再跟上 3 拍，小兔就會加入！")
         XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 4, nextFriendName: nil, remaining: 0), "全員大合奏中！")
         XCTAssertEqual(DrummerHUD.songProgressLabel, "曲目進度")
+    }
+    func testFloatingCueVisibility() {
+        XCTAssertFalse(DrummerStageView.shouldShowFloatingCue(phase: .playing, isResuming: false))
+        XCTAssertTrue(DrummerStageView.shouldShowFloatingCue(phase: .playing, isResuming: true))
+        XCTAssertTrue(DrummerStageView.shouldShowFloatingCue(phase: .demo, isResuming: false))
+        XCTAssertTrue(DrummerStageView.shouldShowFloatingCue(phase: .paused, isResuming: false))
+        XCTAssertFalse(DrummerStageView.shouldShowFloatingCue(phase: .idle, isResuming: false))
+        XCTAssertFalse(DrummerStageView.shouldShowFloatingCue(phase: .finished, isResuming: false))
     }
     private func snapshot(_ ids: [Int], alignment: Double = 0, late: Int? = nil) throws -> RhythmGameSnapshot {
         let targets = (0..<32).map { TimingTarget(id: $0, time: 104 + Double($0) * 0.5, stroke: .right) }

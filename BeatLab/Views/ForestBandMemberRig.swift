@@ -134,6 +134,7 @@ struct ForestBandMemberLayout: Equatable {
 
 /// Shared simplified 3-part cutout rig for each Forest Band member (implemented in DRUM-04I5).
 final class ForestBandMemberRig: SKNode {
+    static let unjoinedTintBlend: CGFloat = 0.22
     static let maxEntranceScale: CGFloat = 1.32
     static let maxVerticalLiftRatio: CGFloat = 0.20
     let member: ForestBandMember
@@ -200,12 +201,12 @@ final class ForestBandMemberRig: SKNode {
         let showHappy = pose.joined && (pose.happy || entrance > 0)
         base?.isHidden = showHappy
         happy?.isHidden = !showHappy
-        let unlitTint = UIColor(red: 0.10, green: 0.19, blue: 0.30, alpha: 1)
+        let unlitTint = UIColor(red: 0.14, green: 0.18, blue: 0.30, alpha: 1)
         for sprite in [base, happy, instrument] {
             sprite?.color = unlitTint
-            sprite?.colorBlendFactor = pose.joined ? 0 : 0.42
+            sprite?.colorBlendFactor = pose.joined ? 0 : Self.unjoinedTintBlend
         }
-        guard pose.joined, !reduced else {
+        guard !reduced else {
             bodyGroup?.position = .zero
             bodyGroup?.zRotation = 0
             bodyGroup?.setScale(1)
@@ -215,6 +216,13 @@ final class ForestBandMemberRig: SKNode {
         let layout = ForestBandMemberLayout.layout(for: member)
         let beatPulse = pow(sin(phase * .pi), 2)
         let beatWave = sin(phase * 2 * .pi)
+        if !pose.joined {
+            bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * 0.35 * beatPulse)
+            bodyGroup?.zRotation = layout.bodySway * 0.45 * beatWave
+            bodyGroup?.setScale(1 + 0.015 * beatPulse)
+            instrument?.zRotation = 0
+            return
+        }
         let pop = sin(entrance * .pi)
         bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.10 * pop)
         bodyGroup?.zRotation = layout.bodySway * beatWave

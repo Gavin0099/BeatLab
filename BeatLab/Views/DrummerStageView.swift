@@ -49,12 +49,11 @@ struct DrummerStageView: View {
         case nil: return "換你了！到鼓面就敲"
         }
     }
-    private var cueIsJudgement: Bool { ["Perfect", "早了一點", "晚了一點", "多按一下"].contains(cue) }
-    private var cueIsCountIn: Bool {
-        practice.phase == .playing && Self.countInRemainingBeats(elapsed: practice.elapsed, bpm: practice.selected?.bpm ?? 60) != nil
+    static func shouldShowFloatingCue(phase: PracticeStore.Phase, isResuming: Bool) -> Bool {
+        isResuming || phase == .demo || phase == .paused
     }
     private var hideFloatingCue: Bool {
-        cueIsCountIn || (practice.latestHit != nil && cueIsJudgement)
+        !Self.shouldShowFloatingCue(phase: practice.phase, isResuming: practice.isResuming)
     }
     var body: some View {
         VStack(spacing: 8) {
@@ -62,6 +61,7 @@ struct DrummerStageView: View {
             Text(cue).font(.subheadline.bold()).multilineTextAlignment(.center)
                 .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("jumpCue")
+                .allowsHitTesting(false)
         }
         GeometryReader { proxy in
         ZStack(alignment: .bottom) {
@@ -75,10 +75,9 @@ struct DrummerStageView: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(ConcertStageTheme.surface.opacity(hideFloatingCue ? 0 : 0.75), in: Capsule())
                 .frame(maxWidth: .infinity).padding(.bottom, 114)
-                // The stage pops each judgement on its lane; this line keeps only
-                // listening/miss guidance visible (VoiceOver still reads every cue).
+                // Keep the text accessible while hiding its visual treatment during play.
                 .foregroundStyle(.white.opacity(hideFloatingCue ? 0 : 0.85))
-                .shadow(color: .black.opacity(0.6), radius: 2)
+                .shadow(color: .black.opacity(hideFloatingCue ? 0 : 0.6), radius: 2)
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("jumpCue")
             }
@@ -148,8 +147,8 @@ struct DrummerHUD: View {
     }
     static func conciseFriendCue(friendsJoined: Int, nextFriendName: String?, remaining: Int) -> String {
         if friendsJoined >= 4 { return "全員大合奏中！" }
-        if let name = nextFriendName, remaining > 0 { return "再跟上 \(remaining) 拍 · 邀\(name)" }
-        return "跟拍邀森林朋友"
+        if let name = nextFriendName, remaining > 0 { return "再跟上 \(remaining) 拍，\(name)就會加入！" }
+        return "跟拍邀請森林朋友！"
     }
     static let songProgressLabel = "曲目進度"
     let lesson: Lesson
@@ -158,74 +157,79 @@ struct DrummerHUD: View {
     let pause: () -> Void
     let exit: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .caption) private var normalGoalHeight: CGFloat = 24
     private var progress: DrummerConcertProgress { DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed) }
     private var friendCue: String {
         Self.conciseFriendCue(friendsJoined: progress.friendsJoined, nextFriendName: progress.nextFriendName,
                               remaining: progress.currentBarRemaining)
     }
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                Text(textSize.isAccessibilitySize ? "第 3 關" : "第 3 關 · 森林音樂會")
-                    .font(.headline).fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                if !textSize.isAccessibilitySize {
+                    Text("森林音樂會").font(.headline.bold()).lineLimit(1)
+                }
+                Text("第 3 關")
+                    .font(.caption2.bold()).lineLimit(1).fixedSize()
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .foregroundStyle(ConcertStageTheme.muted)
+                    .background(ConcertStageTheme.surface.opacity(0.55), in: Capsule())
                     .accessibilityIdentifier("activeLessonNumber")
+                if !textSize.isAccessibilitySize { tempo }
                 Spacer(minLength: 0)
                 control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
                 control("xmark", label: "退出", identifier: "stopPractice", action: exit)
-            }
+            }.frame(height: 44)
             Group {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) { collectionBadge; progressDots }
+                        HStack(spacing: 4) { collectionBadge; progressDots }
                         friendCueBadge
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    HStack(spacing: 6) {
-                        collectionBadge; progressDots
-                        friendCueBadge
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 4) {
+                        collectionBadge; progressDots; friendCueBadge
+                    }.frame(maxWidth: .infinity, alignment: .leading).frame(height: max(24, normalGoalHeight))
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
             .accessibilityIdentifier("drummer.friends")
-            if textSize.isAccessibilitySize {
-                VStack(spacing: 4) {
-                    HStack(spacing: 8) { matches; Spacer(minLength: 0); tempo }
-                    songProgress
-                }
-            } else {
-                HStack(spacing: 8) { matches; songProgress; tempo }
-            }
+            HStack(spacing: 8) { songProgress; matches }
         }.foregroundStyle(ConcertStageTheme.ink)
     }
     private var friendCueBadge: some View {
-        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(ConcertStageTheme.skyTop.opacity(0.78), in: Capsule())
+        Text(friendCue).font(.caption.bold())
+            .lineLimit(textSize.isAccessibilitySize ? 2 : 1, reservesSpace: textSize.isAccessibilitySize)
+            .minimumScaleFactor(0.75)
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 6).padding(.vertical, 4)
+            .background(ConcertStageTheme.surface.opacity(0.85), in: Capsule())
     }
     private var matches: some View {
-        Text("命中 \(snapshot?.accepted.count ?? 0)/\(snapshot?.targets.count ?? 0)")
-            .font(.caption2).monospacedDigit().fixedSize()
+        Text("演奏進度 \(snapshot?.accepted.count ?? 0)/\(snapshot?.targets.count ?? 0)")
+            .font(.caption2).monospacedDigit().lineLimit(1).fixedSize()
             .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
             .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
             .accessibilityIdentifier("jumpMatches")
-            .foregroundStyle(ConcertStageTheme.muted).opacity(0.78)
+            .foregroundStyle(ConcertStageTheme.muted).opacity(0.70)
     }
     private var tempo: some View {
         Text("\(lesson.bpm) BPM").font(.caption2).monospacedDigit().fixedSize()
-            .foregroundStyle(ConcertStageTheme.muted).opacity(0.78)
+            .padding(.horizontal, 5).padding(.vertical, 3)
+            .foregroundStyle(ConcertStageTheme.muted).opacity(0.65)
+            .background(ConcertStageTheme.surface.opacity(0.4), in: Capsule())
     }
     private var songProgress: some View {
         ProgressView(value: min(1, max(0, elapsed / max(snapshot?.duration ?? 1, 1))))
             .tint(ConcertStageTheme.gold).opacity(0.78).accessibilityLabel(Self.songProgressLabel)
     }
     private var progressDots: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
                 let joined = progress.joinedBars.contains(member.rawValue)
                 let active = progress.currentBarIndex == member.rawValue
-                let size: CGFloat = textSize.isAccessibilitySize ? 20 : 24
+                let size: CGFloat = textSize.isAccessibilitySize ? 20 : 22
                 Image(joined ? member.happyAssetName : member.baseAssetName)
                     .resizable().scaledToFit()
                     .frame(width: size, height: size)

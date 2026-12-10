@@ -1,6 +1,11 @@
 import SpriteKit
 
 enum DrummerStageBackdrop {
+    private static let lightBaseline: [CGFloat] = [0.20, 0.42, 0.62, 0.82, 1.0]
+    private static let flyBaseline: [CGFloat] = [0.12, 0.32, 0.52, 0.72, 0.92]
+    private static let glowBaseline: [CGFloat] = [0, 0, 0.06, 0.14, 0.28]
+    private static let ringBaseline: [CGFloat] = [0, 0, 0, 0.20, 0.65]
+
     struct Handles {
         let root: SKNode
         let fireflies: [SKShapeNode]
@@ -98,28 +103,40 @@ enum DrummerStageBackdrop {
         let ring = shape("concert.climaxRing", path: arch, fill: .clear, stroke: UIColor(red: 1, green: 0.76, blue: 0.35, alpha: 1), z: -6.5)
         ring.lineWidth = 2
         ring.alpha = 0
-        return Handles(root: root, fireflies: flies, fairyLights: lights, climaxRing: ring, fullBandGlow: glow, heroShadow: hero, bandShadows: shadows)
+        let handles = Handles(root: root, fireflies: flies, fairyLights: lights, climaxRing: ring, fullBandGlow: glow, heroShadow: hero, bandShadows: shadows)
+        update(handles, layout: layout, now: 0, energy: 0, beatPhase: 0, joinedMask: 0, reduced: true)
+        return handles
     }
 
     static func update(_ handles: Handles, layout: DrummerStageLayout, now: Double, energy: CGFloat, beatPhase: CGFloat, joinedMask: UInt8, reduced: Bool) {
         guard now.isFinite else { return }
         let energy = energy.isFinite ? min(1, max(0, energy)) : 0
-        let allJoined = (joinedMask & 0x0F) == 0x0F
+        let mask = joinedMask & 0x0F
+        let joinedCount = mask.nonzeroBitCount
+        let stageLevel = CGFloat(joinedCount) / 4.0
+        let phase = beatPhase.isFinite ? beatPhase.truncatingRemainder(dividingBy: 1) : 0
+        let boundedNow = now.truncatingRemainder(dividingBy: 4 * .pi)
+        let beatPulse = pow(sin(phase * .pi), 2)
         for (i, light) in handles.fairyLights.enumerated() {
-            let twinkle = reduced ? 0 : CGFloat(sin(now * 1.5 + Double(i) * .pi)) * 0.04
-            light.alpha = min(1, max(0, 0.35 + energy * 0.45 + (allJoined ? 0.20 : 0) + twinkle))
+            let twinkle = reduced ? 0 : CGFloat(sin(boundedNow * 1.5 + Double(i) * .pi)) * 0.025 * beatPulse
+            light.alpha = min(1, max(0, lightBaseline[joinedCount] + energy * 0.04 * (1 - stageLevel) + twinkle))
         }
         for (i, fly) in handles.fireflies.enumerated() {
             guard let x = fly.userData?["homeX"] as? CGFloat, let y = fly.userData?["homeY"] as? CGFloat else { continue }
-            let phase = now + Double(i) * 1.7
-            fly.position = CGPoint(x: x + (reduced ? 0 : CGFloat(sin(phase)) * 6), y: max(layout.stageFloorY + 10, y + (reduced ? 0 : CGFloat(cos(phase)) * 5)))
-            fly.alpha = 0.15 + energy * 0.45 + (allJoined ? 0.25 : 0)
+            let flyPhase = boundedNow + Double(i) * 1.7
+            let movement: CGFloat = reduced ? 0 : 0.4 + 0.6 * stageLevel
+            fly.position = CGPoint(x: x + CGFloat(sin(flyPhase)) * 6 * movement,
+                                   y: max(layout.stageFloorY + 12.5, y + CGFloat(cos(flyPhase)) * 5 * movement))
+            fly.alpha = min(1, flyBaseline[joinedCount] + energy * 0.04 * (1 - stageLevel))
         }
-        let phase = beatPhase.isFinite ? beatPhase : 0
-        handles.fullBandGlow.alpha = allJoined ? (reduced ? 0.26 : 0.22 + 0.08 * pow(sin(phase * .pi), 2)) : 0
-        handles.climaxRing?.alpha = allJoined ? 0.55 : 0
+        handles.fullBandGlow.alpha = glowBaseline[joinedCount] + (joinedCount == 4 && !reduced ? 0.10 * beatPulse : 0)
+        handles.climaxRing?.alpha = ringBaseline[joinedCount]
+        let shimmer: CGFloat = joinedCount == 4 && !reduced ? beatPulse : 0
+        handles.climaxRing?.strokeColor = UIColor(red: 1, green: 0.76 + 0.08 * shimmer, blue: 0.35 + 0.10 * shimmer, alpha: 1)
+        handles.root.childNode(withName: "concert.stageFloor")?.alpha = 0.85 + 0.15 * stageLevel
+        handles.root.childNode(withName: "concert.stageHorizon")?.alpha = 0.75 + 0.25 * stageLevel
         for (i, shadow) in handles.bandShadows.enumerated() {
-            shadow.alpha = (joinedMask & UInt8(1 << i)) != 0 ? 0.42 : 0.22
+            shadow.alpha = (mask & UInt8(1 << i)) != 0 ? 0.46 : 0.18
         }
     }
 }

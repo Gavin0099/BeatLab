@@ -73,6 +73,24 @@ final class DrummerStemMixTests: XCTestCase {
         }
     }
 
+    func testAudibleMidrangePresenceForIPhoneSpeakers() throws {
+        for rate in [44_100.0, 48_000.0] {
+            let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: rate))
+            let firstBarCount = Int(rate) * 4
+            let firstBarBase = Array(band.base.prefix(firstBarCount))
+            let full = band.mix(mask: 15)
+            let firstBarFull = Array(full.prefix(firstBarCount))
+            XCTAssertGreaterThanOrEqual(rms(band.base), 0.025)
+            XCTAssertGreaterThanOrEqual(rms(firstBarBase), 0.025)
+            for stem in band.stems {
+                XCTAssertGreaterThanOrEqual(rms(stem), 0.012)
+            }
+            XCTAssertGreaterThanOrEqual(rms(full), 0.050)
+            XCTAssertGreaterThan(rms(full), 1.35 * rms(band.base))
+            XCTAssertGreaterThanOrEqual(rms(firstBarFull), 0.050)
+        }
+    }
+
     func testCombinedWithClicksAndPlayerDrumsDoesNotClip() throws {
         let band = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000))
         let peak = try XCTUnwrap(band.mix(mask: 15).map { abs($0) }.max())

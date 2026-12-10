@@ -69,9 +69,32 @@ final class ForestBandMemberRigTests: XCTestCase {
                 XCTAssertEqual(instrument.zRotation, -layout.instrumentSwing, accuracy: 1e-6)
             }
             rig.apply(ForestBandMemberPose(joined: false, beatPhase: 0.25, entrance: 0.5, happy: true), reduced: false)
+            XCTAssertEqual(group.position.y, 100 * layout.bodyBob * 0.35 * 0.5, accuracy: 1e-6)
+            XCTAssertEqual(group.zRotation, layout.bodySway * 0.45, accuracy: 1e-6)
+            XCTAssertEqual(group.xScale, 1 + 0.015 * 0.5, accuracy: 1e-6)
+            XCTAssertEqual(instrument.zRotation, 0)
+        }
+    }
+
+    func testWaitingMemberSwaysGentlyWithoutPlayingInstrumentAndFreezesForReduceMotion() {
+        for member in ForestBandMember.allCases {
+            let rig = make(member)
+            let (group, base, happy, instrument) = nodes(rig)
+            let pose = ForestBandMemberPose(joined: false, beatPhase: 0.25, entrance: 0.5, happy: true)
+            let layout = ForestBandMemberLayout.layout(for: member)
+            rig.apply(pose, reduced: false)
+            XCTAssertGreaterThan(group.position.y, 0)
+            XCTAssertEqual(group.position.y, 100 * layout.bodyBob * 0.35 * 0.5, accuracy: 1e-6)
+            XCTAssertEqual(group.zRotation, layout.bodySway * 0.45, accuracy: 1e-6)
+            XCTAssertEqual(group.xScale, 1.0075, accuracy: 1e-6)
+            XCTAssertEqual(instrument.zRotation, 0)
+            XCTAssertFalse(base.isHidden)
+            XCTAssertTrue(happy.isHidden)
+            rig.apply(pose, reduced: true)
             XCTAssertEqual(group.position, .zero)
             XCTAssertEqual(group.zRotation, 0)
             XCTAssertEqual(group.xScale, 1)
+            XCTAssertEqual(group.yScale, 1)
             XCTAssertEqual(instrument.zRotation, 0)
         }
     }
@@ -98,7 +121,7 @@ final class ForestBandMemberRigTests: XCTestCase {
                     rig.apply(ForestBandMemberPose(joined: joined), reduced: reduced)
                     for node in [base, happy, instrument] {
                         let sprite = node as! SKSpriteNode
-                        XCTAssertEqual(sprite.colorBlendFactor, joined ? 0 : 0.42, accuracy: 1e-6)
+                        XCTAssertEqual(sprite.colorBlendFactor, joined ? 0 : ForestBandMemberRig.unjoinedTintBlend, accuracy: 1e-6)
                     }
                 }
             }
@@ -134,4 +157,54 @@ final class ForestBandMemberRigTests: XCTestCase {
             }
         }
     }
+
+    func testBackdropProgressesByJoinedCountAndFreezesForReduceMotion() throws {
+        let layout = DrummerStageLayout(size: CGSize(width: 390, height: 620), showActor: true)
+        let handles = DrummerStageBackdrop.build(layout: layout)
+        let ring = try XCTUnwrap(handles.climaxRing)
+        let floor = try XCTUnwrap(handles.root.childNode(withName: "concert.stageFloor"))
+        let horizon = try XCTUnwrap(handles.root.childNode(withName: "concert.stageHorizon"))
+        let initialFloorAlpha = floor.alpha
+        let initialHorizonAlpha = horizon.alpha
+        let lights: [CGFloat] = [0.20, 0.42, 0.62, 0.82, 1]
+        let flies: [CGFloat] = [0.12, 0.32, 0.52, 0.72, 0.92]
+        let glows: [CGFloat] = [0, 0, 0.06, 0.14, 0.28]
+        let rings: [CGFloat] = [0, 0, 0, 0.20, 0.65]
+        XCTAssertEqual(handles.fairyLights[0].alpha, lights[0], accuracy: 1e-6)
+        XCTAssertEqual(handles.fireflies[0].alpha, flies[0], accuracy: 1e-6)
+        XCTAssertEqual(handles.bandShadows[0].alpha, 0.18, accuracy: 1e-6)
+        for count in 0...4 {
+            let mask = UInt8((1 << count) - 1)
+            DrummerStageBackdrop.update(handles, layout: layout, now: 2, energy: 0, beatPhase: 0.5, joinedMask: mask | 0xF0, reduced: true)
+            XCTAssertEqual(handles.fairyLights[0].alpha, lights[count], accuracy: 1e-6)
+            XCTAssertEqual(handles.fireflies[0].alpha, flies[count], accuracy: 1e-6)
+            XCTAssertEqual(handles.fullBandGlow.alpha, glows[count], accuracy: 1e-6)
+            XCTAssertEqual(ring.alpha, rings[count], accuracy: 1e-6)
+            for (index, shadow) in handles.bandShadows.enumerated() {
+                XCTAssertEqual(shadow.alpha, index < count ? 0.46 : 0.18, accuracy: 1e-6)
+            }
+            let positions = handles.fireflies.map(\.position)
+            DrummerStageBackdrop.update(handles, layout: layout, now: 8, energy: 0, beatPhase: 0, joinedMask: mask, reduced: true)
+            XCTAssertEqual(handles.fireflies.map(\.position), positions)
+        }
+        XCTAssertGreaterThan(floor.alpha, initialFloorAlpha)
+        XCTAssertGreaterThan(horizon.alpha, initialHorizonAlpha)
+        let restingPositions = handles.fireflies.map(\.position)
+        let restingColor = ring.strokeColor
+        DrummerStageBackdrop.update(handles, layout: layout, now: 2, energy: 0, beatPhase: 0.5, joinedMask: 0x0F, reduced: false)
+        XCTAssertEqual(handles.fullBandGlow.alpha, 0.38, accuracy: 1e-6)
+        XCTAssertEqual(ring.alpha, 0.65, accuracy: 1e-6)
+        XCTAssertNotEqual(ring.strokeColor, restingColor)
+        XCTAssertNotEqual(handles.fireflies.map(\.position), restingPositions)
+        for fly in handles.fireflies {
+            XCTAssertGreaterThanOrEqual(fly.position.y - 2.5, layout.stageFloorY + 10)
+        }
+        DrummerStageBackdrop.update(handles, layout: layout, now: 2, energy: 0, beatPhase: 0.5, joinedMask: 0x0F, reduced: true)
+        XCTAssertEqual(ring.strokeColor, restingColor)
+        DrummerStageBackdrop.update(handles, layout: layout, now: .greatestFiniteMagnitude, energy: .nan, beatPhase: .greatestFiniteMagnitude, joinedMask: 0x0F, reduced: false)
+        XCTAssertTrue(handles.fullBandGlow.alpha.isFinite)
+        XCTAssertTrue(handles.fairyLights.allSatisfy { $0.alpha.isFinite })
+        XCTAssertTrue(handles.fireflies.allSatisfy { $0.position.x.isFinite && $0.position.y.isFinite && $0.alpha.isFinite })
+    }
+
 }
