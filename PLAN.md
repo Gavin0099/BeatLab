@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-10 owner 實玩 Build 23 發現開始畫面切換異常與排版跳動後，授權執行 **[DRUM-04L](docs/slices/DRUM-04L.md) — 100 倍遊戲體驗進化計畫**（`L0～L9`，基準 `69746d7`）：已完成 `L0`（`d9235f0`）至 `L8`（`d5f457e` L1、`01f9adb` L2、`8852fc7` L3、`1f26f13` L4、`96d6ce8` L7、`0e63f0a` L5、`38181ce` L6、`483178f` L8 fix），實測將 Demo→Playing 垂直位移由 Build 23 之 `−50.00 pt` 降至 **`0.00 pt`（`0 px`）**，通過全套回歸（Core **59/59**、全套無負載 App **197/197**、鼓手 UI **3/3**、模擬器 5 階段截圖目視檢查通過、保護邊界 0 diff）並封存本機 Release Build 24（`0.1.0 (24)`，`TestResults/DRUM-04L-TF/BeatLab.xcarchive`）。**TestFlight 上傳暫緩待 owner 明確核准**（保留 Build 21／22／23 對照）；`L9` 真機 60 FPS／frame-time 量測、兒童 GX-05 驗收與 AI 素材商用授權仍為 PENDING。
+2026-12-10 owner 實玩 Build 23 發現開始畫面切換異常與排版跳動後，授權執行 **[DRUM-04L](docs/slices/DRUM-04L.md) — 100 倍遊戲體驗進化計畫**（`L0～L9`，基準 `69746d7`）：已完成 `L0`（`d9235f0`）至 `L8`（`d5f457e` L1、`01f9adb` L2、`8852fc7` L3、`1f26f13` L4、`96d6ce8` L7、`0e63f0a` L5、`38181ce` L6、`483178f` L8 fix），實測將 Demo→Playing 垂直位移由 Build 23 之 `−50.00 pt` 降至 **`0.00 pt`（`0 px`）**，通過全套回歸（Core **59/59**、全套無負載 App **197/197**、鼓手 UI **3/3**、模擬器 5 階段截圖目視檢查通過、保護邊界 0 diff）並經 owner 授權將 Release Build 24（`0.1.0 (24)`，ID `a2945dea-ec38-4ed4-bd1e-f7c15d1ded9c`）分發至 TestFlight「本人試玩」（`IN_BETA_TESTING`，Build 21／22／23 皆完整保留對照）。**暫停新增功能、美術改版與治理擴充**；`L9` 真機 60 FPS／frame-time 量測、兒童 GX-05 驗收與 AI 素材商用授權仍為 PENDING。
 
 2026-12-09/10 owner 檢視 Build 22 真機截圖後授權執行 **[DRUM-04K](docs/slices/DRUM-04K.md) — 舞台分層、扇形防遮擋站位、恐龍頭像收集目標與戲劇化加入回饋**（`K0` `a1596a5`、`K1` `041c84c`、`K2` `b097bc4`，基準 `0840bf5`）：已完成全套回歸（Core 59/59、全套無負載 App 190/190、鼓手 UI 3/3、模擬器截圖目視確認五恐龍不遮擋與光束零重疊、保護邊界 0 diff）並交付 Release Build 23（`0.1.0 (23)`，ID `8fea72af-f068-4408-b137-6784697033e6`）至 TestFlight「本人試玩」（`IN_BETA_TESTING`，Build 21／22 皆完整保留對照）。**暫停新增功能、美術改版與治理擴充**；真機與兒童 GX-05 體驗驗收與 AI 素材商用授權仍為 PENDING。
 

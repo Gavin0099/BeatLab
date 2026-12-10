@@ -67,11 +67,13 @@
   - **實景像素位移驗證（iPhone 17 `1206×2622 @3x`）**：Demo 聆聽 `328.67 pt` → Demo 換你 `328.67 pt` → Count-in `328.67 pt` → Playing `328.67 pt`，**最大位移 `0 px / 0.00 pt`**（遠優於 `<= 1 pt` 門檻，徹底消除 Build 23 之 `−50.00 pt` 跳動）。
 - **Engineering Gate（10/11 本機通過，1/11 真機待測）**：
   - 首次進入不閃爍／不錯位（PASS）、連續 20 次開始／重開無殘留（PASS）、階段切換位移 `0.00 pt <= 1 pt`（PASS）、視覺鼓面 100% 落於 SwiftUI 觸控區內（PASS）、既有音訊時間軸不變（PASS）、夥伴與判定字不遮擋音符軌道（PASS）、小／大螢幕與最大字級無裁切（PASS）、Reduce Motion 驗證（PASS）、Core/App/UI 全綠（PASS）、保護路徑 0 diff（PASS）；**真機 60 FPS 與 frame-time 量測（PENDING `L9`）**。
-- **本機 Release Build 24 候選**：
+- **TestFlight 內部試玩分發（經 Owner 授權）**：
   - 封存路徑：`TestResults/DRUM-04L-TF/BeatLab.xcarchive`（`ARCHIVE SUCCEEDED`、`com.gavin0099.beatlab`、`0.1.0 (24)`、`Assets.car` 18/18 恐龍與樂團素材齊全）。
-  - **TestFlight 上傳：HOLD（未執行）**，待 Owner 明確核准後再上傳至「本人試玩」（保留 Build 21／22／23 對照）。
+  - **Build ID**：`a2945dea-ec38-4ed4-bd1e-f7c15d1ded9c`
+  - **App Store Connect 狀態**：`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`、`externalBuildState = NOT_APPLICABLE`、繁體中文測試說明已儲存（收據：`TestResults/DRUM-04L-TF/asc-testflight-distribution.json`）。
+  - **內部群組 `本人試玩` 保留版本**：`["9", "10", "11", "12", "13", "18", "19", "20", "21", "22", "23", "24"]`（**Build 21／22／23 皆完整保留對照**）。
 - **尚未宣告完成（Not Claimed / Pending）**：
   - `L9` 真機 60 FPS／frame-time 量測、Build 24 vs Build 23 真機對照與兒童 GX-05 8 項體驗驗收（**PENDING**）
   - AI 美術素材商用授權確認（**PENDING**）
 
-Status：LOCAL_RELEASE_CANDIDATE_READY（L0–L8 全部完成並通過 259 項自動化測試與 0.00 pt 零跳動驗證，Build 24 本機封存就緒；待 Owner 授權上傳 TestFlight 並進入 L9 真機與兒童體驗驗收）
+Status：TESTFLIGHT_OWNER_TRIAL_AVAILABLE（L0–L8 完成且 Build 24 已於 TestFlight「本人試玩」進入 IN_BETA_TESTING，保留 Build 21／22／23 對照；L9 真機與兒童體驗驗收 PENDING，暫停新增開發）
