@@ -17,7 +17,7 @@ final class DrummerStagePolishTests: XCTestCase {
             let floorY = topY + 24
             XCTAssertGreaterThan(floorY, topY + 20)
             for name in ["concert.stageFloor", "concert.stageHorizon"] {
-                let node = try XCTUnwrap(scene.childNode(withName: name) as? SKShapeNode)
+                let node = try XCTUnwrap(scene.childNode(withName: "//" + name) as? SKShapeNode)
                 XCTAssertEqual(try XCTUnwrap(node.path).boundingBox.minY, floorY, accuracy: 0.001)
             }
             for index in 0..<2 {
@@ -25,7 +25,7 @@ final class DrummerStagePolishTests: XCTestCase {
                 XCTAssertEqual(try XCTUnwrap(beam.path).boundingBox.minY, floorY, accuracy: 0.001)
                 XCTAssertEqual(beam.alpha, 0.24, accuracy: 0.001)
             }
-            let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow") as? SKShapeNode)
+            let glow = try XCTUnwrap(scene.childNode(withName: "//concert.fullBandGlow") as? SKShapeNode)
             XCTAssertGreaterThanOrEqual(glow.position.y + (try XCTUnwrap(glow.path)).boundingBox.minY + 0.001, floorY)
             for index in 0..<4 {
                 let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
@@ -340,7 +340,7 @@ final class DrummerStagePolishTests: XCTestCase {
             let beam = try XCTUnwrap(friend.childNode(withName: "friend.beam"))
             let note = try XCTUnwrap(friend.childNode(withName: "friend.note"))
             let halo = try XCTUnwrap(friend.childNode(withName: "friend.halo"))
-            let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow"))
+            let glow = try XCTUnwrap(scene.childNode(withName: "//concert.fullBandGlow"))
             let label = try XCTUnwrap(scene.childNode(withName: "friend.joined") as? SKLabelNode)
             XCTAssertTrue(beam.isHidden); XCTAssertEqual(note.alpha, 0); XCTAssertEqual(glow.alpha, 0)
             XCTAssertEqual(friend.alpha, DrummerRhythmScene.unjoinedFriendAlpha, accuracy: 0.001)
@@ -371,7 +371,7 @@ final class DrummerStagePolishTests: XCTestCase {
         XCTAssertTrue(label.text?.contains("翼龍") == true); XCTAssertTrue(label.text?.contains("沙鈴") == true)
         mask = 0b0101; scene.update(1)
         for index in 0..<4 { try check(index, index == 0 || index == 2) }
-        let glow = try XCTUnwrap(scene.childNode(withName: "concert.fullBandGlow"))
+        let glow = try XCTUnwrap(scene.childNode(withName: "//concert.fullBandGlow"))
         XCTAssertEqual(glow.alpha, 0)
         mask = 0b1111; scene.update(2)
         XCTAssertGreaterThan(glow.alpha, 0.2); XCTAssertEqual(label.text, "森林樂團全員到齊！")
@@ -456,6 +456,38 @@ final class DrummerStagePolishTests: XCTestCase {
                 XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: name)).alpha, 0)
             }
         }
+    }
+
+    func testHitFeelPreGlowPressSquashSinglePulseAndOutOfLaneJudgements() throws {
+        let target = TimingTarget(id: 0, time: 101, stroke: .left)
+        var session = try TimingSession(targets: [target])
+        var now = 0.85
+        let scene = DrummerRhythmScene(size: CGSize(width: 390, height: 600))
+        scene.elapsed = { now }; scene.pressedStroke = { .left }
+        scene.snapshot = { RhythmGameSnapshot(targets: [target], hits: session.hits, epoch: 100, duration: 5, alignment: 0, bpm: 120) }
+        scene.didMove(to: SKView()); scene.update(0)
+        XCTAssertNotNil(scene.childNode(withName: "concert.backdrop"))
+        XCTAssertNotNil(scene.childNode(withName: "//concert.forest.far"))
+        let layout = DrummerStageLayout(size: scene.size, showActor: true)
+        for name in ["judge.left", "judge.right", "miss.left", "miss.right"] {
+            let node = try XCTUnwrap(scene.childNode(withName: name))
+            XCTAssertGreaterThan(node.position.x, layout.leftLaneX + layout.laneWidth / 2)
+            XCTAssertLessThan(node.position.x, layout.rightLaneX - layout.laneWidth / 2)
+        }
+        XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName: "approach.left")).alpha, 0.3)
+        session.tap(at: 101); now = 1; scene.update(1)
+        let head = try XCTUnwrap(scene.childNode(withName: "head.left"))
+        let ring = try XCTUnwrap(scene.childNode(withName: "strike.left") as? SKShapeNode)
+        XCTAssertLessThan(head.yScale, 0.95)
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        XCTAssertTrue(ring.strokeColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha))
+        XCTAssertEqual(red, 1, accuracy: 0.001); XCTAssertEqual(green, 0.84, accuracy: 0.001)
+        XCTAssertEqual(blue, 0.30, accuracy: 0.001); XCTAssertEqual(alpha, 1, accuracy: 0.001)
+        XCTAssertGreaterThan(ring.alpha, 0)
+        scene.reduced = true; scene.update(2)
+        XCTAssertEqual(head.yScale, 1); XCTAssertEqual(head.xScale, 1)
+        now = 1.3; scene.update(3)
+        XCTAssertEqual(ring.alpha, 0)
     }
 
 }
