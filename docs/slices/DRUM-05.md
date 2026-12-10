@@ -58,6 +58,12 @@
   - `05F`：`DrummerStageLayout` 新增透視軌道座標與探頭站位公式；`DrummerRhythmScene` 實作青藍／暖橘雙色透視軌道＋深度縮放 3D 音符、立體雕刻木框鼓面＋獨立鼓皮按壓壓縮、前景樹叢探頭等待（`z=0.25 < 0.55`）→ 加入時躍上舞台（`z=0.65/0.85 > 0.55`）、分層按壓／Perfect 柔光金環／Good／Extra／Miss 回饋與固定中央回饋橋區。
   - 工程與動態證據：Core **59/59 PASS**、全套 App 回歸 **199/199 覆蓋 PASS**（含更新透視起點之 `RhythmPrototypeTests` 15/15 與新增 `testBPlusPerspectiveHighwayPeekingBandAndTactileDrumContracts`）、鼓手 UI 測試 **3/3 PASS**（含最大字級 AX5 實測與零寫入驗證）、Demo→Playing 實測垂直位移 **`0.00 px`（`0.00 pt`）**、保護路徑（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`lessons.json`、其餘九關、既有恐龍素材與治理框架）**0 diff**。
   - Gate 1 實機模擬器動態錄影與實景截圖：`docs/design/drum05-gate1/drum05_gate1_live_simulator_compact.mp4`、`docs/design/drum05-gate1/drum05_gate1_live_keyframes.png`、`docs/design/drum05-gate1/gate1_live_*.png`（完整 60fps 原始錄影保留於本機 artifact）。
-- **本輪不執行（HOLD）**：`DRUM-05G1`、`DRUM-05G2`、`DRUM-05H`、Build 25 建置與 TestFlight 上傳，靜候 Owner 審查 Gate 1 動態錄影後決定。
+- **Gate 1 TestFlight 實機預覽候選（經 Owner 2026-12-10 明確授權）**：
+  - 封存路徑：`TestResults/DRUM-05-Gate1-TF/BeatLab.xcarchive`（`ARCHIVE SUCCEEDED`、`com.gavin0099.beatlab`、`0.1.0 (25)`、來源 App commit `54c9eef`、`Assets.car` 含 27 組恐龍／樂團／星光樹屋／前景樹叢／立體木質鼓面素材）。
+  - **Build ID**：`506593a4-f23a-4b24-b489-4013b378daee`
+  - **App Store Connect 狀態**：`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`、`externalBuildState = NOT_APPLICABLE`、繁體中文測試說明已儲存（收據：`TestResults/DRUM-05-Gate1-TF/asc-testflight-distribution.json`）。
+  - **內部群組 `本人試玩` 保留版本**：`["9", "10", "11", "12", "13", "18", "19", "20", "21", "22", "23", "24", "25"]`（Build 21～24 完整保留對照）。
+  - **同步內嵌影片留言**：[Issue #5 Gate 1 預覽](https://github.com/Gavin0099/BeatLab/issues/5#issuecomment-7583549915)、[Issue #7 MUSIC-01 M3 盲聽](https://github.com/Gavin0099/BeatLab/issues/7#issuecomment-7583550268)。
+- **仍維持 HOLD（未啟動）**：`DRUM-05G1`（鏡頭推進高潮）、`DRUM-05G2`（5 階結算）、`DRUM-05H`（完整最終驗收）與 `MUSIC-01 M4–M8`（新音樂整合）；靜候 Owner 真機試玩 Build 25 與 M3 盲聽後決定。
 
-Status：AWAITING_OWNER_GATE1_DYNAMIC_REVIEW（DRUM-05C4～05F 完成並完成實機模擬器錄影與回歸，待 Owner 通過 Dynamic Design Gate 後才啟動 05G1／05G2／05H 與 Build 25）
+Status：GATE1_TESTFLIGHT_TRIAL_AVAILABLE（DRUM-05C4～05F 已以 Build 25 於 TestFlight「本人試玩」進入 IN_BETA_TESTING 供真機試玩，Build 21～24 保留對照；05G1／05G2／05H 與 MUSIC-01 M4–M8 仍維持 HOLD）
