@@ -1,0 +1,55 @@
+{
+  "contract_version": "1.0.0",
+  "workstream": "MUSIC-01",
+  "audio": {
+    "sample_rate": 48000,
+    "bit_depth": 16,
+    "channels": 1,
+    "tempo_bpm": 60,
+    "meter": "4/4",
+    "bars": 8,
+    "duration_seconds": 32.0,
+    "total_frames": 1536000,
+    "coda_seconds": 2.0,
+    "coda_frames": 96000,
+    "blind_mix_target_rms_dbfs": -18.0,
+    "blind_mix_tolerance_db": 0.3,
+    "max_true_peak_dbfs": -1.0,
+    "in_game_headroom_max_peak_linear": 0.19
+  },
+  "roles": [
+    { "id": "base", "track_index": 0, "channel": 0, "description": "Warm upright bass + soft pulse leaving drum pocket" },
+    { "id": "triceratops_xylophone", "track_index": 1, "channel": 1, "stem_index": 0, "member": "三角龍", "instrument": "木琴 / 馬林巴" },
+    { "id": "pterodactyl_maracas", "track_index": 2, "channel": 2, "stem_index": 1, "member": "翼龍", "instrument": "沙鈴" },
+    { "id": "ankylosaurus_tambourine", "track_index": 3, "channel": 3, "stem_index": 2, "member": "甲龍", "instrument": "鈴鼓" },
+    { "id": "brachiosaurus_ukulele", "track_index": 4, "channel": 4, "stem_index": 3, "member": "長頸龍", "instrument": "烏克麗麗" }
+  ],
+  "arrangement_json_schema": {
+    "description": "Shared deterministic event format output by M2A and rendered to 48kHz WAV stems by M2B AcousticSynth.",
+    "fields": {
+      "style_id": "forest_carnival | tropical_adventure | light_rock",
+      "title_zh": "string",
+      "seed": "integer",
+      "bpm": 60,
+      "bars": 8,
+      "beats_per_bar": 4,
+      "events": [
+        {
+          "role": "base | triceratops_xylophone | pterodactyl_maracas | ankylosaurus_tambourine | brachiosaurus_ukulele",
+          "beat": "float in [0.0, 32.0)",
+          "duration_beats": "float > 0",
+          "midi_note": "int 24..108 (for percussion: 60=accent/down, 62=ghost/up, 64=backbeat/jingle)",
+          "velocity": "float in (0.0, 1.0]",
+          "articulation": "normal | accent | strum_down | strum_up | roll"
+        }
+      ],
+      "coda_events": "same event schema with beat in [0.0, 2.0)"
+    }
+  },
+  "worker_allowlists": {
+    "M2A": "music-pack/MUSIC-01/m2a_midi/",
+    "M2B": "music-pack/MUSIC-01/m2b_timbre/",
+    "M2C": "music-pack/MUSIC-01/m2c_charts/",
+    "M3": "music-pack/MUSIC-01/m3_blind_gate/"
+  }
+}
