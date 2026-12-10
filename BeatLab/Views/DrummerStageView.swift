@@ -5,6 +5,19 @@ import BeatLabCore
 /// The native trial uses the same audio transport, matcher and UIKit timestamps.
 struct DrummerStageView: View {
     static let missCueText = "接下一拍"
+    static func missRecoveryCue(consecutiveMisses: Int) -> String {
+        consecutiveMisses <= 1 ? missCueText : "沒關係，接下一拍"
+    }
+    static func countInBanner(remainingBeats: Int) -> String {
+        remainingBeats == 1 ? "換你了！ 1" : "準備好了嗎？ \(remainingBeats)"
+    }
+    static func consecutiveMisses(in snapshot: RhythmGameSnapshot, elapsed: Double) -> Int {
+        let missed = snapshot.missed(at: elapsed)
+        let lastMatch = snapshot.hits.last(where: { $0.targetID != nil })?.inputTime ?? -.infinity
+        return snapshot.targets.filter {
+            missed.contains($0.id) && $0.time + snapshot.alignment + TimingSession.matchingWindow > lastMatch
+        }.count
+    }
     @EnvironmentObject private var practice: PracticeStore
     @EnvironmentObject private var store: ConfigurationStore
     @EnvironmentObject private var audio: MetronomeAudio
@@ -22,16 +35,18 @@ struct DrummerStageView: View {
         if practice.phase == .demo { return "先聽，等一下換你" }
         if practice.phase == .paused { return "已暫停" }
         if practice.isResuming { return "先聽 \(practice.resumeCountdown ?? 4) 拍" }
-        if let remaining = Self.countInRemainingBeats(elapsed: practice.elapsed, bpm: practice.selected?.bpm ?? 60) { return "先聽 \(remaining) 拍" }
+        if practice.phase == .playing, let remaining = Self.countInRemainingBeats(elapsed: practice.elapsed, bpm: practice.selected?.bpm ?? 60) { return Self.countInBanner(remainingBeats: remaining) }
         let snapshot = practice.gameSnapshot
-        if let target = snapshot?.targets.last(where: { snapshot?.missed(at: practice.elapsed).contains($0.id) == true }),
-           target.time + (snapshot?.alignment ?? 0) + TimingSession.matchingWindow > (practice.latestHit?.inputTime ?? 0) { return Self.missCueText }
+        if let snapshot {
+            let streak = Self.consecutiveMisses(in: snapshot, elapsed: practice.elapsed)
+            if streak > 0 { return Self.missRecoveryCue(consecutiveMisses: streak) }
+        }
         switch practice.latestHit?.grade {
         case .perfect: return "Perfect"
         case .early: return "早了一點"
         case .late: return "晚了一點"
         case .extra: return "多按一下"
-        case nil: return "到鼓面就敲"
+        case nil: return "換你了！到鼓面就敲"
         }
     }
     private var cueIsJudgement: Bool { ["Perfect", "早了一點", "晚了一點", "多按一下"].contains(cue) }

@@ -1,9 +1,37 @@
 import XCTest
 import SpriteKit
 @testable import BeatLab
+import BeatLabCore
 
 @MainActor
 final class DrummerStageEvolutionTests: XCTestCase {
+    func testFirstPlayCountInAndConsecutiveMissRecoveryGuidance() throws {
+        XCTAssertEqual((1...4).reversed().map { DrummerStageView.countInBanner(remainingBeats: $0) },
+                       ["準備好了嗎？ 4", "準備好了嗎？ 3", "準備好了嗎？ 2", "換你了！ 1"])
+        XCTAssertEqual(DrummerStageView.missRecoveryCue(consecutiveMisses: 1), "接下一拍")
+        for count in [2, 3, 5] {
+            XCTAssertEqual(DrummerStageView.missRecoveryCue(consecutiveMisses: count), "沒關係，接下一拍")
+        }
+        let targets = [TimingTarget(id: 0, time: 104, stroke: .left),
+                       TimingTarget(id: 1, time: 105, stroke: .right),
+                       TimingTarget(id: 2, time: 107, stroke: .left)]
+        var now = 1.5
+        let scene = DrummerRhythmScene(size: CGSize(width: 320, height: 420))
+        scene.elapsed = { now }
+        scene.snapshot = { RhythmGameSnapshot(targets: targets, hits: [], epoch: 100, duration: 10, alignment: 0, bpm: 60) }
+        scene.didMove(to: SKView()); scene.update(0)
+        let banner = try XCTUnwrap(scene.childNode(withName: "demo.banner") as? SKLabelNode)
+        XCTAssertEqual(banner.alpha, 1); XCTAssertEqual(banner.text, "準備好了嗎？")
+        XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName: "demo.dot.1")).alpha,
+                             try XCTUnwrap(scene.childNode(withName: "demo.dot.0")).alpha)
+        now = 3.2; scene.update(1); XCTAssertEqual(banner.text, "換你了！")
+        now = 4.1; scene.update(2); XCTAssertEqual(banner.alpha, 0)
+        now = 5.3; scene.update(3)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "miss.left")).alpha, 0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "miss.right")).alpha, 0)
+        XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName: "approach.left")).alpha, 0)
+        XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "approach.right")).alpha, 0)
+    }
     func testSharedGeometryAcrossDeviceViewports() {
         let viewports: [(CGSize, Bool)] = [
             (CGSize(width: 355, height: 460), true),

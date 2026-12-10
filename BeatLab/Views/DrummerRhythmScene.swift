@@ -319,6 +319,12 @@ final class DrummerRhythmScene: SKScene {
         if showingDemo { updateDemo(now: now); return }
         demoBanner?.alpha = 0; demoDots.forEach { $0.alpha = 0 }; demoNotes.forEach { $0.removeFromParent() }; demoNotes = []
         guard let value = snapshot?(), value.bpm > 0 else { updateKit(hand: nil, motion: 0); rig?.apply(DrummerRigPose(), reduced: reduced); return }
+        let countInBeat = Int(now / (60 / Double(value.bpm)))
+        if countInBeat < 4 {
+            demoBanner?.text = countInBeat == 3 ? "換你了！" : "準備好了嗎？"
+            demoBanner?.alpha = 1
+            for (index, dot) in demoDots.enumerated() { dot.alpha = index == countInBeat ? 1 : 0.3 }
+        }
         let ids = value.targets.map(\.id)
         if ids != targetIDs {
             notes.values.forEach { $0.removeFromParent() }; notes = [:]; targetIDs = ids
@@ -333,6 +339,7 @@ final class DrummerRhythmScene: SKScene {
             }
         }
         let travel = layout.topY - layout.hitY, accepted = value.accepted, missed = value.missed(at: now)
+        let recovering = now >= 4 * (60 / Double(value.bpm)) && DrummerStageView.consecutiveMisses(in: value, elapsed: now) >= 2
         var nearest: [Double] = [.infinity, .infinity]
         for target in value.targets {
             guard let distance = value.distance(target, elapsed: now), let cue = notes[target.id] else { continue }
@@ -346,8 +353,14 @@ final class DrummerRhythmScene: SKScene {
         // Approach rings: visible for the last quarter of travel, tightening to the head.
         for (index, ring) in approach.enumerated() {
             let distance = nearest[index]
-            if distance <= 0.35 {
+            if recovering && distance.isFinite && distance == nearest.min() {
+                let phase = now / (60 / Double(value.bpm))
+                ring.strokeColor = gold
+                ring.setScale(1)
+                ring.alpha = reduced ? 0.6 : 0.4 + 0.3 * pow(sin(CGFloat(phase) * .pi), 2)
+            } else if !recovering && distance <= 0.35 {
                 let t = CGFloat(distance / 0.35)
+                ring.strokeColor = white
                 ring.setScale(reduced ? 1 : 1 + t * 0.6); ring.alpha = 0.25 + (1 - t) * 0.65
             } else { ring.alpha = 0 }
         }
@@ -430,6 +443,7 @@ final class DrummerRhythmScene: SKScene {
                                     y: size.height - 60 + (reduced ? 0 : progress * 34))
         }
         updateLaneEffects(value, now: now)
+        if recovering { misses.forEach { $0.alpha = 0 } }
         updateCombo(value, now: now)
         if value.perfectStreak(at: now) >= 4, let pool = childNode(withName: "performerStage") {
             let pulse: CGFloat = reduced ? 0.12 : 0.12 + 0.08 * pow(sin(CGFloat(now) * .pi), 2)
