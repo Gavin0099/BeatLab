@@ -128,8 +128,10 @@ struct DrummerHUD: View {
     static func collectionLabel(joinedCount: Int) -> String {
         "森林樂團 \(min(4, max(0, joinedCount)))/4"
     }
-    static func memberAvatarAssetName(for member: ForestBandMember, joined: Bool) -> String {
-        joined ? member.happyAssetName : member.baseAssetName
+    static func conciseFriendCue(friendsJoined: Int, nextFriendName: String?, remaining: Int) -> String {
+        if friendsJoined >= 4 { return "森林樂團全員到齊！" }
+        if let name = nextFriendName, remaining > 0 { return "再跟上 \(remaining) 拍 · 邀\(name)" }
+        return "跟拍邀森林朋友"
     }
     static let songProgressLabel = "曲目進度"
     let lesson: Lesson
@@ -140,11 +142,8 @@ struct DrummerHUD: View {
     @Environment(\.dynamicTypeSize) private var textSize
     private var progress: DrummerConcertProgress { DrummerConcertProgress(snapshot: snapshot, elapsed: elapsed) }
     private var friendCue: String {
-        if progress.friendsJoined == 4 { return "森林樂團全員集合！" }
-        if let name = progress.nextFriendName, progress.currentBarRemaining > 0 {
-            return "再跟上 \(progress.currentBarRemaining) 拍，邀請\(name)"
-        }
-        return "跟著節拍，邀請森林朋友"
+        Self.conciseFriendCue(friendsJoined: progress.friendsJoined, nextFriendName: progress.nextFriendName,
+                              remaining: progress.currentBarRemaining)
     }
     var body: some View {
         VStack(spacing: 6) {
@@ -159,12 +158,12 @@ struct DrummerHUD: View {
             Group {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) { avatars; collectionBadge }
+                        HStack(spacing: 6) { collectionBadge; progressDots }
                         Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     HStack(spacing: 6) {
-                        avatars; collectionBadge
+                        collectionBadge; progressDots
                         Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -172,45 +171,41 @@ struct DrummerHUD: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
             .accessibilityIdentifier("drummer.friends")
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(textSize.isAccessibilitySize ? "\(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)" : "命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
-                    .font(.caption).monospacedDigit()
-                    .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
-                    .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
-                    .accessibilityIdentifier("jumpMatches")
-                Spacer(minLength: 0)
-                Text("\(lesson.bpm) BPM").font(.caption).monospacedDigit().fixedSize()
-                    .padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(ConcertStageTheme.surfaceElevated, in: Capsule())
-            }.foregroundStyle(ConcertStageTheme.muted)
-            HStack(spacing: 6) {
-                Text(Self.songProgressLabel).font(.caption2).foregroundStyle(ConcertStageTheme.muted)
-                    .fixedSize()
-                ProgressView(value: min(1,max(0,elapsed/max(snapshot?.duration ?? 1,1))))
-                    .tint(ConcertStageTheme.gold).accessibilityLabel(Self.songProgressLabel)
+            if textSize.isAccessibilitySize {
+                VStack(spacing: 4) {
+                    HStack(spacing: 8) { matches; Spacer(minLength: 0); tempo }
+                    songProgress
+                }
+            } else {
+                HStack(spacing: 8) { matches; songProgress; tempo }
             }
         }.foregroundStyle(ConcertStageTheme.ink)
     }
-    private var avatars: some View {
-        HStack(spacing: 6) {
-            ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
-                let joined = progress.joinedBars.contains(member.rawValue)
-                let active = progress.currentBarIndex == member.rawValue && !joined
-                ZStack {
-                    Circle().fill(joined ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.55))
-                    if let uiImage = UIImage(named: Self.memberAvatarAssetName(for: member, joined: joined)) {
-                        ZStack {
-                            Image(uiImage: uiImage).resizable().scaledToFit()
-                            if let instrument = UIImage(named: member.instrumentAssetName) {
-                                Image(uiImage: instrument).resizable().scaledToFit()
-                            }
-                        }.padding(2.5).saturation(joined ? 1 : 0.15).opacity(joined ? 1 : 0.45)
-                    } else {
-                        Image(systemName: ["star.fill", "music.note", "sparkles", "music.note.list"][member.rawValue])
-                            .font(.caption.bold()).foregroundStyle(joined || active ? ConcertStageTheme.gold : ConcertStageTheme.muted)
-                    }
-                    Circle().stroke(joined ? ConcertStageTheme.gold : active ? ConcertStageTheme.gold.opacity(0.85) : ConcertStageTheme.border.opacity(0.6), lineWidth: joined ? 2 : active ? 1.5 : 1)
-                }.frame(width: textSize.isAccessibilitySize ? 28 : 30, height: textSize.isAccessibilitySize ? 28 : 30)
+    private var matches: some View {
+        Text("命中 \(snapshot?.accepted.count ?? 0)/\(snapshot?.targets.count ?? 0)")
+            .font(.caption2).monospacedDigit().fixedSize()
+            .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
+            .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
+            .accessibilityIdentifier("jumpMatches")
+            .foregroundStyle(ConcertStageTheme.muted)
+    }
+    private var tempo: some View {
+        Text("\(lesson.bpm) BPM").font(.caption2).monospacedDigit().fixedSize()
+            .foregroundStyle(ConcertStageTheme.muted)
+    }
+    private var songProgress: some View {
+        ProgressView(value: min(1, max(0, elapsed / max(snapshot?.duration ?? 1, 1))))
+            .tint(ConcertStageTheme.gold).accessibilityLabel(Self.songProgressLabel)
+    }
+    private var progressDots: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<4, id: \.self) { index in
+                let joined = progress.joinedBars.contains(index)
+                let active = progress.currentBarIndex == index
+                Circle()
+                    .fill(joined ? ConcertStageTheme.gold : ConcertStageTheme.gold.opacity(active ? 0.4 : 0.12))
+                    .overlay(Circle().stroke(ConcertStageTheme.gold.opacity(active || joined ? 1 : 0.35), lineWidth: 1))
+                    .frame(width: 8, height: 8)
             }
         }
     }

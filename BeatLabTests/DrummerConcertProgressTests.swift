@@ -4,14 +4,13 @@ import BeatLabCore
 
 @MainActor
 final class DrummerConcertProgressTests: XCTestCase {
-    func testDrummerHUDCollectionLabelAvatarAssetAndSongProgressContract() {
+    func testDrummerHUDCollectionLabelCueAndSongProgressContract() {
         for (count, expected) in [(-1, "森林樂團 0/4"), (0, "森林樂團 0/4"), (1, "森林樂團 1/4"), (4, "森林樂團 4/4"), (9, "森林樂團 4/4")] {
             XCTAssertEqual(DrummerHUD.collectionLabel(joinedCount: count), expected)
         }
-        for member in ForestBandMember.allCases {
-            XCTAssertEqual(DrummerHUD.memberAvatarAssetName(for: member, joined: true), member.happyAssetName)
-            XCTAssertEqual(DrummerHUD.memberAvatarAssetName(for: member, joined: false), member.baseAssetName)
-        }
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 0, nextFriendName: nil, remaining: 0), "跟拍邀森林朋友")
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 1, nextFriendName: "小兔", remaining: 3), "再跟上 3 拍 · 邀小兔")
+        XCTAssertEqual(DrummerHUD.conciseFriendCue(friendsJoined: 4, nextFriendName: nil, remaining: 0), "森林樂團全員到齊！")
         XCTAssertEqual(DrummerHUD.songProgressLabel, "曲目進度")
     }
     private func snapshot(_ ids: [Int], alignment: Double = 0, late: Int? = nil) throws -> RhythmGameSnapshot {
