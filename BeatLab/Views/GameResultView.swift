@@ -39,18 +39,26 @@ struct GameResultView: View {
                 Group {
                     if concertTheme {
                         VStack(spacing: 12) {
+                            Text("森林樂團 \(count)/4")
+                                .font(.headline.bold()).foregroundStyle(ConcertStageTheme.shadowInk)
+                                .padding(.horizontal, 14).padding(.vertical, 6)
+                                .background(ConcertStageTheme.gold, in: Capsule())
                             Text(Self.concertHeadline(for: joinedSet))
                                 .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                            Text("森林朋友 \(count)/4 加入了音樂會")
-                                .font(.subheadline).foregroundStyle(ConcertStageTheme.muted)
-                                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) { friendItems(joinedSet) }
                                 VStack(spacing: 12) { friendItems(joinedSet) }
                             }
                         }.padding(16).frame(maxWidth: .infinity)
-                            .background(ConcertStageTheme.surface, in: RoundedRectangle(cornerRadius: 20))
-                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(allJoined ? ConcertStageTheme.gold.opacity(0.75) : ConcertStageTheme.border, lineWidth: allJoined ? 1.5 : 1))
+                            .background {
+                                RoundedRectangle(cornerRadius: 20).fill(ConcertStageTheme.surface)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 20).fill(
+                                            LinearGradient(colors: [ConcertStageTheme.gold.opacity(allJoined ? 0.20 : 0), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                        )
+                                    }
+                            }
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(allJoined ? ConcertStageTheme.gold.opacity(0.85) : ConcertStageTheme.border, lineWidth: allJoined ? 1.5 : 1))
                     } else {
                         VStack(spacing: 8) {
                             HStack(spacing: 12) {
@@ -87,21 +95,28 @@ struct GameResultView: View {
             ViewThatFits(in: .horizontal) {
                 HStack { stats }
                 VStack { stats }
-            }.padding(16).background(concertTheme ? ConcertStageTheme.surface : BeatLabStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(concertTheme ? ConcertStageTheme.border : Color.clear, lineWidth: 1))
+            }.padding(concertTheme ? 12 : 16).background(concertTheme ? ConcertStageTheme.surface.opacity(0.55) : BeatLabStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(concertTheme ? ConcertStageTheme.border.opacity(0.5) : Color.clear, lineWidth: 1))
             Text(advice).multilineTextAlignment(.center).font(.headline).fixedSize(horizontal: false, vertical: true)
             if saveFailed {
                 primaryButton("重試保存", action: retrySave).accessibilityIdentifier("retryProgressSave")
                 Button("不保存，離開結果", action: discard).frame(minHeight: 44).accessibilityIdentifier("discardProgress")
             } else {
                 if let next {
-                    primaryButton(comparison ? "試玩下一段" : "挑戰下一關", action: next).accessibilityIdentifier("nextLesson")
+                    primaryButton(comparison ? "試玩下一段" : concertTheme ? "下一場音樂會" : "挑戰下一關", action: next).accessibilityIdentifier("nextLesson")
                 }
-                primaryButton("再挑戰一次", action: retry).accessibilityIdentifier("retryLesson")
+                primaryButton(concertTheme ? "再演奏一次" : "再挑戰一次", action: retry).accessibilityIdentifier("retryLesson")
                 secondaryButton("回到關卡", action: journey).accessibilityIdentifier("returnToJourney")
             }
         }.foregroundStyle(concertTheme ? ConcertStageTheme.ink : BeatLabStyle.ink).padding(.vertical, 16)
     }
+    static func concertResultTitle(stars: Int, joinedCount: Int, comparison: Bool) -> String {
+        if joinedCount == 4 && stars > 0 { return "森林音樂會大合奏成功！" }
+        if stars > 0 { return "森林音樂會演出成功！" }
+        if comparison && joinedCount > 0 { return "森林音樂會完成！" }
+        return "再聽一次，再演奏一次！"
+    }
+
     static func resolvedJoinedBars(joinedBars: Set<Int>?, fallbackCount: Int?) -> Set<Int>? {
         if let joinedBars { return Set(joinedBars.filter { (0..<ForestBandMember.allCases.count).contains($0) }) }
         if let fallbackCount {
@@ -146,6 +161,10 @@ struct GameResultView: View {
                     if joined { Circle().stroke(ConcertStageTheme.gold, lineWidth: 2) }
                 }.frame(width: 52, height: 52)
                 Text(member.displayName).font(.caption)
+                    .foregroundStyle(joined ? ConcertStageTheme.gold : ConcertStageTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(member.instrumentLabel).font(.caption2)
+                    .foregroundStyle(joined ? ConcertStageTheme.gold : ConcertStageTheme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
         }
@@ -166,7 +185,7 @@ struct GameResultView: View {
     }
     private func metric(_ label: String, _ value: String) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(.title2.bold()).monospacedDigit()
+            Text(value).font(concertTheme ? .headline.bold() : .title2.bold()).monospacedDigit()
             Text(label).font(.subheadline).foregroundStyle(concertTheme ? ConcertStageTheme.muted : BeatLabStyle.muted)
         }.frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }

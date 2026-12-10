@@ -849,14 +849,14 @@ struct PracticeView: View {
         return Group {
             if practice.isCalibrating { legacyResultPanel(summary) }
             else {
-                GameResultView(celebration: gameCelebration, title: practice.isComparison ? "這段節奏完成了" : practice.stars > 0 ? "節奏挑戰成功！" : "再聽一次，再試一次！",
+                GameResultView(celebration: gameCelebration, title: practice.presentation == .drummer ? GameResultView.concertResultTitle(stars: practice.stars, joinedCount: concertProgress?.friendsJoined ?? 0, comparison: practice.isComparison) : practice.isComparison ? "這段節奏完成了" : practice.stars > 0 ? "節奏挑戰成功！" : "再聽一次，再試一次！",
                     summary: summary, stars: practice.stars,
                     concertTheme: practice.presentation == .drummer,
                     concertFriends: concertProgress?.friendsJoined,
                     concertJoinedBars: concertProgress.map { Set($0.joinedBars) },
                     best: practice.progress.results[practice.selected?.id ?? ""]?.stars ?? 0,
                     comparison: practice.isComparison, saved: practice.resultSaved, saveFailed: practice.needsSaveRetry,
-                    advice: practice.presentation == .drummer ? "再演奏一次，或回練習設定比較同一關的跑酷版。" : practice.isComparison ? "試試另一種操作，看看哪個更容易跟拍。" : resultAdvice(summary),
+                    advice: practice.presentation == .drummer ? (practice.stars > 0 ? "再演奏一次，讓森林樂團越演越默契！" : "跟著恐龍先聽再打，把四位森林朋友一起邀上台！") : practice.isComparison ? "試試另一種操作，看看哪個更容易跟拍。" : resultAdvice(summary),
                     retry: { audio.stopDrummerFinale(); if let lesson = practice.selected { restartGame(lesson) } },
                     next: gameNextAction, retrySave: { practice.retrySave() }, discard: { audio.stopDrummerFinale(); confirmDiscard = true },
                     journey: {

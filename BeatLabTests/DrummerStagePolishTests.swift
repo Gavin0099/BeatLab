@@ -227,6 +227,14 @@ final class DrummerStagePolishTests: XCTestCase {
         XCTAssertEqual(resolve(nil, 9), [0, 1, 2, 3])
     }
 
+    func testConcertResultTitleHonestyAcrossStarsAndBandCounts() {
+        XCTAssertEqual(GameResultView.concertResultTitle(stars: 3, joinedCount: 4, comparison: false), "森林音樂會大合奏成功！")
+        XCTAssertEqual(GameResultView.concertResultTitle(stars: 1, joinedCount: 2, comparison: false), "森林音樂會演出成功！")
+        XCTAssertEqual(GameResultView.concertResultTitle(stars: 0, joinedCount: 0, comparison: true), "再聽一次，再演奏一次！")
+        XCTAssertEqual(GameResultView.concertResultTitle(stars: 0, joinedCount: 2, comparison: true), "森林音樂會完成！")
+        XCTAssertEqual(GameResultView.concertResultTitle(stars: 0, joinedCount: 4, comparison: false), "再聽一次，再演奏一次！")
+    }
+
     func testGameResultFriendBadgeAssetNameContract() {
         for member in ForestBandMember.allCases {
             XCTAssertEqual(GameResultView.friendBadgeAssetName(for: member, joined: true), member.happyAssetName)
