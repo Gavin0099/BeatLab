@@ -39,7 +39,12 @@
   - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（含 Demo→Playing、實際點擊與 AX5 最大字級）
 - **iPhone 17 模擬器實景截圖目視確認（`TestResults/DRUM-06-TF/ui-shots/`）**：
   - 頂部 HUD 精簡為兩層兒童視覺層級、無右上 `1 & 2 &`、無遮擋軌道的浮動「接下一拍」膠囊；舞台擴展至 ~30%（主角與 4 位夥伴明顯放大且零裁切）；未加入夥伴改為溫暖暮色探頭等待（非幽靈半透明）；Demo 與 Playing 畫面高度零跳動；AX5 最大字級全按鈕可操作。
+- **TestFlight 內部試玩分發（經 Owner 2026-12-10 明確授權）**：
+  - 封存路徑：`TestResults/DRUM-06-TF/BeatLab.xcarchive`（`ARCHIVE SUCCEEDED`、`com.gavin0099.beatlab`、`0.1.0 (26)`、來源 `1e73067`、`Assets.car` 27 組恐龍／樹屋／鼓面素材齊全）。
+  - **Build ID**：`2cf807e6-7e46-4579-8e3b-264ea2b7dd48`
+  - **App Store Connect 狀態**：`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`、`externalBuildState = NOT_APPLICABLE`、繁體中文測試說明已儲存（收據：`TestResults/DRUM-06-TF/asc-testflight-distribution.json`）。
+  - **內部群組 `本人試玩` 保留版本**：`["9", "10", "11", "12", "13", "18", "19", "20", "21", "22", "23", "24", "25", "26"]`（Build 21～25 完整保留對照）。
 - **待真機驗收（NOT RUN）**：
-  - `DRUM-06F`：iPhone 實體喇叭確認 Bar 1 基礎伴奏與 4 夥伴樂器分軌明顯可聽、打擊爽感、五階段舞台演出與兒童主動重玩意願（須上傳 Build 26 TestFlight 後由 Owner 與孩子實測）。
+  - `DRUM-06F`：iPhone 實體喇叭確認 Bar 1 基礎伴奏與 4 夥伴樂器分軌明顯可聽、打擊爽感、五階段舞台演出與兒童主動重玩意願。
 
-Status：ENGINEERING_VERIFIED_READY_FOR_BUILD26（Core 59/59、App 205/205、UI 3/3 全綠，保護路徑 0 diff，模擬器實景目視通過；Build 26 TestFlight 上傳待 Owner 授權，真機喇叭聽感與 DRUM-06F 兒童體驗驗收 PENDING）
+Status：TESTFLIGHT_OWNER_TRIAL_AVAILABLE（DRUM-06 整合完成且 Build 26 已於 TestFlight「本人試玩」進入 IN_BETA_TESTING，保留 Build 21–25 對照；DRUM-06F 真機喇叭聽感與兒童體驗驗收 PENDING）
