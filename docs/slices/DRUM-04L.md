@@ -46,4 +46,32 @@
 - **0 diff 保護範圍**：`Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Audio/**`、`BeatLab/App/PracticeStore.swift`、`lessons.json`、`ai-governance-framework/**`、`AGENTS.base.md`、所有恐龍 PNG 素材。
 - **回退**：每一 Slice 皆為獨立原子 commit；若任一階段異常可單獨 revert，且 TestFlight 上 Build 21／22／23 持續保留。
 
-Status：IN_PROGRESS（L0 根因重現完成，進入 Batch A — L1 生命週期穩定化）
+## L8 整合回歸、Engineering Gate 與本機 Build 24 候選證據（2026-12-10）
+
+- **切片提交清單（`product-alpha/drummer-stage`，基準 Build 23 `69746d7`）**：
+  - `L0`：`d9235f0` — Build 23 `50.0 pt` 跳動根因重現紀錄、契約與新檔登錄
+  - `L1`：`d5f457e` — 單一穩定容器（含 `.preparing`）、Demo 按鈕移入不位移 Overlay、HUD 固定行數、BPM 通用 4 拍倒數、Scene sub-point 防抖＋保留已加入狀態＋連續 20 次重開零殘留
+  - `L2`：`01f9adb` — 共用響應式版面契約 `DrummerStageLayout.swift`（SwiftUI `TapPad` 與 SpriteKit 鼓面同源驗證）
+  - `L3`：`8852fc7` — HUD 資訊減法（移除重複頭像、以「森林樂團 X/4」為主目標、精簡曲目進度與技術資訊）
+  - `L4`：`1f26f13` — 森林音樂會沉浸世界 `DrummerStageBackdrop.swift`（松林景深、暖色串燈、微弱螢火蟲、統一木質舞台地板與五恐龍共用接觸陰影）
+  - `L7`：`96d6ce8` — 結算頁以「完成一場森林音樂會」為主情緒、誠實呈現星星與真實成員＋樂器角色、成績數據降為次要卡
+  - `L5`：`0e63f0a` — 接入 `DrummerStageBackdrop` ＋ 打擊手感 2.0（音符接近預亮、按下形變回彈、單次乾淨金色 Perfect 震波、判定文字移出音符通行軌道）
+  - `L6`：`38181ce` — 首次遊玩倒數引導（「準備好了嗎？」→「換你了！」＋4 拍點）與連續漏拍溫和降噪（「沒關係，接下一拍」）
+  - `L8 fix`：`483178f` — 初跑全套 App 發現 1 項回歸（196/197，`DrummerStageEffectTests` 斷言剛命中連擊 `alpha > 0.9`），保留原始失敗紀錄 `full-app-tests-initial-196of197.log`，修正 `comboNumber.alpha` 為 `1.0` 起跳後快速淡出並重跑全綠
+- **保護邊界稽核（`69746d7..HEAD`）**：
+  - `Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`ai-governance-framework/`、`AGENTS.base.md`、`BeatLab/Resources/`、`BeatLab/Assets.xcassets/`：**0 diff**。
+- **全套自動化測試與實測證據（`TestResults/DRUM-04L-TF/`）**：
+  - `BeatLabCore`（`swift test`）：**59 / 59 PASS**（`core-tests.log`）
+  - 全套無負載 `BeatLabTests`：**197 / 197 PASS**（0 failures，`full-app-tests.log`；初跑 196/197 原始紀錄保留於 `full-app-tests-initial-196of197.log`）
+  - 鼓手 UI 測試（`PracticeUITests`）：**3 / 3 PASS**（`drummer-ui-tests.log`）
+  - **實景像素位移驗證（iPhone 17 `1206×2622 @3x`）**：Demo 聆聽 `328.67 pt` → Demo 換你 `328.67 pt` → Count-in `328.67 pt` → Playing `328.67 pt`，**最大位移 `0 px / 0.00 pt`**（遠優於 `<= 1 pt` 門檻，徹底消除 Build 23 之 `−50.00 pt` 跳動）。
+- **Engineering Gate（10/11 本機通過，1/11 真機待測）**：
+  - 首次進入不閃爍／不錯位（PASS）、連續 20 次開始／重開無殘留（PASS）、階段切換位移 `0.00 pt <= 1 pt`（PASS）、視覺鼓面 100% 落於 SwiftUI 觸控區內（PASS）、既有音訊時間軸不變（PASS）、夥伴與判定字不遮擋音符軌道（PASS）、小／大螢幕與最大字級無裁切（PASS）、Reduce Motion 驗證（PASS）、Core/App/UI 全綠（PASS）、保護路徑 0 diff（PASS）；**真機 60 FPS 與 frame-time 量測（PENDING `L9`）**。
+- **本機 Release Build 24 候選**：
+  - 封存路徑：`TestResults/DRUM-04L-TF/BeatLab.xcarchive`（`ARCHIVE SUCCEEDED`、`com.gavin0099.beatlab`、`0.1.0 (24)`、`Assets.car` 18/18 恐龍與樂團素材齊全）。
+  - **TestFlight 上傳：HOLD（未執行）**，待 Owner 明確核准後再上傳至「本人試玩」（保留 Build 21／22／23 對照）。
+- **尚未宣告完成（Not Claimed / Pending）**：
+  - `L9` 真機 60 FPS／frame-time 量測、Build 24 vs Build 23 真機對照與兒童 GX-05 8 項體驗驗收（**PENDING**）
+  - AI 美術素材商用授權確認（**PENDING**）
+
+Status：LOCAL_RELEASE_CANDIDATE_READY（L0–L8 全部完成並通過 259 項自動化測試與 0.00 pt 零跳動驗證，Build 24 本機封存就緒；待 Owner 授權上傳 TestFlight 並進入 L9 真機與兒童體驗驗收）
