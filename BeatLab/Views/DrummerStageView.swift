@@ -50,6 +50,12 @@ struct DrummerStageView: View {
         }
     }
     private var cueIsJudgement: Bool { ["Perfect", "早了一點", "晚了一點", "多按一下"].contains(cue) }
+    private var cueIsCountIn: Bool {
+        practice.phase == .playing && Self.countInRemainingBeats(elapsed: practice.elapsed, bpm: practice.selected?.bpm ?? 60) != nil
+    }
+    private var hideFloatingCue: Bool {
+        cueIsCountIn || (practice.latestHit != nil && cueIsJudgement)
+    }
     var body: some View {
         VStack(spacing: 8) {
         if textSize.isAccessibilitySize {
@@ -67,11 +73,11 @@ struct DrummerStageView: View {
             Text(cue).font(.caption.bold()).multilineTextAlignment(.center)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(ConcertStageTheme.surface.opacity(!cueIsJudgement || practice.latestHit == nil ? 0.75 : 0), in: Capsule())
+                .background(ConcertStageTheme.surface.opacity(hideFloatingCue ? 0 : 0.75), in: Capsule())
                 .frame(maxWidth: .infinity).padding(.bottom, 114)
                 // The stage pops each judgement on its lane; this line keeps only
                 // listening/miss guidance visible (VoiceOver still reads every cue).
-                .foregroundStyle(.white.opacity(practice.latestHit != nil && cueIsJudgement ? 0 : 0.85))
+                .foregroundStyle(.white.opacity(hideFloatingCue ? 0 : 0.85))
                 .shadow(color: .black.opacity(0.6), radius: 2)
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("jumpCue")
@@ -87,9 +93,6 @@ struct DrummerStageView: View {
                 pad(.right)
             }.frame(height: DrummerStageLayout(size: proxy.size, showActor: !textSize.isAccessibilitySize).drumTouchHeight)
         }
-        .background(ConcertStageTheme.skyTop)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(ConcertStageTheme.border))
         }
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("rhythmGameStage")
@@ -174,12 +177,12 @@ struct DrummerHUD: View {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) { collectionBadge; progressDots }
-                        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                        friendCueBadge
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     HStack(spacing: 6) {
                         collectionBadge; progressDots
-                        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                        friendCueBadge
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -196,31 +199,41 @@ struct DrummerHUD: View {
             }
         }.foregroundStyle(ConcertStageTheme.ink)
     }
+    private var friendCueBadge: some View {
+        Text(friendCue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(ConcertStageTheme.skyTop.opacity(0.78), in: Capsule())
+    }
     private var matches: some View {
         Text("命中 \(snapshot?.accepted.count ?? 0)/\(snapshot?.targets.count ?? 0)")
             .font(.caption2).monospacedDigit().fixedSize()
             .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
             .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
             .accessibilityIdentifier("jumpMatches")
-            .foregroundStyle(ConcertStageTheme.muted)
+            .foregroundStyle(ConcertStageTheme.muted).opacity(0.78)
     }
     private var tempo: some View {
         Text("\(lesson.bpm) BPM").font(.caption2).monospacedDigit().fixedSize()
-            .foregroundStyle(ConcertStageTheme.muted)
+            .foregroundStyle(ConcertStageTheme.muted).opacity(0.78)
     }
     private var songProgress: some View {
         ProgressView(value: min(1, max(0, elapsed / max(snapshot?.duration ?? 1, 1))))
-            .tint(ConcertStageTheme.gold).accessibilityLabel(Self.songProgressLabel)
+            .tint(ConcertStageTheme.gold).opacity(0.78).accessibilityLabel(Self.songProgressLabel)
     }
     private var progressDots: some View {
         HStack(spacing: 4) {
-            ForEach(0..<4, id: \.self) { index in
-                let joined = progress.joinedBars.contains(index)
-                let active = progress.currentBarIndex == index
-                Circle()
-                    .fill(joined ? ConcertStageTheme.gold : ConcertStageTheme.gold.opacity(active ? 0.4 : 0.12))
-                    .overlay(Circle().stroke(ConcertStageTheme.gold.opacity(active || joined ? 1 : 0.35), lineWidth: 1))
-                    .frame(width: 8, height: 8)
+            ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
+                let joined = progress.joinedBars.contains(member.rawValue)
+                let active = progress.currentBarIndex == member.rawValue
+                let size: CGFloat = textSize.isAccessibilitySize ? 20 : 24
+                Image(joined ? member.happyAssetName : member.baseAssetName)
+                    .resizable().scaledToFit()
+                    .frame(width: size, height: size)
+                    .opacity(joined ? 1 : 0.55)
+                    .background(ConcertStageTheme.surface.opacity(0.72), in: Circle())
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(ConcertStageTheme.gold.opacity(joined ? 1 : active ? 0.65 : 0.2), lineWidth: 1))
+                    .shadow(color: ConcertStageTheme.gold.opacity(joined ? 0.45 : 0), radius: 4)
             }
         }
     }

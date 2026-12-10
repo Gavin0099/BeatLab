@@ -40,7 +40,7 @@ enum DrummerStageBackdrop {
         }
         far.addLine(to: CGPoint(x: width, y: floor))
         far.closeSubpath()
-        _ = shape("concert.forest.far", path: far, fill: UIColor(red: 0.09, green: 0.14, blue: 0.25, alpha: 0.72), z: -9.2)
+        _ = shape("concert.forest.far", path: far, fill: UIColor(red: 0.09, green: 0.14, blue: 0.25, alpha: 0.08), z: -9.2)
         let near = CGMutablePath()
         for (start, end) in [(CGFloat(0), width * 0.24), (width * 0.76, width)] {
             near.move(to: CGPoint(x: start, y: floor))
@@ -50,7 +50,7 @@ enum DrummerStageBackdrop {
             near.addLine(to: CGPoint(x: end, y: floor))
             near.closeSubpath()
         }
-        _ = shape("concert.forest.near", path: near, fill: UIColor(red: 0.08, green: 0.16, blue: 0.22, alpha: 0.85), z: -8.8)
+        _ = shape("concert.forest.near", path: near, fill: UIColor(red: 0.08, green: 0.16, blue: 0.22, alpha: 0.12), z: -8.8)
         func wireY(_ t: CGFloat) -> CGFloat { max(floor + 4, layout.size.height - 26 + 16 * pow(2 * t - 1, 2)) }
         let wire = CGMutablePath()
         wire.move(to: CGPoint(x: 0, y: wireY(0)))
@@ -66,19 +66,19 @@ enum DrummerStageBackdrop {
             node.position = CGPoint(x: width * t, y: max(floor + 3.2, wireY(t)))
             return node
         }
-        _ = shape("concert.stageFloor", path: CGPath(rect: CGRect(x: 0, y: floor, width: width, height: layout.stageDeckHeight), transform: nil), fill: UIColor(red: 0.17, green: 0.13, blue: 0.25, alpha: 0.88), z: -7.2)
+        _ = shape("concert.stageFloor", path: CGPath(rect: CGRect(x: 0, y: floor, width: width, height: layout.stageDeckHeight), transform: nil), fill: UIColor(red: 0.30, green: 0.19, blue: 0.12, alpha: 0.12), z: -7.2)
         for i in 0..<2 {
             let y = floor + layout.stageDeckHeight * CGFloat(i + 1) / 3
-            _ = shape("concert.stagePlank.\(i)", path: CGPath(rect: CGRect(x: 0, y: y, width: width, height: 1), transform: nil), fill: UIColor(white: 1, alpha: 0.12), z: -7.1)
+            _ = shape("concert.stagePlank.\(i)", path: CGPath(rect: CGRect(x: 0, y: y, width: width, height: 1), transform: nil), fill: UIColor(white: 1, alpha: 0.08), z: -7.1)
         }
-        _ = shape("concert.stageHorizon", path: CGPath(rect: CGRect(x: 10, y: floor, width: max(0, width - 20), height: 2), transform: nil), fill: UIColor(red: 1, green: 0.76, blue: 0.40, alpha: 0.50), z: -5.8)
+        _ = shape("concert.stageHorizon", path: CGPath(rect: CGRect(x: 10, y: floor, width: max(0, width - 20), height: 2), transform: nil), fill: UIColor(red: 1, green: 0.76, blue: 0.40, alpha: 0.38), z: -5.8)
         func shadow(_ name: String, x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) -> SKShapeNode {
             let node = shape(name, path: CGPath(ellipseIn: CGRect(x: -width / 2, y: -height / 2, width: width, height: height), transform: nil), fill: UIColor(red: 0.04, green: 0.04, blue: 0.10, alpha: 1), z: -0.4)
             node.position = CGPoint(x: x, y: max(floor + height / 2, y))
             return node
         }
         let hero = shadow("concert.shadow.hero", x: layout.heroCenter.x, y: max(floor + 6, layout.heroCenter.y - layout.heroHeight * 0.42), width: layout.heroHeight * 0.78, height: 14)
-        hero.alpha = 0.36
+        hero.alpha = 0.42
         let shadows = layout.bandPositions.enumerated().map { i, position in
             let node = shadow("concert.shadow.band.\(i)", x: position.x, y: max(floor + 4, position.y - layout.bandSize * 0.42), width: layout.bandSize * 0.75, height: 8)
             node.alpha = 0.22

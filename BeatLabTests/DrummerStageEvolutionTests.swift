@@ -33,6 +33,48 @@ final class DrummerStageEvolutionTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(scene.childNode(withName: "approach.left")).alpha, 0)
         XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "approach.right")).alpha, 0)
     }
+    func testBPlusPerspectiveHighwayPeekingBandAndTactileDrumContracts() throws {
+        for size in [CGSize(width: 320, height: 420), CGSize(width: 390, height: 600)] {
+            let layout = DrummerStageLayout(size: size, showActor: true)
+            XCTAssertEqual(layout.highwayTopLeftX, size.width * 0.25, accuracy: 0.001)
+            XCTAssertEqual(layout.highwayTopRightX, size.width * 0.75, accuracy: 0.001)
+            XCTAssertEqual(layout.highwayBottomLeftX, size.width * 0.06, accuracy: 0.001)
+            XCTAssertEqual(layout.highwayBottomRightX, size.width * 0.94, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveProgress(for: -1), 1, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveProgress(for: 2), 0, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveCenterX(for: .left, progress: 0), size.width * 0.375, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveCenterX(for: .right, progress: 1), size.width * 0.75, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveNoteScale(progress: -1), 0.64, accuracy: 0.001)
+            XCTAssertEqual(layout.perspectiveNoteScale(progress: 2), 1.06, accuracy: 0.001)
+            for point in layout.peekingBandPositions {
+                XCTAssertGreaterThan(point.y, layout.stageFloorY + 2)
+                XCTAssertGreaterThan(point.x, 0); XCTAssertLessThan(point.x, size.width)
+            }
+            var now = 1.0
+            var serial = 0
+            var mask: UInt8 = 0
+            let scene = DrummerRhythmScene(size: size)
+            scene.elapsed = { now }; scene.pressSerial = { serial }; scene.pressedStroke = { .left }
+            scene.concertState = { (mask, 0) }
+            scene.snapshot = { RhythmGameSnapshot(targets: [TimingTarget(id: 0, time: 3, stroke: .left)], hits: [], epoch: 0, duration: 10, alignment: 0, bpm: 60) }
+            scene.didMove(to: SKView()); scene.update(0)
+            XCTAssertNotNil(scene.childNode(withName: "highway.left")); XCTAssertNotNil(scene.childNode(withName: "highway.right"))
+            let friend = try XCTUnwrap(scene.childNode(withName: "friend.0"))
+            XCTAssertEqual(friend.position.x, layout.peekingBandPosition(for: 0).x, accuracy: 0.001)
+            serial = 1; now += 0.01; scene.update(1)
+            XCTAssertLessThan(try XCTUnwrap(scene.childNode(withName: "head.left")).yScale, 1)
+            for index in 0..<8 {
+                XCTAssertEqual(try XCTUnwrap(scene.childNode(withName: "spark.left.\(index)")).alpha, 0)
+            }
+            mask = 1; scene.update(2)
+            scene.reduced = true; scene.update(2)
+            XCTAssertEqual(friend.position.y, layout.bandPositions[0].y, accuracy: 0.001)
+            XCTAssertEqual(friend.position.x, layout.bandPositions[0].x, accuracy: 0.001)
+            scene.reduced = false; now += 1.1; scene.update(3)
+            XCTAssertEqual(friend.position.x, layout.bandPositions[0].x, accuracy: 0.001)
+        }
+    }
+
     func testSharedGeometryAcrossDeviceViewports() {
         let viewports: [(CGSize, Bool)] = [
             (CGSize(width: 355, height: 460), true),

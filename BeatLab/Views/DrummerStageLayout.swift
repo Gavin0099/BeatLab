@@ -33,6 +33,28 @@ struct DrummerStageLayout: Equatable, Sendable {
                 CGPoint(x: min(size.width - maxBandHalfWidth, size.width * 0.87), y: frontY),
                 CGPoint(x: min(size.width - maxBandHalfWidth - 12, size.width * 0.745), y: backY)]
     }
+    var highwayTopLeftX: CGFloat { size.width * 0.25 }
+    var highwayTopRightX: CGFloat { size.width * 0.75 }
+    var highwayBottomLeftX: CGFloat { size.width * 0.06 }
+    var highwayBottomRightX: CGFloat { size.width * 0.94 }
+    var feedbackBridgeY: CGFloat { max(hitY + 58, topY - 12) }
+    func perspectiveCenterX(for stroke: Stroke, progress: CGFloat) -> CGFloat {
+        let p = min(1, max(0, progress))
+        let top = size.width * (stroke == .left ? 0.375 : 0.625)
+        let bottom = laneX(for: stroke)
+        return top + (bottom - top) * p
+    }
+    func perspectiveNoteScale(progress: CGFloat) -> CGFloat { 0.64 + 0.42 * min(1, max(0, progress)) }
+    func perspectiveProgress(for distance: CGFloat) -> CGFloat { min(1, max(0, 1 - distance)) }
+    func peekingBandPosition(for index: Int) -> CGPoint { peekingBandPositions[index] }
+    var peekingBandPositions: [CGPoint] {
+        let peekHalfWidth = bandSize * 0.44 + 2
+        return bandPositions.enumerated().map { index, point in
+            let outward: CGFloat = (index == 0 || index == 2) ? 10 : 6
+            let x = min(size.width - peekHalfWidth, max(peekHalfWidth, point.x + (index < 2 ? -outward : outward)))
+            return CGPoint(x: x, y: point.y)
+        }
+    }
     var demoBannerY: CGFloat { min(size.height * 0.64, topY - 18) }
     var stagePromptY: CGFloat { stageFloorY - 16 }
     var comboY: CGFloat { hitY + (topY - hitY) * 0.55 }

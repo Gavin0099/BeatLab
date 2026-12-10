@@ -2549,7 +2549,8 @@ final class RhythmPrototypeTests: XCTestCase {
         let scene=DrummerRhythmScene(size:CGSize(width:320,height:420))
         scene.snapshot={state};scene.elapsed={now};scene.didMove(to:SKView());scene.update(0)
         let cue=try XCTUnwrap(scene.childNode(withName:"note.0"))
-        XCTAssertEqual(cue.position.x,240,accuracy:0.0001);XCTAssertEqual(cue.position.y,258,accuracy:0.0001)
+        // DRUM-05F: B+ perspective highway starts at 0.625 * width (200) at topY and converges to 0.75 * width at hitY.
+        XCTAssertEqual(cue.position.x,200,accuracy:0.0001);XCTAssertEqual(cue.position.y,258,accuracy:0.0001)
         now=4.2;scene.update(3);XCTAssertEqual(cue.position.y,66,accuracy:0.0001)
         now=4.379;scene.update(4);XCTAssertFalse(cue.isHidden);XCTAssertEqual(cue.position.y,66,accuracy:0.0001)
         now=4.381;scene.update(5);XCTAssertTrue(cue.isHidden)

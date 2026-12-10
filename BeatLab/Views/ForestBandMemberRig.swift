@@ -200,7 +200,7 @@ final class ForestBandMemberRig: SKNode {
         let showHappy = pose.joined && (pose.happy || entrance > 0)
         base?.isHidden = showHappy
         happy?.isHidden = !showHappy
-        let unlitTint = UIColor(red: 0.24, green: 0.22, blue: 0.48, alpha: 1)
+        let unlitTint = UIColor(red: 0.10, green: 0.19, blue: 0.30, alpha: 1)
         for sprite in [base, happy, instrument] {
             sprite?.color = unlitTint
             sprite?.colorBlendFactor = pose.joined ? 0 : 0.42

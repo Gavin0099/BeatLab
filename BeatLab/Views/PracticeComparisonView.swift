@@ -42,6 +42,7 @@ struct PracticeComparisonView: View {
                     if practice.presentation == .drummer {
                         DrummerHUD(lesson: lesson, snapshot: practice.gameSnapshot, elapsed: practice.elapsed,
                                    pause: { practice.pause(audio: audio) }, exit: exit)
+                            .padding(.horizontal, 12)
                     } else {
                     GameHUD(lesson: lesson, number: (practice.lessons.firstIndex { $0.id == lesson.id } ?? 0) + 1,
                             snapshot: practice.gameSnapshot, elapsed: practice.elapsed, comparison: practice.isComparison,
@@ -57,12 +58,23 @@ struct PracticeComparisonView: View {
                     HStack(spacing: 12) { pad(.left, lesson: lesson); pad(.right, lesson: lesson) }
                         .frame(height: textSize.isAccessibilitySize ? 116 : 92)
                     }
-                }.padding(.horizontal, practice.presentation == .drummer ? 10 : 16)
+                }.padding(.horizontal, practice.presentation == .drummer ? 0 : 16)
                     .padding(.top, practice.presentation == .drummer ? 4 : 8)
                     .padding(.bottom, practice.presentation == .drummer ? 6 : 8)
                     .frame(maxWidth: 760).frame(maxWidth: .infinity)
                     .background {
-                        if practice.presentation == .drummer { ConcertStageTheme.backgroundGradient.ignoresSafeArea() }
+                        if practice.presentation == .drummer {
+                            ZStack(alignment: .top) {
+                                ConcertStageTheme.backgroundGradient
+                                Image("DrummerStageTreehouseBg")
+                                    .resizable().scaledToFill()
+                                    .frame(width: geometry.size.width, height: geometry.size.height)
+                                    .clipped()
+                                LinearGradient(colors: [ConcertStageTheme.skyTop.opacity(0.82), .clear],
+                                               startPoint: .top, endPoint: .bottom)
+                                    .frame(height: 190)
+                            }.ignoresSafeArea()
+                        }
                         else { BeatLabStyle.canvas }
                     }
                     // While paused the UIKit tap pads and SpriteKit stage must not

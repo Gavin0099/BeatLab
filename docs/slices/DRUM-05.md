@@ -13,11 +13,11 @@
 | **DRUM-05C** | 使用真實 BeatLab 恐龍 PNG 素材產出三套風格設計稿（A／B／C）與 Build 24 四欄對照 | P0 | **完成** |
 | **DRUM-05C2** | **B+ 混合設計與構圖精修**：B 星光樹屋＋A 木質鼓面、縮減天空、1:1 比例恐龍、青藍／暖橘雙色透視軌道、固定回饋橋區、同狀態控制對照 Build 24（設計尺寸下 1.32× 數學邊界檢查通過） | P0 | **完成（已納入 743007c；含 9 檔／8 張不重複內容，Master 與 Stage 2 同 blob）** |
 | **DRUM-05C3** | **B+ 五階段完整遊戲設計稿（真實恐龍素材）**：開場倒數、正式演奏、夥伴加入瞬間、最後一拍後全員合奏高潮、統一星光結算頁 | P0 | **完成（已納入 743007c；合成腳本已歸檔於 `docs/design/drum05-mockups/scripts/`）** |
-| **DRUM-05C4** | **B+ 動態實作規格精修（局部收斂，不再大量產靜態稿）**：(1) 恐龍暖色輪廓光＋接地陰影＋舞台反射光融合、(2) 未加入夥伴改為舞台側邊／樹叢探頭等待登場而非全身幽靈半透明、(3) 精簡上方 HUD 以四隻恐龍小頭像與下一位邀請進度為主、(4) 區分鼓面按壓回饋與 Perfect／Good／Extra／Miss 判分回饋、(5) 定義 05G1／05G2 鏡頭推進高潮與 0/4～4/4 差異化結算契約 | P0 | **執行中（本輪）** |
-| **DRUM-05D** | 製作與匯入 B+ 正式場景底圖（`DrummerStageTreehouseBg`）、舞台前景樹叢（`DrummerStageFoliageLeft/Right`）與立體木質鼓面素材（`DrummerDrumLeft/Right`、`DrummerMiniDrumLeft/Right`）至 `Assets.xcassets`，保存生成腳本與來源 manifest（零付費 API） | P0 | **執行中（本輪）** |
-| **DRUM-05E** | 舞台重構、全螢幕無外框融合、恐龍光影接地、側邊樹叢探頭等待→彈跳登場、精簡恐龍頭像 HUD，維持 Build 24 零排版跳動（`0.00 pt`） | P0 | **執行中（本輪）** |
-| **DRUM-05F** | 重建青藍／暖橘雙色透視節奏軌道、深度縮放 3D 音符、立體木質鼓面與分層打擊手感（按壓壓縮、Perfect 金色柔光震波＋主角同步敲鼓、Good 柔環、Miss 淡出、固定不干擾音符回饋區） | P0 | **執行中（本輪）** |
-| **Gate 1** | **Dynamic Design Gate（強制停下審查）**：全套回歸驗證＋**實際模擬器動態錄影**（開場→倒數→演奏→打擊手感→夥伴探頭與加入），送交 Owner 審查動態體驗 | Gate | **本輪結束點（STOP）** |
+| **DRUM-05C4** | **B+ 動態實作規格精修（局部收斂，不再大量產靜態稿）**：(1) 恐龍暖色輪廓光＋接地陰影＋舞台反射光融合、(2) 未加入夥伴改為舞台側邊／樹叢探頭等待登場而非全身幽靈半透明、(3) 精簡上方 HUD 以四隻恐龍小頭像與下一位邀請進度為主、(4) 區分鼓面按壓回饋與 Perfect／Good／Extra／Miss 判分回饋、(5) 定義 05G1／05G2 鏡頭推進高潮與 0/4～4/4 差異化結算契約 | P0 | **完成** |
+| **DRUM-05D** | 製作與匯入 B+ 正式場景底圖（`DrummerStageTreehouseBg`）、舞台前景樹叢（`DrummerStageFoliageLeft/Right`）與立體木質鼓面素材（`DrummerDrumShellLeft/Right`、`DrummerDrumHeadLeft/Right`、`DrummerMiniDrumLeft/Right`）至 `Assets.xcassets`，保存生成腳本與來源 manifest（零付費 API） | P0 | **完成（`fa14727`，9 組 `@3x` imageset）** |
+| **DRUM-05E** | 舞台重構、全螢幕無外框融合、恐龍光影接地、側邊樹叢探頭等待→彈跳登場、精簡恐龍頭像 HUD，維持 Build 24 零排版跳動（`0.00 pt`） | P0 | **完成（本輪已整合驗證）** |
+| **DRUM-05F** | 重建青藍／暖橘雙色透視節奏軌道、深度縮放 3D 音符、立體木質鼓面與分層打擊手感（按壓壓縮、Perfect 金色柔光震波＋主角同步敲鼓、Good 柔環、Miss 淡出、固定不干擾音符回饋區） | P0 | **完成（本輪已整合驗證）** |
+| **Gate 1** | **Dynamic Design Gate（強制停下審查）**：全套回歸驗證＋**實際模擬器動態錄影**（開場→倒數→演奏→打擊手感→夥伴探頭與加入），送交 Owner 審查動態體驗 | Gate | **AWAITING_OWNER_GATE1（本輪停於此處）** |
 | **DRUM-05G1** | 夥伴登場動畫強化與動態聲部加入演出精修 | P1 | **HOLD（待 Gate 1 通過）** |
 | **DRUM-05G2** | 最後一拍完成後鏡頭推進全員合奏高潮（五恐龍站上放大木舞台）與 0/4～4/4 差異化結算體驗（不改 Core 判分／星星） | P1 | **HOLD（待 Gate 1 通過）** |
 | **DRUM-05H** | 完整工程回歸、真機效能量測與兒童自然試玩驗收（Build 25 TestFlight 另行授權） | Gate | **HOLD（待 Gate 1 通過）** |
@@ -52,6 +52,12 @@
   - 4. 最後一拍完成後全員合奏高潮（僅於曲目最後一拍判定完成後才淡出軌道，鏡頭放大聚焦木製樹屋舞台與五隻恐龍主角，無大字卡空白區）：`docs/design/drum05-mockups/drum05c3_stage4_encore_climax.png`
   - 5. 統一星光音樂會結算與重新挑戰（真實五恐龍慶祝橫幅＋三金星＋真實成員與成績卡＋大按鈕）：`docs/design/drum05-mockups/drum05c3_stage5_result.png`
   - 五階段並排總覽：`docs/design/drum05-mockups/drum05c3_five_stages_overview.png`
-- **本輪不執行（HOLD）**：`DRUM-05D～05H` 實作、Build 25 建置與 TestFlight 上傳，靜候 Owner Design Gate v2 核准 B+ 方向。
+- **`DRUM-05C4～05F`（B+ 正式實機架構實作，停於 Dynamic Design Gate / Gate 1）**：
+  - `05D`（`fa14727`）：匯入 9 組 `@3x` 正式素材至 `Assets.xcassets`（`DrummerStageTreehouseBg`、`DrummerStageFoliageLeft/Right`、`DrummerDrumShellLeft/Right`、`DrummerDrumHeadLeft/Right`、`DrummerMiniDrumLeft/Right`），完整可重現腳本與 SHA-256 manifest 存於 `art-source/DRUM-05D/`，設計稿合成腳本歸檔於 `docs/design/drum05-mockups/scripts/`。
+  - `05E`：更新 `ConcertStageTheme` 為星光森林色票；`PracticeComparisonView` 全螢幕鋪設星光樹屋底圖（零紫框）；`DrummerStageView` 移除外框並將 HUD 四圓點升級為真實恐龍小頭像；`ForestBandMemberRig` 與 `DrummerStageBackdrop` 改為暖色林間光影接地。
+  - `05F`：`DrummerStageLayout` 新增透視軌道座標與探頭站位公式；`DrummerRhythmScene` 實作青藍／暖橘雙色透視軌道＋深度縮放 3D 音符、立體雕刻木框鼓面＋獨立鼓皮按壓壓縮、前景樹叢探頭等待（`z=0.25 < 0.55`）→ 加入時躍上舞台（`z=0.65/0.85 > 0.55`）、分層按壓／Perfect 柔光金環／Good／Extra／Miss 回饋與固定中央回饋橋區。
+  - 工程與動態證據：Core **59/59 PASS**、全套 App 回歸 **199/199 覆蓋 PASS**（含更新透視起點之 `RhythmPrototypeTests` 15/15 與新增 `testBPlusPerspectiveHighwayPeekingBandAndTactileDrumContracts`）、鼓手 UI 測試 **3/3 PASS**（含最大字級 AX5 實測與零寫入驗證）、Demo→Playing 實測垂直位移 **`0.00 px`（`0.00 pt`）**、保護路徑（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、`lessons.json`、其餘九關、既有恐龍素材與治理框架）**0 diff**。
+  - Gate 1 實機模擬器動態錄影與實景截圖：`docs/design/drum05-gate1/drum05_gate1_live_simulator_compact.mp4`、`docs/design/drum05-gate1/drum05_gate1_live_keyframes.png`、`docs/design/drum05-gate1/gate1_live_*.png`（完整 60fps 原始錄影保留於本機 artifact）。
+- **本輪不執行（HOLD）**：`DRUM-05G1`、`DRUM-05G2`、`DRUM-05H`、Build 25 建置與 TestFlight 上傳，靜候 Owner 審查 Gate 1 動態錄影後決定。
 
-Status：AWAITING_OWNER_DESIGN_GATE_V2（DRUM-05A～C3 完成，待 Owner 核准 B+ 設計稿通過 Design Gate 後才啟動 05D～H 與 Build 25）
+Status：AWAITING_OWNER_GATE1_DYNAMIC_REVIEW（DRUM-05C4～05F 完成並完成實機模擬器錄影與回歸，待 Owner 通過 Dynamic Design Gate 後才啟動 05G1／05G2／05H 與 Build 25）

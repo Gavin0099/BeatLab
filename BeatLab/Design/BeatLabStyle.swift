@@ -164,16 +164,16 @@ struct HomeAdventureButtonStyle: ButtonStyle {
 /// Home, Metronome, and the formal journey remain on the warm-forest BeatLabStyle;
 /// the drummer concert flow (demo, play, pause, result) shares these tokens read-only.
 enum ConcertStageTheme {
-    static let skyTop = Color(red: 0.12, green: 0.11, blue: 0.24)
-    static let skyBottom = Color(red: 0.25, green: 0.16, blue: 0.32)
-    static let surface = Color(red: 0.17, green: 0.15, blue: 0.31)
-    static let surfaceElevated = Color(red: 0.22, green: 0.19, blue: 0.39)
-    static let border = Color.white.opacity(0.16)
+    static let skyTop = Color(red: 0.05, green: 0.09, blue: 0.16)
+    static let skyBottom = Color(red: 0.06, green: 0.14, blue: 0.19)
+    static let surface = Color(red: 0.09, green: 0.14, blue: 0.24)
+    static let surfaceElevated = Color(red: 0.13, green: 0.21, blue: 0.32)
+    static let border = Color(red: 1.0, green: 0.90, blue: 0.62).opacity(0.26)
     static let ink = Color.white
     static let muted = Color.white.opacity(0.74)
-    static let leftHand = Color(red: 0.20, green: 0.78, blue: 0.80)
-    static let rightHand = Color(red: 1.00, green: 0.55, blue: 0.26)
-    static let gold = Color(red: 1.00, green: 0.84, blue: 0.30)
+    static let leftHand = Color(red: 0.17, green: 0.84, blue: 0.89)
+    static let rightHand = Color(red: 1.00, green: 0.53, blue: 0.25)
+    static let gold = Color(red: 1.00, green: 0.86, blue: 0.38)
     static let goldInk = Color(red: 0.12, green: 0.11, blue: 0.22)
     static let drumSkin = Color(red: 0.99, green: 0.95, blue: 0.84)
     static let shadowInk = Color(red: 0.08, green: 0.07, blue: 0.14)
