@@ -22,4 +22,19 @@
 - `Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Audio/**`、`BeatLab/App/PracticeStore.swift`、75% 加入門檻、判分／星星／存檔、正式九關課程、`ai-governance-framework/**`、`AGENTS.base.md`、現有恐龍角色 PNG 素材。
 - 維持關閉付費 AI API 與 Credit Overages。
 
-Status：IN_PROGRESS（執行 DRUM-05A～C，完成後停於 Owner Design Gate）
+## 本輪完成證據（DRUM-05A～C，停於 Owner Design Gate）
+
+- **`DRUM-05A`（P0 截斷缺陷修復與逐幀動態邊界測試）**：
+  - 根因證實：Build 24 外層 `friend` 節點放大 `1.28×`＋`+18pt` 跳躍與內層 `ForestBandMemberRig.bodyGroup` 放大 `1.32×`＋`+15pt` 疊加為 `1.69×`＋`+37pt`，導致右上角長頸龍頭部越過舞台上緣截斷。
+  - 修復：移除外層重複縮放與跳躍、保留 `ForestBandMemberRig` 單層受控彈跳（`maxEntranceScale = 1.32`、`maxVerticalLiftRatio = 0.20`），於 `DrummerStageLayout` 依峰值動畫尺寸預留頂部與左右安全空間，於 `updateConcert` 加設高度夾限防線，並去重 HUD 與舞台重複之「森林樂團全員到齊！」文案。
+  - 驗證：Core **59/59 PASS**、`DrummerStageEvolutionTests`（含全新逐幀峰值邊界測試 `testAllBandMembersStayStrictlyInsideStageBoundsAcrossPeakEntranceAndBeatFrames`，涵蓋 `320×420` 與 `390×600` × 4 夥伴 × 10 個峰值時間點）、`DrummerStagePolishTests`、`DrummerRigTests`、`ForestBandMemberRigTests`、`DrummerConcertProgressTests` **全數通過，零新增警告**；保護邊界（`Sources/`、`BeatLab/Audio/`、`BeatLab/App/`、素材與正式九關）**0 diff**。
+- **`DRUM-05B`（成熟遊戲 Art Direction 研究）**：完成 [`docs/design/DRUM-05-art-direction.md`](../design/DRUM-05-art-direction.md)。
+- **`DRUM-05C`（三套真實恐龍素材完整設計稿與 Build 24 對照）**：
+  - 方向 A（暖木營火森林劇場）：`docs/design/drum05-mockups/drum05c_design_a_lantern_amphitheater.png`
+  - 方向 B（星光樹屋奇幻音樂節）：`docs/design/drum05-mockups/drum05c_design_b_starlit_treehouse.png`
+  - 方向 C（陽光林間派對大舞台）：`docs/design/drum05-mockups/drum05c_design_c_golden_carnival.png`
+  - 4/4 全員大合奏高潮（空軌淡出）：`docs/design/drum05-mockups/drum05c_encore_4of4_climax.png`
+  - Build 24 vs A/B/C 四欄並排比較圖：`docs/design/drum05-mockups/drum05c_side_by_side_comparison.png`
+- **本輪不執行（HOLD）**：`DRUM-05D～05H` 實作、Build 25 建置與 TestFlight 上傳，靜候 Owner Design Gate 選定方向。
+
+Status：AWAITING_OWNER_DESIGN_GATE（DRUM-05A～C 完成，待 Owner 選定 A／B／C／混合／重做方向後才啟動 05D～H 與 Build 25）

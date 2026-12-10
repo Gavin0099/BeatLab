@@ -6,7 +6,7 @@
 
 ## Current Phase
 
-2026-12-10 owner 實機檢視 Build 24 後判定產品體驗為 **FIX**（肯定 `0.00 pt` 開場穩定度與 259 項回歸成果，但指出長頸龍登場截斷缺陷且整體視覺仍偏工程介面拼貼），授權進入 **[DRUM-05](docs/slices/DRUM-05.md) — Product Redesign**，本輪先完成 **`DRUM-05A`（P0 角色雙重縮放截斷修復與動態邊界測試）＋`DRUM-05B`（成熟遊戲 Art Direction 研究）＋`DRUM-05C`（使用真實恐龍 PNG 產出三套完全不同風格之完整設計稿與 Build 24 直接比較）**，並於 **Owner Design Gate** 停下核准後再進入 `05D～05H` 與 Build 25。
+2026-12-10 owner 實機檢視 Build 24 後判定產品體驗為 **FIX**（肯定 `0.00 pt` 開場穩定度與 259 項回歸成果，但指出長頸龍登場截斷缺陷且整體視覺仍偏工程介面拼貼），授權進入 **[DRUM-05](docs/slices/DRUM-05.md) — Product Redesign**：已完成 **`DRUM-05A`**（修正雙重縮放 `1.69×` 截頭缺陷、去重全員到齊文案、補齊逐幀峰值動態邊界回歸測試，Core 59/59 與 5 組鼓手／骨架套件全綠，保護核心 0 diff）、**`DRUM-05B`**（[Art Direction 研究](docs/design/DRUM-05-art-direction.md)）及 **`DRUM-05C`**（使用真實 BeatLab 透明恐龍 PNG 產出三套完整不同世界觀設計稿 A／B／C＋4/4 空軌淡出高潮示意＋Build 24 四欄對照圖，存於 `docs/design/drum05-mockups/`）。現停於 **Owner Design Gate**，未建置／不上傳 Build 25，待 owner 核准設計方向後再啟動 `05D～05H`。
 
 2026-12-10 owner 實玩 Build 23 發現開始畫面切換異常與排版跳動後，授權執行 **[DRUM-04L](docs/slices/DRUM-04L.md) — 100 倍遊戲體驗進化計畫**（`L0～L9`，基準 `69746d7`）：已完成 `L0`（`d9235f0`）至 `L8`（`d5f457e` L1、`01f9adb` L2、`8852fc7` L3、`1f26f13` L4、`96d6ce8` L7、`0e63f0a` L5、`38181ce` L6、`483178f` L8 fix），實測將 Demo→Playing 垂直位移由 Build 23 之 `−50.00 pt` 降至 **`0.00 pt`（`0 px`）**，通過全套回歸（Core **59/59**、全套無負載 App **197/197**、鼓手 UI **3/3**、模擬器 5 階段截圖目視檢查通過、保護邊界 0 diff）並經 owner 授權將 Release Build 24（`0.1.0 (24)`，ID `a2945dea-ec38-4ed4-bd1e-f7c15d1ded9c`）分發至 TestFlight「本人試玩」（`IN_BETA_TESTING`，Build 21／22／23 皆完整保留對照）。**暫停新增功能、美術改版與治理擴充**；`L9` 真機 60 FPS／frame-time 量測、兒童 GX-05 驗收與 AI 素材商用授權仍為 PENDING。
 

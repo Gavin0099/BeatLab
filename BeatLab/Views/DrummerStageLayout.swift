@@ -29,9 +29,9 @@ struct DrummerStageLayout: Equatable, Sendable {
         let backY = min(size.height - maxBandTopReach, max(stageFloorY + bandSize * 0.44, heroCenter.y + rigHeight * 0.18))
         let frontY = max(stageFloorY + bandSize * 0.34, min(backY - 22, heroCenter.y - rigHeight * 0.16))
         return [CGPoint(x: max(maxBandHalfWidth, size.width * 0.13), y: frontY),
-                CGPoint(x: max(maxBandHalfWidth + 16, size.width * 0.27), y: backY),
+                CGPoint(x: max(maxBandHalfWidth + 12, size.width * 0.255), y: backY),
                 CGPoint(x: min(size.width - maxBandHalfWidth, size.width * 0.87), y: frontY),
-                CGPoint(x: min(size.width - maxBandHalfWidth - 16, size.width * 0.73), y: backY)]
+                CGPoint(x: min(size.width - maxBandHalfWidth - 12, size.width * 0.745), y: backY)]
     }
     var demoBannerY: CGFloat { min(size.height * 0.64, topY - 18) }
     var stagePromptY: CGFloat { stageFloorY - 16 }

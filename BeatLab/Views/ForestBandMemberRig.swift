@@ -134,8 +134,8 @@ struct ForestBandMemberLayout: Equatable {
 
 /// Shared simplified 3-part cutout rig for each Forest Band member (implemented in DRUM-04I5).
 final class ForestBandMemberRig: SKNode {
-    static let maxEntranceScale: CGFloat = 1.18
-    static let maxVerticalLiftRatio: CGFloat = 0.14
+    static let maxEntranceScale: CGFloat = 1.32
+    static let maxVerticalLiftRatio: CGFloat = 0.20
     let member: ForestBandMember
 
     init(member: ForestBandMember) {
@@ -216,9 +216,9 @@ final class ForestBandMemberRig: SKNode {
         let beatPulse = pow(sin(phase * .pi), 2)
         let beatWave = sin(phase * 2 * .pi)
         let pop = sin(entrance * .pi)
-        bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.045 * pop)
+        bodyGroup?.position = CGPoint(x: 0, y: canvasSize * layout.bodyBob * beatPulse + canvasSize * 0.10 * pop)
         bodyGroup?.zRotation = layout.bodySway * beatWave
-        bodyGroup?.setScale(1 + 0.15 * pop + 0.03 * beatPulse)
+        bodyGroup?.setScale(1 + 0.28 * pop + 0.04 * beatPulse)
         switch member {
         case .triceratops: instrument?.zRotation = -layout.instrumentSwing * beatPulse
         case .pterodactyl: instrument?.zRotation = layout.instrumentSwing * sin(phase * 4 * .pi)

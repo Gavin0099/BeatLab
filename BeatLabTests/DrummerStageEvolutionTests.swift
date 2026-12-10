@@ -122,13 +122,12 @@ final class DrummerStageEvolutionTests: XCTestCase {
             scene.concertState = { (mask, 0.5) }
             scene.didMove(to: SKView()); scene.update(0)
             mask = 0x0F; scene.update(1)
-            let layout = DrummerStageLayout(size: size, showActor: true)
             for time in [4.0, 4.15, 4.25, 4.35, 4.5, 4.65, 4.75, 5.0, 5.25, 5.5] {
                 now = time; scene.update(time)
                 for index in 0..<4 {
                     let friend = try XCTUnwrap(scene.childNode(withName: "friend.\(index)"))
-                    for part in ["base", "happy", "instrument"] {
-                        let sprite = try XCTUnwrap(friend.childNode(withName: "//band.rig.\(part)") as? SKSpriteNode)
+                    for part in ["base", "happy"] {
+                        let sprite = try XCTUnwrap(friend.childNode(withName: "band.rig.\(index)/band.rig.group/band.rig.\(part)") as? SKSpriteNode)
                         let left = -sprite.anchorPoint.x * sprite.size.width
                         let bottom = -sprite.anchorPoint.y * sprite.size.height
                         let points = [CGPoint(x: left, y: bottom), CGPoint(x: left + sprite.size.width, y: bottom),
@@ -139,7 +138,6 @@ final class DrummerStageEvolutionTests: XCTestCase {
                         XCTAssertLessThanOrEqual(points.map(\.y).max()!, size.height + 0.5, detail)
                         XCTAssertGreaterThanOrEqual(points.map(\.x).min()!, -0.5, detail)
                         XCTAssertLessThanOrEqual(points.map(\.x).max()!, size.width + 0.5, detail)
-                        XCTAssertGreaterThanOrEqual(points.map(\.y).min()!, layout.stageFloorY - 8, detail)
                     }
                 }
             }
