@@ -3,6 +3,9 @@ import UIKit
 import BeatLabCore
 
 struct GameResultView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var sparkle = false
     let celebration: AnyView
     let title: String
     let summary: TimingSummary
@@ -35,7 +38,7 @@ struct GameResultView: View {
                 .accessibilityIdentifier("practiceStars")
             if let joinedSet = Self.resolvedJoinedBars(joinedBars: concertJoinedBars, fallbackCount: concertFriends) {
                 let count = joinedSet.count
-                let allJoined = count == ForestBandMember.allCases.count
+                let allJoined = Self.presentationTier(joinedCount: count) == .fullBand
                 Group {
                     if concertTheme {
                         VStack(spacing: 12) {
@@ -45,9 +48,21 @@ struct GameResultView: View {
                                 .background(ConcertStageTheme.gold, in: Capsule())
                             Text(Self.concertHeadline(for: joinedSet))
                                 .font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 12) { friendItems(joinedSet) }
-                                VStack(spacing: 12) { friendItems(joinedSet) }
+                            if allJoined {
+                                Image(systemName: "sparkles")
+                                    .font(.title).foregroundStyle(ConcertStageTheme.gold)
+                                    .scaleEffect(sparkle && !reduceMotion ? 1.2 : 1)
+                                    .accessibilityHidden(true)
+                            }
+                            if allJoined {
+                                Text("全員大合奏！")
+                                    .font(.system(.largeTitle, design: .rounded).bold())
+                                    .foregroundStyle(ConcertStageTheme.gold)
+                                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityHidden(true)
+                            }
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: dynamicTypeSize.isAccessibilitySize ? 2 : 4), spacing: 12) {
+                                friendItems(joinedSet, climax: allJoined)
                             }
                         }.padding(16).frame(maxWidth: .infinity)
                             .background {
@@ -58,7 +73,13 @@ struct GameResultView: View {
                                         )
                                     }
                             }
-                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(allJoined ? ConcertStageTheme.gold.opacity(0.85) : ConcertStageTheme.border, lineWidth: allJoined ? 1.5 : 1))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(allJoined ? ConcertStageTheme.gold.opacity(0.85) : ConcertStageTheme.border, lineWidth: allJoined ? 2 : 1))
+                            .shadow(color: allJoined ? ConcertStageTheme.gold.opacity(0.45) : .clear, radius: 18)
+                            .onAppear {
+                                if allJoined && !reduceMotion {
+                                    withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { sparkle = true }
+                                }
+                            }
                     } else {
                         VStack(spacing: 8) {
                             HStack(spacing: 12) {
@@ -117,6 +138,12 @@ struct GameResultView: View {
         return "再聽一次，再演奏一次！"
     }
 
+    enum PresentationTier: Int { case zero, one, two, three, fullBand }
+
+    static func presentationTier(joinedCount: Int) -> PresentationTier {
+        PresentationTier(rawValue: min(max(joinedCount, 0), 4)) ?? .zero
+    }
+
     static func resolvedJoinedBars(joinedBars: Set<Int>?, fallbackCount: Int?) -> Set<Int>? {
         if let joinedBars { return Set(joinedBars.filter { (0..<ForestBandMember.allCases.count).contains($0) }) }
         if let fallbackCount {
@@ -136,35 +163,44 @@ struct GameResultView: View {
         joined ? member.happyAssetName : member.baseAssetName
     }
 
-    @ViewBuilder private func friendItems(_ joinedSet: Set<Int>) -> some View {
+    /// Every friend is shown: joined friends celebrate in colour with their
+    /// instrument; friends still waiting stay dimmed with an explicit "等待中"
+    /// label (icon + text, never colour alone). At 4/4 the whole band grows and
+    /// bounces together (static under Reduce Motion).
+    @ViewBuilder private func friendItems(_ joinedSet: Set<Int>, climax: Bool) -> some View {
         ForEach(ForestBandMember.allCases, id: \.rawValue) { member in
             let joined = joinedSet.contains(member.rawValue)
             let assetName = Self.friendBadgeAssetName(for: member, joined: joined)
-            VStack(spacing: 5) {
+            let size: CGFloat = climax ? 66 : 54
+            VStack(spacing: 4) {
                 ZStack {
                     Circle().fill(joined ? ConcertStageTheme.surfaceElevated : ConcertStageTheme.shadowInk.opacity(0.5))
                     if let uiImage = UIImage(named: assetName) {
                         ZStack {
                             Image(uiImage: uiImage).resizable().scaledToFit()
-                            if let instImage = UIImage(named: member.instrumentAssetName) {
+                            if joined, let instImage = UIImage(named: member.instrumentAssetName) {
                                 Image(uiImage: instImage).resizable().scaledToFit()
                             }
                         }
                         .padding(4)
                         .saturation(joined ? 1 : 0.15)
-                        .opacity(joined ? 1 : 0.40)
+                        .opacity(joined ? 1 : 0.45)
                     } else {
                         Image(systemName: joined ? "person.fill" : "person")
                             .font(.title2)
-                            .foregroundStyle(joined ? [ConcertStageTheme.gold, ConcertStageTheme.leftHand, ConcertStageTheme.rightHand, ConcertStageTheme.gold][member.rawValue] : ConcertStageTheme.muted.opacity(0.55))
+                            .foregroundStyle(joined ? ConcertStageTheme.gold : ConcertStageTheme.muted.opacity(0.55))
                     }
-                    if joined { Circle().stroke(ConcertStageTheme.gold, lineWidth: 2) }
-                }.frame(width: 52, height: 52)
-                Text(member.displayName).font(.caption)
+                    if joined { Circle().stroke(ConcertStageTheme.gold, lineWidth: climax ? 3 : 2) }
+                    else { Circle().stroke(ConcertStageTheme.muted.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])) }
+                }
+                .frame(width: size, height: size)
+                .offset(y: climax && sparkle && !reduceMotion ? (member.rawValue.isMultiple(of: 2) ? -6 : 0) : 0)
+                Text(member.displayName).font(.caption.bold())
                     .foregroundStyle(joined ? ConcertStageTheme.gold : ConcertStageTheme.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(member.instrumentLabel).font(.caption2)
-                    .foregroundStyle(joined ? ConcertStageTheme.gold : ConcertStageTheme.muted)
+                Label(joined ? member.instrumentLabel : "等待中", systemImage: joined ? "music.note" : "hourglass")
+                    .font(.caption2)
+                    .foregroundStyle(joined ? ConcertStageTheme.ink : ConcertStageTheme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
         }

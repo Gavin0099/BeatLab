@@ -18,6 +18,11 @@ struct DrummerStageLayout: Equatable, Sendable {
         return 144 + (expandedHeight - 144) * expansion
     }
     var heroHeight: CGFloat { rigHeight * 0.86 }
+    func kitContact(leftHand: Bool) -> CGPoint {
+        let scale = heroHeight / 140
+        return CGPoint(x: heroCenter.x + (leftHand ? -58 : 60) * scale,
+                       y: heroCenter.y - 22 * scale - 2.5)
+    }
     var heroCenter: CGPoint { CGPoint(x: size.width / 2, y: size.height - rigHeight * 0.54) }
     var bandSize: CGFloat { showActor ? min(106, max(72, rigHeight * 0.45)) : 38 }
     var topY: CGFloat {

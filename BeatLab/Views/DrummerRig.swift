@@ -30,8 +30,9 @@ enum DrummerRigLayout {
     static let head = CGPoint(x: 0.504, y: 0.497)
     static let armLeft = CGPoint(x: 0.396, y: 0.413)
     static let armRight = CGPoint(x: 0.622, y: 0.413)
-    static let leftRotation: CGFloat = 1.10
-    static let rightRotation: CGFloat = -1.10
+    // Tips in the original shared artwork canvas, in SpriteKit coordinates.
+    static let leftTip = CGPoint(x: 0.175, y: 0.687)
+    static let rightTip = CGPoint(x: 0.847, y: 0.687)
     static let squash: CGFloat = 0.05
 }
 
@@ -67,6 +68,8 @@ final class DrummerRig: SKNode {
         rig.left = sprite(.armLeft, anchor: DrummerRigLayout.armLeft, z: 4)
         rig.right = sprite(.armRight, anchor: DrummerRigLayout.armRight, z: 4)
         rig.canvasHeight = height
+        rig.leftContact = CGPoint(x: -58 * height / 140, y: -22 * height / 140 - 2.5)
+        rig.rightContact = CGPoint(x: 60 * height / 140, y: -22 * height / 140 - 2.5)
         rig.apply(DrummerRigPose(), reduced: false)
         return rig
     }
@@ -80,12 +83,21 @@ final class DrummerRig: SKNode {
     private var left: SKSpriteNode?
     private var right: SKSpriteNode?
     private var canvasHeight: CGFloat = 0
+    // Targets are in rig coordinates and match the front kit head centers.
+    var leftContact: CGPoint = .zero
+    var rightContact: CGPoint = .zero
+
+    func stickTip(leftHand: Bool) -> CGPoint {
+        guard let arm = leftHand ? left : right else { return .zero }
+        let pivot = leftHand ? DrummerRigLayout.armLeft : DrummerRigLayout.armRight
+        let tip = leftHand ? DrummerRigLayout.leftTip : DrummerRigLayout.rightTip
+        return convert(CGPoint(x: (tip.x - pivot.x) * canvasHeight,
+                               y: (tip.y - pivot.y) * canvasHeight), from: arm)
+    }
 
     func apply(_ pose: DrummerRigPose, reduced: Bool) {
         func clamp(_ value: CGFloat) -> CGFloat { value.isFinite ? min(1, max(0, value)) : 0 }
         let bounce = reduced ? 0 : clamp(pose.bounce)
-        left?.zRotation = reduced ? 0 : DrummerRigLayout.leftRotation * clamp(pose.leftStrike)
-        right?.zRotation = reduced ? 0 : DrummerRigLayout.rightRotation * clamp(pose.rightStrike)
         let bodyScale = 1 - DrummerRigLayout.squash * bounce
         body?.yScale = bodyScale
         // Squash the head around the body anchor so the neck stays joined.
@@ -95,6 +107,20 @@ final class DrummerRig: SKNode {
         for (arm, pivot) in [(left, DrummerRigLayout.armLeft), (right, DrummerRigLayout.armRight)] {
             arm?.position.y = (pivot.y - 0.5) * canvasHeight - (pivot.y - DrummerRigLayout.body.y) * canvasHeight * (1 - bodyScale)
         }
+        func aim(_ arm: SKSpriteNode?, pivot: CGPoint, tip: CGPoint, target: CGPoint, amount: CGFloat) {
+            guard let arm else { return }
+            let rest = CGPoint(x: (tip.x - pivot.x) * canvasHeight, y: (tip.y - pivot.y) * canvasHeight)
+            let desired = CGPoint(x: target.x - arm.position.x, y: target.y - arm.position.y)
+            let angle = atan2(desired.y, desired.x) - atan2(rest.y, rest.x)
+            let shortest = atan2(sin(angle), cos(angle))
+            let length = hypot(desired.x, desired.y) / hypot(rest.x, rest.y)
+            arm.zRotation = shortest * amount
+            arm.setScale(1 + (length - 1) * amount)
+        }
+        aim(left, pivot: DrummerRigLayout.armLeft, tip: DrummerRigLayout.leftTip,
+            target: leftContact, amount: reduced ? 0 : clamp(pose.leftStrike))
+        aim(right, pivot: DrummerRigLayout.armRight, tip: DrummerRigLayout.rightTip,
+            target: rightContact, amount: reduced ? 0 : clamp(pose.rightStrike))
         for head in heads {
             head.position.y = headY
             head.yScale = bodyScale

@@ -185,6 +185,11 @@ final class DrummerRhythmScene: SKScene {
             let halo = SKShapeNode(circleOfRadius: layout.bandSize * 0.46); halo.name = "friend.halo"
             halo.fillColor = gold.withAlphaComponent(0.12); halo.strokeColor = gold.withAlphaComponent(0.28)
             halo.lineWidth = 2; halo.zPosition = -1; halo.isHidden = true; friend.addChild(halo)
+            let waiting = SKLabelNode(text: "等待")
+            waiting.name = "friend.waiting"; waiting.fontName = "AvenirNext-Bold"
+            waiting.fontSize = showActor ? 11 : 9; waiting.fontColor = .white
+            waiting.position.y = -layout.bandSize * 0.34; waiting.zPosition = 3
+            friend.addChild(waiting)
             let note = SKLabelNode(text: index.isMultiple(of: 2) ? "♪" : "♫")
             note.name = "friend.note"; note.fontName = "AvenirNext-Heavy"; note.fontSize = showActor ? 16 : 10
             note.fontColor = color; note.zPosition = 2; note.alpha = 0; friend.addChild(note)
@@ -325,6 +330,10 @@ final class DrummerRhythmScene: SKScene {
         if let newRig = DrummerRig.make(height: layout.heroHeight, texture: rigTexture) {
             let wrapper = SKNode(); wrapper.name = "drummer"; wrapper.position = center; wrapper.zPosition = 1
             wrapper.addChild(newRig); addChild(wrapper); rig = newRig
+            let leftContact = layout.kitContact(leftHand: true)
+            let rightContact = layout.kitContact(leftHand: false)
+            newRig.leftContact = CGPoint(x: leftContact.x - center.x, y: leftContact.y - center.y)
+            newRig.rightContact = CGPoint(x: rightContact.x - center.x, y: rightContact.y - center.y)
         } else {
             let dino = SKSpriteNode(imageNamed: "HomeDinosaur"); dino.name = "drummer"; dino.size = CGSize(width: 100, height: 100)
             dino.position = center; dino.zPosition = 1; addChild(dino); actor = dino
@@ -339,6 +348,10 @@ final class DrummerRhythmScene: SKScene {
             shape(CGPath(roundedRect: shellRect, cornerWidth: 8, cornerHeight: 8, transform: nil),
                   fill: laneColor(hand), stroke: shadowInk.withAlphaComponent(0.5), width: 1.5, name: "kit.shell.\(side)", z: 3)
             let kitHead = shape(CGPath(ellipseIn: headRect, transform: nil), fill: skin, stroke: laneColor(hand), width: 2, name: "kit.head.\(side)", z: 4)
+            let contactFX = SKShapeNode(circleOfRadius: 6 * scale)
+            contactFX.name = "kit.contact.\(side)"; contactFX.position = CGPoint(x: x, y: headRect.midY)
+            contactFX.fillColor = gold; contactFX.strokeColor = skin; contactFX.lineWidth = 2
+            contactFX.alpha = 0; contactFX.zPosition = 2; kitHead.addChild(contactFX)
             kitHeads.append(kitHead)
             if let image = UIImage(named: index == 0 ? "DrummerMiniDrumLeft" : "DrummerMiniDrumRight") {
                 let sprite = SKSpriteNode(texture: SKTexture(image: image), size: CGSize(width: shellRect.width * 1.12, height: (shellRect.height + headRect.height) * 1.05))
@@ -632,6 +645,7 @@ final class DrummerRhythmScene: SKScene {
         for (index, friend) in friends.enumerated() {
             let isJoined = (mask & UInt8(1 << index)) != 0
             friend.alpha = isJoined ? 1 : Self.unjoinedFriendAlpha
+            friend.childNode(withName: "friend.waiting")?.isHidden = isJoined
             let memberAge = now - friendJoinTimes[index]
             let entrance: CGFloat = (isJoined && memberAge >= 0 && memberAge < 1.0) ? CGFloat(1 - memberAge / 1.0) : 0
             let pulse = pow(sin(beatPhase * .pi), 2)
@@ -774,7 +788,17 @@ final class DrummerRhythmScene: SKScene {
     private func updateKit(hand: Stroke?, motion: CGFloat) {
         for (index, head) in kitHeads.enumerated() {
             let amount = !reduced && hand == (index == 0 ? .left : .right) ? min(1, max(0, motion)) : 0
-            head.position.y = -2.5 * amount
+            head.yScale = 1 - 0.12 * amount
+            head.xScale = 1 + 0.04 * amount
+            // The head path uses scene coordinates; scale around its own center.
+            let center = head.path?.boundingBoxOfPath ?? .zero
+            head.position.x = center.midX * (1 - head.xScale)
+            head.position.y = center.midY * (1 - head.yScale) - 2.5 * amount
+            if let effect = head.childNode(withName: "kit.contact.\(index == 0 ? "left" : "right")") {
+                effect.alpha = max(0, (amount - 0.85) / 0.15)
+                // Counter the head squash so the flash remains centered at contact.
+                effect.xScale = 1 / head.xScale; effect.yScale = 1 / head.yScale
+            }
             let sprite = head.childNode(withName: "kit.sprite.\(index == 0 ? "left" : "right")") as? SKSpriteNode
             if let sprite {
                 sprite.color = .white; sprite.colorBlendFactor = amount * 0.3

@@ -73,6 +73,19 @@ Effective model／用量：UNKNOWN（Codex CLI 未回報）。Codex sandbox 無�
 - 測試：DesignFoundationTests 4/4（語意角色解析、亮暗對比 ≥4.5、colorset 值與 Home 同步、large／AX5 渲染）；App 單元 225 執行、0 失敗、2 skip（環境變數控制的渲染測試）；Interface 2/2、Metronome 3/3、Foundation UI 通過。`testSharedBrandLargestTextSurfacesAndSheets` 在長時間合併執行中失敗一次、Xcode 重試通過，單獨重跑 3/3 通過、Build 27 基線 2/2 通過，記為間歇性。受保護路徑 0 diff。
 - 未驗證：浮動 Tab 底部空間是固定 80 pt 估計值，需頁面採用後於短螢幕／真機確認；VoiceOver 實際朗讀。
 
+## 08E～08K（owner「全部做完再上一次架」，2026-12-12）
+
+- 派工：路由皆 T2 → `gpt-6.1-terra` medium；08E／08F／08G／08H／08I 五路獨立 worktree 平行、檔案權責不重疊（整合者先登錄測試檔 `f99a942`），08K 由整合者撰寫。Codex 沙箱無法編譯，所有編譯、測試、截圖、錄影由整合者執行。08H 第一次因 worktree 無治理子模組拒絕執行，補上「路由已由整合者完成」後重派。
+- **08E 首頁**：改用 `BLScreen`，首屏可見「今天的冒險／開始冒險」；新增「冒險地圖」三章卡片（章節代表角色＋森林場景縮圖，只用既有素材，未解鎖＝去飽和＋鎖頭＋文字）；冒險足跡加圖例。整合修正：縮圖 `scaledToFill` 溢出區雖被 `clipped()` 隱藏但仍攔截點擊，最大字級時蓋住「開始冒險」→ 裝飾圖 `allowsHitTesting(false)`（`FoundationUITests.testHomepageLargestTextKeepsBothEntryPointsReachable` 由失敗轉通過）。
+- **08F 節拍器**：`BLScreen`＋`.blPinnedActionBar`，BPM 卡與拍點卡縮短，「開始節拍」固定列不再蓋住拍點；拍點狀態加「目前」文字。MET-02 功能與識別碼不變，Metronome／Interface UI 測試通過。
+- **08G 準備與結算**：準備頁改共用卡片／統計元件並顯示真實關卡、速度、最佳星數與手別提示。結算（整合者補強）：四位夥伴一律顯示，已加入＝彩色＋樂器，未加入＝去飽和虛線框＋「等待中」；4/4 為明顯不同的高潮（「全員大合奏！」大標、夥伴放大並跟拍彈跳、金色光暈，減少動態時靜止）；AX5 改兩欄。儲存／重試／下一場語意不變。
+- **08H 舞台角色**：打擊姿勢改為以舞台鼓面位置計算，鼓棒尖端落在對應鼓面（測試容差內），不再向兩側水平揮出；鼓面受擊時壓縮回彈並在接觸瞬間閃光；保留 08B 頸部修正。夥伴定義 waiting→joining→playing→result 映射，未加入者加「等待」標籤、隱藏樂器、維持既有暗色 tint；整合時把 Codex 改的未加入透明度 0.48 改回 0.88（DRUM-06 owner 已否決「幽靈感」）。`DrummerStagePolishTests` 鼓面斷言由固定下移 2.5 pt 更新為壓縮回彈契約。
+- **08I 品質負例**：`DRUM08NegativeFixtureTests` 頸部間隙／頭身比、按鈕遮擋矩形、等待態一致性三種檢查器，各有正例與注入負例（偏移 6 pt、重疊矩形、HUD 0 但成員全亮），負例均被偵測。`DRUM08ExperienceUITests` 首頁 CTA（預設與 AX XXXL）不與 Tab 重疊、節拍器控制不與播放列／Tab 重疊，並附首頁、節拍器、第 4 關等待與結算截圖。
+- **08K 擴展性**：`DRUM08ScaleFixtureTests` 以離線 lesson JSON 產生 1→10→30 個變體（60/65/70/75 BPM × 4/8 小節 × 5 曲風），全部僅靠資料＋既有 catalog fallback／伴奏／舞台幾何／HUD／結算元件呈現，30/30 接受、不改任何畫面程式；fixture 不進正式課程、不上架。人工工時 `NOT_MEASURED`，不宣稱 300×（報告 `evidence/08K-scale-report.json`）。
+- **證據**：`evidence/08G-result-0-2-4-and-ax5.png`、`evidence/08H-strike-frames.png`、`evidence/08H-lesson4-stick-contact.mp4`、`evidence/08J-five-pages.png`、`evidence/08K-scale-report.json`。
+- **08J 整合（模擬器部分）**：見下方「狀態」的回歸數字；受保護路徑（Sources、BeatLab/Audio、BeatLab/App、BeatLab/Resources、治理框架）0 diff；Core 59/59。`PracticeUITests` 有 23 個測試在 Build 27 基線同樣失敗（逐一比對，0 個新增失敗），屬既有測試債，本輪未修。
+- **未完成／需 owner**：真機錄影與 60 FPS、兒童試玩（GX-05）、VoiceOver 實際朗讀、動畫自然度（須真人看影片）；08K 真機抽驗與人工效率實測。
+
 ## 狀態
 
-`08D_DONE_AWAITING_OWNER`：08D 共用設計基礎完成；08E～08K、TestFlight 未授權，待 owner 放行下一批。
+`08E_08K_DONE_SIMULATOR`：08D～08K 模擬器範圍完成，owner 授權一次上架 TestFlight（結果見下行）；真機／兒童驗收待 owner。DRUM-07／MUSIC-01 HOLD 未解除。

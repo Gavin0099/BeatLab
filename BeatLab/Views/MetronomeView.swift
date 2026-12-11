@@ -9,7 +9,7 @@ struct MetronomeView: View {
     @EnvironmentObject private var audio: MetronomeAudio
     @EnvironmentObject private var practice: PracticeStore
     @Environment(\.dynamicTypeSize) private var textSize
-    @ScaledMetric(relativeTo: .largeTitle) private var tempoSize = 76.0
+    @ScaledMetric(relativeTo: .largeTitle) private var tempoSize = 52.0
     @State private var confirmReset = false
     @State private var tapTempo = TapTempo()
     @State private var tempoFeedback: String?
@@ -18,8 +18,8 @@ struct MetronomeView: View {
     let openPractice: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        BLScreen {
+            VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.content) {
                 if let notice = store.notice {
                     BLStatusMessage(text: message(for: notice), symbol: "exclamationmark.circle.fill")
                         .accessibilityIdentifier("settingsNotice")
@@ -27,11 +27,12 @@ struct MetronomeView: View {
                         Button("重設節拍器設定", role: .destructive) { confirmReset = true }.frame(minHeight: 44)
                     }
                 }
-                BLCard(color: HomeBrand.hero) {
-                    VStack(spacing: 16) {
+                BLCard(color: BeatLabStyle.Semantic.surface) {
+                    VStack(spacing: BeatLabStyle.Spacing.compact) {
                         HStack(spacing: 8) {
                             Text(audio.isPlaying ? "拍子正在前進" : "找到舒服的速度")
-                                .font(BeatLabStyle.TypeScale.label).foregroundStyle(HomeBrand.heroInk)
+                                .font(BeatLabStyle.TypeScale.label).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("transportStatus")
                             Spacer(minLength: 0)
                             Button { tapTempo.reset(); tempoFeedback = nil; store.undoTempo() } label: { BLToolbarIcon(symbol: "arrow.uturn.backward") }
@@ -44,7 +45,7 @@ struct MetronomeView: View {
                                 .font(.system(size: tempoSize, weight: .bold, design: .rounded)).monospacedDigit()
                                 .lineLimit(1).minimumScaleFactor(0.5).accessibilityIdentifier("tempoValue")
                                 .accessibilityLabel("速度 \(store.configuration.tempo.bpm) BPM")
-                            Text("BPM").font(.headline).foregroundStyle(HomeBrand.heroInk).accessibilityHidden(true)
+                            Text("BPM").font(.headline).foregroundStyle(BeatLabStyle.Semantic.secondaryText).accessibilityHidden(true)
                         }
                         Slider(value: Binding(get: { Double(store.configuration.tempo.bpm) }, set: { manualTempo(Int($0.rounded())) }), in: 30...240, step: 1,
                                onEditingChanged: { if $0 { store.beginTempoGesture() } else { store.endTempoGesture() } })
@@ -62,8 +63,8 @@ struct MetronomeView: View {
                             } else { tempoFeedback = "繼續跟著拍，至少連續點 3 下" }
                         } label: { Label("跟著拍，設定速度", systemImage: "hand.tap") }
                         .buttonStyle(BLSecondaryButtonStyle()).accessibilityIdentifier("tapTempo")
-                        if let tempoFeedback { Text(tempoFeedback).font(.subheadline).foregroundStyle(BeatLabStyle.muted) }
-                    }.foregroundStyle(HomeBrand.heroInk).disabled(!store.canEdit)
+                        if let tempoFeedback { Text(tempoFeedback).font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText) }
+                    }.foregroundStyle(BeatLabStyle.Semantic.primaryText).disabled(!store.canEdit)
                 }
                 BLCard {
                     VStack(alignment: .leading, spacing: 16) {
@@ -80,7 +81,7 @@ struct MetronomeView: View {
                                 Toggle("第一拍重音", isOn: Binding(get: { store.configuration.accentEnabled }, set: { store.setAccentEnabled($0) }))
                                     .accessibilityIdentifier("accentToggle")
                                 if store.configuration.timeSignature.isCompound {
-                                    Text("6/8 有兩個大拍，每拍分成三下：1-la-li、2-la-li。").font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                                    Text("6/8 有兩個大拍，每拍分成三下：1-la-li、2-la-li。").font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                                 }
                             }.padding(.top, 16).disabled(!store.canEdit)
                         } label: {
@@ -113,7 +114,7 @@ struct MetronomeView: View {
                                     Text("兩種都要").tag(CountSound.both)
                                 }.pickerStyle(.menu).accessibilityIdentifier("countSoundPicker")
                                 if audio.sound != .click {
-                                    Text("八分音符數 1 & 2 &；其他細分數大拍。快速度可改用節拍聲。").font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                                    Text("八分音符數 1 & 2 &；其他細分數大拍。快速度可改用節拍聲。").font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                                 }
                                 Toggle(isOn: Binding(get: { store.configuration.screenPulseEnabled }, set: { store.setScreenPulseEnabled($0) })) {
                                     Label("畫面閃光提示", systemImage: "sun.max")
@@ -121,7 +122,7 @@ struct MetronomeView: View {
                                 Toggle(isOn: Binding(get: { store.configuration.hapticsEnabled }, set: { store.setHapticsEnabled($0) })) {
                                     Label("震動提示", systemImage: "iphone.radiowaves.left.and.right")
                                 }.disabled(!store.canEdit || UIDevice.current.userInterfaceIdiom != .phone).accessibilityIdentifier("hapticsToggle")
-                                Text("將音量拉到零，可只用畫面或震動跟拍。震動依裝置能力提供；提示不作精準度量測。").font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                                Text("將音量拉到零，可只用畫面或震動跟拍。震動依裝置能力提供；提示不作精準度量測。").font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                             }.padding(.top, 12)
                         } label: {
                             Label("音色與跟拍提示", systemImage: "speaker.wave.2")
@@ -140,17 +141,15 @@ struct MetronomeView: View {
                 }
                 Button(action: openPractice) { Label("試試跟拍小挑戰", systemImage: "arrow.right") }
                     .buttonStyle(BLSecondaryButtonStyle()).accessibilityIdentifier("openPractice")
-            }.padding(20).frame(maxWidth: BeatLabStyle.maxWidth, alignment: .leading).frame(maxWidth: .infinity)
+            }
         }
-        .background(BeatLabStyle.canvas).foregroundStyle(BeatLabStyle.ink)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .foregroundStyle(BeatLabStyle.Semantic.primaryText)
+        .blPinnedActionBar {
             Button {
                 if audio.isPlaying { audio.stop() } else { audio.start(configuration: store.configuration) }
             } label: { Label(audio.isPlaying ? "停止節拍" : "開始節拍", systemImage: audio.isPlaying ? "stop.fill" : "play.fill") }
             .buttonStyle(BLPrimaryButtonStyle()).disabled((!store.canEdit || audio.preparingVoice) && !audio.isPlaying)
             .accessibilityIdentifier("transportButton")
-            .padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: BeatLabStyle.maxWidth)
-            .frame(maxWidth: .infinity).background(BeatLabStyle.canvas)
         }
         .navigationTitle("節拍器").navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("重設會清除節拍器設定，課程進度會保留。", isPresented: $confirmReset, titleVisibility: .visible) {

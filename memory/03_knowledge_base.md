@@ -35,3 +35,10 @@
 - Root cause: the SwiftUI overlay drew above the game stack, but the stack's UIKit-backed children (TapPad UIViewRepresentable, SpriteKit stage) still took hit tests and accessibility hits under the panel. Moving the overlay to an outer container (first attempt) did not change this.
 - Fix: while paused, `.allowsHitTesting(false)` and `.accessibilityHidden(true)` on the game stack before attaching the pause overlay (PracticeComparisonView).
 - Fix commit: cafbfd2. Test evidence: testDrummerMaximumTextControlsAndNoWriteOnExit and testDrummerActualInputPauseRetryAndIsolatedZeroResult PASS on iPhone 17 simulator (iOS 27.2); App unit 144/144 PASS.
+
+## CANDIDATE / UNREVIEWED — Clipped scaledToFill art steals taps (DRUM-08E, 2026-12-12)
+
+- Symptom: at the largest Dynamic Type, Home's 「開始冒險」 (dailyPractice) was visible and reported hittable, but tapping it did nothing; FoundationUITests.testHomepageLargestTextKeepsBothEntryPointsReachable failed after the chapter map was added.
+- Root cause: chapter thumbnails use `Image(...).scaledToFill().frame(height: 72).clipped()`. `clipped()` only clips drawing; the tall foliage image's overflow kept its full hit area and covered the button above it.
+- Fix: decorative artwork gets `.allowsHitTesting(false)` (HomeChapterCard, HomeAdventureArtwork).
+- Fix commit: FIXCOMMIT. Test evidence: the test PASS 2/2 on iPhone 16 Pro simulator (iOS 27.2) with the test unchanged.

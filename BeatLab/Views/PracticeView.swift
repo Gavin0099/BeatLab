@@ -536,42 +536,30 @@ struct PracticeView: View {
 
     private func concertPreparation(_ lesson: Lesson, count: Int) -> some View {
         let spec = DrummerLevelCatalog.spec(for: lesson)
-        return VStack(alignment: .leading, spacing: 16) {
-            Text("第 \(spec.lessonNumber) 關 · \(lesson.shortTitle)").font(.headline)
+        let best = practice.progress.results[lesson.id]?.stars ?? 0
+        return VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.content) {
+            Text("第 \(spec.lessonNumber) 關 · \(lesson.shortTitle)")
+                .font(BeatLabStyle.TypeScale.title)
                 .accessibilityIdentifier("preparedLessonNumber")
-            Text("第一章：\(spec.chapterTitle)").font(.title2.bold())
-            let headerLayout = textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                : AnyLayout(HStackLayout(spacing: 12))
-            headerLayout {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(spec.stageTitle).font(.title.bold()).foregroundStyle(ConcertStageTheme.gold)
-                    Text(spec.musicStyle.displayName).font(.headline)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .foregroundStyle(ConcertStageTheme.gold)
-                        .background(ConcertStageTheme.surfaceElevated, in: Capsule())
-                    Text("\(max(lesson.bpm, practice.practiceBPM)) BPM · \(lesson.bars) 小節")
-                        .font(.subheadline)
-                }
-                ZStack {
-                    ForEach(["DrumDinoBody", "DrumDinoHeadHappy", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
-                        Image(asset).resizable().scaledToFit()
-                    }
-                }.frame(width: 120, height: 120).accessibilityHidden(true)
+            BLLessonRow(number: spec.lessonNumber, title: lesson.shortTitle,
+                        subtitle: "第一章：\(spec.chapterTitle) · \(spec.stageTitle) · \(spec.musicStyle.displayName) · \(lesson.bars) 小節",
+                        state: best > 0 ? .done : .next)
+            ViewThatFits(in: .horizontal) {
+                HStack { BLStatChip(title: "\(max(lesson.bpm, practice.practiceBPM)) BPM", symbol: "metronome"); BLStatChip(title: "最佳 \(best) 星") }
+                VStack(alignment: .leading) { BLStatChip(title: "\(max(lesson.bpm, practice.practiceBPM)) BPM", symbol: "metronome"); BLStatChip(title: "最佳 \(best) 星") }
             }
-            Text(spec.skillTag).font(.headline).foregroundStyle(ConcertStageTheme.gold)
-            Text(spec.pedagogicalTip).font(.subheadline)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 95))], spacing: 8) {
-                ForEach(0..<4, id: \.self) { beat in
-                    VStack(spacing: 6) {
-                        Text("第 \(beat + 1) 拍").font(.caption.bold())
-                        Text(lesson.pattern.steps[(beat * lesson.pattern.stepsPerBeat)..<((beat + 1) * lesson.pattern.stepsPerBeat)]
-                            .map { $0 == .rest ? "—" : $0 == .left ? "L" : "R" }.joined(separator: " "))
-                            .font(.headline).fixedSize(horizontal: false, vertical: true)
-                    }.padding(12).frame(maxWidth: .infinity)
-                        .background(ConcertStageTheme.surfaceElevated, in: RoundedRectangle(cornerRadius: 16))
-                }
-            }.accessibilityLabel("一小節節奏預覽")
+            BLCard {
+                VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.regular) {
+                    Text("技巧：\(spec.skillTag)").font(BeatLabStyle.TypeScale.label)
+                    Text(spec.pedagogicalTip).font(BeatLabStyle.TypeScale.body)
+                    Text("左手 L · 右手 R · — 休息").font(BeatLabStyle.TypeScale.body)
+                    Text("一小節：" + lesson.pattern.steps.map { $0 == .rest ? "—" : $0 == .left ? "L" : "R" }.joined(separator: " "))
+                        .font(BeatLabStyle.TypeScale.body).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel("一小節節奏預覽：" + lesson.pattern.steps.map { $0 == .rest ? "休息" : $0 == .left ? "左手" : "右手" }.joined(separator: "、"))
+                    Text("先聽四拍再開始；手別是練習指引，星星依拍點判定。")
+                        .font(BeatLabStyle.TypeScale.body)
+                }.fixedSize(horizontal: false, vertical: true)
+            }
             Text("一星：至少跟上 \(Int(ceil(Double(count) * lesson.requiredHitRate))) / \(count) 拍；精準命中至少 \(Int(ceil(Double(count) * lesson.requiredPerfectRate))) 拍；多打最多 \(Int(floor(Double(count) * lesson.maxExtraRate))) 次。")
                 .font(.subheadline).accessibilityIdentifier("oneStarCriteria")
             if practice.mode == .standard {
@@ -580,10 +568,8 @@ struct PracticeView: View {
                 ), in: lesson.bpm...240, step: 5)
             }
             Button { startLesson(lesson) } label: { Label("開始演奏", systemImage: "play.fill") }
-                .buttonStyle(ConcertPrimaryButtonStyle()).disabled(!practice.canPractice).accessibilityIdentifier("startLesson")
-        }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(ConcertStageTheme.ink)
-            .background(ConcertStageTheme.backgroundGradient, in: RoundedRectangle(cornerRadius: 20))
+                .buttonStyle(BLPrimaryButtonStyle()).disabled(!practice.canPractice).accessibilityIdentifier("startLesson")
+        }
     }
 
     private func missionPreparation(_ lesson: Lesson) -> some View {
@@ -943,7 +929,7 @@ struct PracticeView: View {
             return AnyView(VStack(spacing: 8) {
                 ZStack {
                     Circle().fill(ConcertStageTheme.gold.opacity(celebrateFullBand ? 0.28 : 0.18)).frame(width: 150, height: 150).blur(radius: 12)
-                    ForEach(["DrumDinoBody", practice.stars > 0 ? "DrumDinoHeadHappy" : "DrumDinoHead", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
+                    ForEach(["DrumDinoBody", "DrumDinoHeadHappy", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
                         Image(asset).resizable().scaledToFit()
                     }.frame(width: 160, height: 160)
                 }.accessibilityHidden(true)

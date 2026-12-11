@@ -71,6 +71,10 @@ enum ForestBandPart: CaseIterable {
     }
 }
 
+enum ForestBandPresentationState: Equatable {
+    case waiting, joining, playing, result
+}
+
 struct ForestBandMemberPose: Equatable {
     /// True once this member's bar has been earned via real matcher results.
     var joined: Bool = false
@@ -80,6 +84,12 @@ struct ForestBandMemberPose: Equatable {
     var entrance: CGFloat = 0
     /// True when celebrating (joined entrance or high stage energy / perfect streak).
     var happy: Bool = false
+    var result: Bool = false
+    var presentationState: ForestBandPresentationState {
+        if !joined { return .waiting }
+        if result { return .result }
+        return entrance > 0 ? .joining : .playing
+    }
 }
 
 struct ForestBandMemberLayout: Equatable {
@@ -198,7 +208,7 @@ final class ForestBandMemberRig: SKNode {
     func apply(_ pose: ForestBandMemberPose, reduced: Bool) {
         let phase = pose.beatPhase.isFinite ? pose.beatPhase - floor(pose.beatPhase) : 0
         let entrance = pose.entrance.isFinite ? min(1, max(0, pose.entrance)) : 0
-        let showHappy = pose.joined && (pose.happy || entrance > 0)
+        let showHappy = pose.joined && (pose.happy || entrance > 0 || pose.presentationState == .result)
         base?.isHidden = showHappy
         happy?.isHidden = !showHappy
         let unlitTint = UIColor(red: 0.14, green: 0.18, blue: 0.30, alpha: 1)
@@ -206,6 +216,7 @@ final class ForestBandMemberRig: SKNode {
             sprite?.color = unlitTint
             sprite?.colorBlendFactor = pose.joined ? 0 : Self.unjoinedTintBlend
         }
+        instrument?.isHidden = !pose.joined
         guard !reduced else {
             bodyGroup?.position = .zero
             bodyGroup?.zRotation = 0

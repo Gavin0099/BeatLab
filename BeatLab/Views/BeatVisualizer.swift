@@ -18,7 +18,7 @@ struct BeatVisualizer: View {
             let config = interactive ? store.configuration : beat?.configuration ?? fallbackConfiguration
             VStack(spacing: 12) {
                 if interactive {
-                    Text("點拍點切換：重音 → 一般 → 靜音").font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                    Text("點拍點切換：重音 → 一般 → 靜音").font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: textSize.isAccessibilitySize ? 2 : config.timeSignature.beatsPerBar), spacing: 12) {
                     ForEach(0..<config.timeSignature.beatsPerBar, id: \.self) { index in
@@ -44,13 +44,13 @@ struct BeatVisualizer: View {
                 }
                 if let beat, audio.isPlaying {
                     Text("\(beat.configuration.tempo.bpm) BPM · 第 \(beat.bar + 1) 小節\(beat.muted ? " · 靜音，保持內心節拍" : "")")
-                        .font(.subheadline).foregroundStyle(BeatLabStyle.muted)
+                        .font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                 }
                 if audio.isPlaying, practice.phase != .playing && practice.phase != .preparing,
                    audio.ladderBars == 0, let beat, !soundMatches(beat.configuration, store.configuration) {
                     Text("設定將在下一拍或下一小節生效")
                         .font(.caption)
-                        .foregroundStyle(BeatLabStyle.muted)
+                        .foregroundStyle(BeatLabStyle.Semantic.secondaryText)
                         .accessibilityIdentifier("pendingConfiguration")
                 }
             }
@@ -71,14 +71,15 @@ struct BeatVisualizer: View {
             Text("\(index + 1)").font(.system(.largeTitle, design: .rounded).bold())
             Image(systemName: emphasis == .accent ? "speaker.wave.3.fill" : emphasis == .muted ? "speaker.slash.fill" : "speaker.wave.1.fill")
                 .font(.caption).accessibilityHidden(true)
-            if interactive { Text(emphasis.displayName).font(.caption.weight(.semibold)) }
-            Capsule().fill(active ? BeatLabStyle.onAccent : Color.clear).frame(height: 4)
+            if interactive { Text(emphasis.displayName).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+            if active { Text("目前").font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+            Capsule().fill(active ? BeatLabStyle.Semantic.onPrimaryAction : Color.clear).frame(height: 4)
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(active ? BeatLabStyle.onAccent : BeatLabStyle.ink)
-        .frame(maxWidth: .infinity, minHeight: 80).padding(.vertical, 8)
-        .background(active ? Color.accentColor : BeatLabStyle.accentSoft, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(emphasis == .accent && !active ? Color.accentColor : Color.clear, lineWidth: 2))
+        .foregroundStyle(active ? BeatLabStyle.Semantic.onPrimaryAction : BeatLabStyle.Semantic.primaryText)
+        .frame(maxWidth: .infinity, minHeight: 64).padding(.vertical, 8)
+        .background(active ? BeatLabStyle.Semantic.primaryAction : BeatLabStyle.Semantic.selected, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(emphasis == .accent && !active ? BeatLabStyle.Semantic.primaryAction : Color.clear, lineWidth: 2))
 
     }
     private func pendulum(beat: MetronomeAudio.DisplayBeat?) -> some View {
@@ -86,8 +87,8 @@ struct BeatVisualizer: View {
         return ZStack(alignment: .bottom) {
             HStack(spacing: 20) { ForEach(0..<7, id: \.self) { _ in Rectangle().fill(BeatLabStyle.line).frame(width: 2, height: 12) } }
             VStack(spacing: 0) {
-                Circle().fill(Color.accentColor).frame(width: 12, height: 12)
-                Rectangle().fill(Color.accentColor).frame(width: 3, height: 72)
+                Circle().fill(BeatLabStyle.Semantic.primaryAction).frame(width: 12, height: 12)
+                Rectangle().fill(BeatLabStyle.Semantic.primaryAction).frame(width: 3, height: 72)
             }.rotationEffect(.degrees(reduceMotion ? 0 : angle), anchor: .bottom)
         }.frame(height: 105).frame(maxWidth: .infinity).accessibilityHidden(true)
     }

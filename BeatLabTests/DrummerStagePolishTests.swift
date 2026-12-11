@@ -89,12 +89,13 @@ final class DrummerStagePolishTests: XCTestCase {
         session.tap(at: 101); now = 1.09; scene.update(1)
         XCTAssertEqual(left.position.y, 0); XCTAssertEqual(right.position.y, 0)
         session.tap(at: 104); now = 4.09; scene.update(2)
-        XCTAssertEqual(left.position.y, -2.5, accuracy: 0.001); XCTAssertEqual(right.position.y, 0)
+        // DRUM-08H: the struck head squashes (yScale) and dips instead of a fixed 2.5 pt drop.
+        XCTAssertLessThan(left.yScale, 0.95); XCTAssertEqual(right.yScale, 1); XCTAssertEqual(right.position.y, 0)
         XCTAssertNotEqual(left.fillColor, normalColor)
         scene.reduced = true; scene.update(3); XCTAssertEqual(left.position.y, 0)
         scene.reduced = false; scene.isDemo = { true }; scene.demo = { DrummerDemoTiming(start: 0, steps: [.right], stepDuration: 0.5) }
         scene.demoTime = { now }; now = 0.07; scene.update(4)
-        XCTAssertEqual(right.position.y, -2.5, accuracy: 0.001); XCTAssertEqual(left.position.y, 0)
+        XCTAssertLessThan(right.yScale, 0.95); XCTAssertEqual(left.yScale, 1); XCTAssertEqual(left.position.y, 0)
         scene.reduced = true; scene.update(5); XCTAssertEqual(right.position.y, 0)
     }
 

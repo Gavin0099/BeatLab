@@ -14,109 +14,72 @@ struct HomeView: View {
     private var allCompleted: Bool { completed > 0 && completed == practice.lessons.count }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                adventure
-                if let notice = practice.notice {
-                    Text(notice).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(HomeBrand.surface, in: RoundedRectangle(cornerRadius: 18))
-                }
-                journey
-                metronome
+        BLScreen {
+            adventure
+            if let notice = practice.notice {
+                Text(notice).font(BeatLabStyle.TypeScale.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(BeatLabStyle.Spacing.content)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(BeatLabStyle.Semantic.surface, in: RoundedRectangle(cornerRadius: 18))
             }
-            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 48)
-            .frame(maxWidth: BeatLabStyle.maxWidth).frame(maxWidth: .infinity)
+            chapters
+            journey
+            metronome
         }
-        .background(HomeBrand.canvas).foregroundStyle(HomeBrand.ink).tint(HomeBrand.forest)
+        .foregroundStyle(BeatLabStyle.Semantic.primaryText)
+        .tint(BeatLabStyle.Semantic.primaryAction)
         .navigationTitle("拍拍冒險").navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(HomeBrand.canvas, for: .navigationBar)
+        .toolbarBackground(BeatLabStyle.Semantic.background, for: .navigationBar)
     }
 
     private var adventure: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 12) {
-                            welcomeCaption.font(.caption.weight(.semibold))
-                            Spacer(minLength: 0)
-                            mascot.frame(width: 88, height: 100)
-                        }
-                        welcomeTitle
-                    }
-                } else {
-                    HStack(alignment: .center, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            welcomeCaption.font(.subheadline.weight(.semibold))
-                            welcomeTitle
-                        }.frame(maxWidth: .infinity, alignment: .leading)
-                        mascot.frame(width: 156, height: 188)
-                    }
+        VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.regular) {
+            HStack(alignment: .center, spacing: BeatLabStyle.Spacing.regular) {
+                VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.compact) {
+                    Text(allCompleted ? "十個挑戰，全都做到了！" : "恐龍陪你，找到節奏")
+                        .font(BeatLabStyle.TypeScale.caption)
+                    Text(allCompleted ? "再出發，更穩一點！" : "拍拍，一起冒險！")
+                        .font(BeatLabStyle.TypeScale.title)
+                        .accessibilityAddTraits(.isHeader)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                HomeAdventureArtwork()
+                    .frame(width: typeSize.isAccessibilitySize ? 76 : 100, height: 88)
             }
-            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
-
-            VStack(alignment: .leading, spacing: 14) {
-                if let lesson = practice.recommended {
-                    if typeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("第 \(lessonNumber(lesson)) 關 · \(allCompleted ? "再次挑戰" : "今天的冒險")")
-                                .font(.caption.weight(.semibold))
-                            lessonTitle(lesson)
-                        }
-                    } else {
-                        HStack(alignment: .top, spacing: 12) {
-                            Text(String(format: "%02d", lessonNumber(lesson)))
-                                .font(.system(.title2, design: .rounded).weight(.heavy)).monospacedDigit()
-                                .padding(12).background(.white.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
-                                .accessibilityLabel("第 \(lessonNumber(lesson)) 關")
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(allCompleted ? "再挑戰這一關" : "今天的冒險").font(.caption.weight(.semibold))
-                                lessonTitle(lesson)
-                            }.fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-
-                    Text(lesson.instruction).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            if let lesson = practice.recommended {
+                VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.compact) {
+                    Text("第 \(lessonNumber(lesson)) 關 · \(allCompleted ? "再次挑戰" : "今天的冒險")")
+                        .font(BeatLabStyle.TypeScale.label)
+                    lessonTitle(lesson)
+                    Text(lesson.instruction).font(BeatLabStyle.TypeScale.body)
+                        .fixedSize(horizontal: false, vertical: true)
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 16) { lessonDetails(lesson) }
                         VStack(alignment: .leading, spacing: 8) { lessonDetails(lesson) }
                     }
+                    .font(BeatLabStyle.TypeScale.body)
                     Button { practice.select(lesson); openPractice() } label: {
                         Label(allCompleted ? "再來一次" : "開始冒險", systemImage: "play.fill")
                     }
-                    .buttonStyle(HomeAdventureButtonStyle()).disabled(!practice.canPractice)
+                    .buttonStyle(BLPrimaryButtonStyle()).disabled(!practice.canPractice)
                     .accessibilityIdentifier("dailyPractice")
                     if !practice.canPractice {
-                        Text("課程暫時無法使用，可以先用自由節拍器。").font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Text("課程暫時無法使用，可以先用自由節拍器。")
+                            .font(BeatLabStyle.TypeScale.body).fixedSize(horizontal: false, vertical: true)
                     }
-                } else {
-                    Text("課程暫時無法載入，先用節拍器找到舒服的速度。")
-                        .font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 }
+            } else {
+                Text("課程暫時無法載入，先用節拍器找到舒服的速度。")
+                    .font(BeatLabStyle.TypeScale.body).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white.opacity(0.26))
         }
-        .foregroundStyle(HomeBrand.heroInk)
-        .background(HomeBrand.hero, in: RoundedRectangle(cornerRadius: 28))
-        .clipShape(RoundedRectangle(cornerRadius: 28))
+        .padding(BeatLabStyle.Spacing.content)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BeatLabStyle.Semantic.surface, in: RoundedRectangle(cornerRadius: BeatLabStyle.Radius.card))
     }
 
-    private var welcomeCaption: some View {
-        Text(allCompleted ? "十個挑戰，全都做到了！" : "恐龍陪你，找到節奏")
-            .fixedSize(horizontal: false, vertical: true)
-    }
-    private var welcomeTitle: some View {
-        Text(allCompleted ? "再出發，\n更穩一點！" : "拍拍，\n一起冒險！")
-            .font(.system(.largeTitle, design: .rounded).weight(.heavy))
-            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-    }
-    private var mascot: some View {
-        Image("HomeDinosaur").resizable().scaledToFit().accessibilityHidden(true)
-    }
     private func lessonNumber(_ lesson: Lesson) -> Int {
         (practice.lessons.firstIndex(where: { $0.id == lesson.id }) ?? 0) + 1
     }
@@ -129,6 +92,23 @@ struct HomeView: View {
     private func lessonDetails(_ lesson: Lesson) -> some View {
         Label("\(lesson.bpm) BPM", systemImage: "metronome")
         Label("\(lesson.bars) 小節", systemImage: "music.note.list")
+    }
+
+    /// DRUM-08E adventure map: each chapter shows its representative character
+    /// over a forest scene thumbnail (existing assets only). Locked chapters stay
+    /// visible but dimmed with a lock icon and text.
+    private var chapters: some View {
+        let entries = HomeChapter.all.map { chapter -> (HomeChapter, Bool) in
+            let first = practice.lessons.indices.contains(chapter.firstLessonIndex) ? practice.lessons[chapter.firstLessonIndex] : nil
+            return (chapter, first.map { practice.unlocked($0) } ?? false)
+        }
+        return VStack(alignment: .leading, spacing: BeatLabStyle.Spacing.regular) {
+            Text("冒險地圖").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 10) { ForEach(entries, id: \.0.number) { HomeChapterCard(chapter: $0.0, unlocked: $0.1) } }
+                VStack(spacing: 10) { ForEach(entries, id: \.0.number) { HomeChapterCard(chapter: $0.0, unlocked: $0.1) } }
+            }
+        }
     }
 
     private var journey: some View {
@@ -147,12 +127,18 @@ struct HomeView: View {
                         Text("\(index + 1)").font(.system(size: 12, weight: .bold, design: .rounded))
                     }
                     .frame(maxWidth: .infinity).frame(height: 52)
-                    .foregroundStyle(done || current ? HomeBrand.canvas : HomeBrand.muted)
-                    .background(done || current ? HomeBrand.forest : HomeBrand.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .foregroundStyle(done || current ? BeatLabStyle.Semantic.onPrimaryAction : BeatLabStyle.Semantic.secondaryText)
+                    .background(done || current ? BeatLabStyle.Semantic.primaryAction : BeatLabStyle.Semantic.surface, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("冒險足跡").accessibilityValue("已完成 \(completed) 關，共 \(practice.lessons.count) 關")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { journeyLegend }
+                VStack(alignment: .leading, spacing: 4) { journeyLegend }
+            }
+            .font(BeatLabStyle.TypeScale.caption)
+            .foregroundStyle(BeatLabStyle.Semantic.secondaryText)
             if let id = practice.progress.lastLessonID,
                let last = practice.lessons.first(where: { $0.id == id }), practice.unlocked(last) {
                 Button { practice.select(last); openPractice() } label: {
@@ -161,14 +147,20 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }.disabled(!practice.canPractice)
             } else {
-                Text("完成一關，就向前一步。").font(.subheadline).foregroundStyle(HomeBrand.muted)
+                Text("完成一關，就向前一步。").font(.subheadline).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
             }
         }
+    }
+    @ViewBuilder
+    private var journeyLegend: some View {
+        Label("已完成", systemImage: "checkmark")
+        Label("下一關", systemImage: "flag.fill")
+        Label("未解鎖", systemImage: "lock.fill")
     }
     private var journeyTitle: some View { Text("冒險足跡").font(.title3.bold()).accessibilityAddTraits(.isHeader) }
     private var journeyCount: some View {
         Text("\(completed) / \(practice.lessons.count) 關").font(.subheadline.weight(.semibold)).monospacedDigit()
-            .foregroundStyle(HomeBrand.muted)
+            .foregroundStyle(BeatLabStyle.Semantic.secondaryText)
     }
 
     private var metronome: some View {
@@ -183,10 +175,69 @@ struct HomeView: View {
                 .padding(.vertical, 10).frame(minHeight: 44).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityIdentifier("openMetronome")
             ConfigurationSummary(configuration: store.configuration)
-                .foregroundStyle(HomeBrand.muted)
+                .foregroundStyle(BeatLabStyle.Semantic.secondaryText)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(HomeBrand.surface, in: RoundedRectangle(cornerRadius: 24))
+        .background(BeatLabStyle.Semantic.surface, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+struct HomeChapter: Equatable {
+    let number: Int
+    let title: String
+    let character: String
+    let scene: String
+    let firstLessonIndex: Int
+    let lessonRange: String
+    static let all: [HomeChapter] = [
+        HomeChapter(number: 1, title: "森林鼓手", character: "HomeDinosaur", scene: "DrummerStageTreehouseBg", firstLessonIndex: 0, lessonRange: "第 1–4 關"),
+        HomeChapter(number: 2, title: "叢林節奏探險", character: "BandTriceratopsHappy", scene: "DrummerStageFoliageLeft", firstLessonIndex: 4, lessonRange: "第 5–8 關"),
+        HomeChapter(number: 3, title: "森林巨星", character: "BandBrachiosaurusHappy", scene: "DrummerStageFoliageRight", firstLessonIndex: 8, lessonRange: "第 9–10 關"),
+    ]
+}
+
+struct HomeChapterCard: View {
+    let chapter: HomeChapter
+    let unlocked: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack {
+                Image(chapter.scene).resizable().scaledToFill()
+                    .frame(maxWidth: .infinity).frame(height: 72).clipped()
+                Image(chapter.character).resizable().scaledToFit().frame(height: 62)
+            }
+            .frame(maxWidth: .infinity).frame(height: 72)
+            .background(BeatLabStyle.Semantic.primaryAction.opacity(0.15))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .saturation(unlocked ? 1 : 0.2).opacity(unlocked ? 1 : 0.6)
+            // clipped() hides scaledToFill overflow but not its hit area; decorative art must not steal taps.
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            Text("第 \(chapter.number) 章").font(BeatLabStyle.TypeScale.caption).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
+            Text(chapter.title).font(.subheadline.bold()).fixedSize(horizontal: false, vertical: true)
+            Label(unlocked ? chapter.lessonRange : "未解鎖", systemImage: unlocked ? "map.fill" : "lock.fill")
+                .font(BeatLabStyle.TypeScale.caption).foregroundStyle(BeatLabStyle.Semantic.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+        .background(BeatLabStyle.Semantic.surface, in: RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("第 \(chapter.number) 章 \(chapter.title)，\(unlocked ? chapter.lessonRange : "未解鎖")")
+    }
+}
+
+/// Decorative artwork uses the existing first chapter character and forest scene.
+struct HomeAdventureArtwork: View {
+    var body: some View {
+        ZStack {
+            Image("DrummerStageTreehouseBg").resizable().scaledToFill()
+                .frame(width: 100, height: 88).clipped()
+            Image("HomeDinosaur").resizable().scaledToFit().padding(4)
+        }
+        .allowsHitTesting(false)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: BeatLabStyle.Radius.control))
+        .accessibilityHidden(true)
     }
 }
 

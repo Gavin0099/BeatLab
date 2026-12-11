@@ -1,0 +1,23 @@
+{
+  "tiers" : [
+    {
+      "accepted" : 1,
+      "human_hours" : "NOT_MEASURED",
+      "tier" : 1,
+      "wall_seconds" : 2.1789870262145996
+    },
+    {
+      "accepted" : 10,
+      "human_hours" : "NOT_MEASURED",
+      "tier" : 10,
+      "wall_seconds" : 20.159265041351318
+    },
+    {
+      "accepted" : 30,
+      "human_hours" : "NOT_MEASURED",
+      "tier" : 30,
+      "wall_seconds" : 51.52051305770874
+    }
+  ],
+  "unique_stem_renders" : 30
+}

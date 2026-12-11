@@ -59,8 +59,8 @@ struct DrummerStageView: View {
         VStack(spacing: 8) {
         if textSize.isAccessibilitySize {
             Text(cue).font(.subheadline.bold()).multilineTextAlignment(.center)
-                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
-                .foregroundStyle(ConcertStageTheme.ink).accessibilityIdentifier("jumpCue")
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+                .foregroundStyle(BeatLabStyle.Semantic.stageText).accessibilityIdentifier("jumpCue")
                 .allowsHitTesting(false)
         }
         GeometryReader { proxy in
@@ -73,10 +73,10 @@ struct DrummerStageView: View {
             Text(cue).font(.caption.bold()).multilineTextAlignment(.center)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(ConcertStageTheme.surface.opacity(hideFloatingCue ? 0 : 0.75), in: Capsule())
+                .background(BeatLabStyle.Semantic.stageSurface.opacity(hideFloatingCue ? 0 : 0.75), in: Capsule())
                 .frame(maxWidth: .infinity).padding(.bottom, 114)
                 // Keep the text accessible while hiding its visual treatment during play.
-                .foregroundStyle(.white.opacity(hideFloatingCue ? 0 : 0.85))
+                .foregroundStyle(BeatLabStyle.Semantic.stageText.opacity(hideFloatingCue ? 0 : 0.85))
                 .shadow(color: .black.opacity(hideFloatingCue ? 0 : 0.6), radius: 2)
                 .allowsHitTesting(false)
                 .accessibilityIdentifier("jumpCue")
@@ -107,11 +107,11 @@ struct DrummerStageView: View {
     @ViewBuilder private var demoButtons: some View {
         Button("再聽一次") { practice.replayDrummerDemo(audio: audio) }
             .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .background(BeatLabStyle.Semantic.stageSurface, in: Capsule())
             .accessibilityIdentifier("drummer.demo.replay")
         Button("跳過") { practice.skipDrummerDemo(audio: audio) }
             .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+            .background(BeatLabStyle.Semantic.stageSurface, in: Capsule())
             .accessibilityIdentifier("drummer.demo.skip")
     }
     private func pad(_ stroke: Stroke) -> some View {
@@ -185,8 +185,8 @@ struct DrummerHUD: View {
                     Text("第 \(spec.lessonNumber) 關")
                         .font(.caption2.bold()).lineLimit(1).fixedSize()
                         .padding(.horizontal, 6).padding(.vertical, 3)
-                        .foregroundStyle(ConcertStageTheme.muted)
-                        .background(ConcertStageTheme.surface.opacity(0.55), in: Capsule())
+                        .foregroundStyle(BeatLabStyle.Semantic.stageText.opacity(0.74))
+                        .background(BeatLabStyle.Semantic.stageSurface.opacity(0.55), in: Capsule())
                         .accessibilityIdentifier("activeLessonNumber")
                     tempo
                     Spacer(minLength: 0)
@@ -210,15 +210,15 @@ struct DrummerHUD: View {
             .accessibilityLabel("森林朋友 \(progress.friendsJoined)/4")
             .accessibilityIdentifier("drummer.friends")
             HStack(spacing: 8) { songProgress; matches }
-        }.foregroundStyle(ConcertStageTheme.ink)
+        }.foregroundStyle(BeatLabStyle.Semantic.stageText)
     }
     private var friendCueBadge: some View {
         Text(friendCue).font(.caption.bold())
-            .lineLimit(textSize.isAccessibilitySize ? 2 : 1, reservesSpace: textSize.isAccessibilitySize)
+            .lineLimit(textSize.isAccessibilitySize ? nil : 1)
             .minimumScaleFactor(0.75)
-            .foregroundStyle(Color.white)
+            .foregroundStyle(BeatLabStyle.Semantic.stageText)
             .padding(.horizontal, 6).padding(.vertical, 4)
-            .background(ConcertStageTheme.surface.opacity(0.85), in: Capsule())
+            .background(BeatLabStyle.Semantic.stageSurface.opacity(0.85), in: Capsule())
     }
     private var matches: some View {
         Text("演奏進度 \(snapshot?.accepted.count ?? 0)/\(snapshot?.targets.count ?? 0)")
@@ -226,17 +226,17 @@ struct DrummerHUD: View {
             .accessibilityLabel("命中 \(snapshot?.accepted.count ?? 0) / \(snapshot?.targets.count ?? 0)")
             .accessibilityValue("精準連擊 \(snapshot?.perfectStreak(at: elapsed) ?? 0)")
             .accessibilityIdentifier("jumpMatches")
-            .foregroundStyle(ConcertStageTheme.muted).opacity(0.70)
+            .foregroundStyle(BeatLabStyle.Semantic.stageText.opacity(0.74)).opacity(0.70)
     }
     private var tempo: some View {
         Text("\(lesson.bpm) BPM").font(.caption2).monospacedDigit().fixedSize()
             .padding(.horizontal, 5).padding(.vertical, 3)
-            .foregroundStyle(ConcertStageTheme.muted).opacity(0.65)
-            .background(ConcertStageTheme.surface.opacity(0.4), in: Capsule())
+            .foregroundStyle(BeatLabStyle.Semantic.stageText.opacity(0.74)).opacity(0.65)
+            .background(BeatLabStyle.Semantic.stageSurface.opacity(0.4), in: Capsule())
     }
     private var songProgress: some View {
         ProgressView(value: min(1, max(0, elapsed / max(snapshot?.duration ?? 1, 1))))
-            .tint(ConcertStageTheme.gold).opacity(0.78).accessibilityLabel(Self.songProgressLabel)
+            .tint(BeatLabStyle.Semantic.stageReward).opacity(0.78).accessibilityLabel(Self.songProgressLabel)
     }
     private var progressDots: some View {
         HStack(spacing: 2) {
@@ -248,10 +248,10 @@ struct DrummerHUD: View {
                     .resizable().scaledToFit()
                     .frame(width: size, height: size)
                     .opacity(joined ? 1 : 0.55)
-                    .background(ConcertStageTheme.surface.opacity(0.72), in: Circle())
+                    .background(BeatLabStyle.Semantic.stageSurface.opacity(0.72), in: Circle())
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(ConcertStageTheme.gold.opacity(joined ? 1 : active ? 0.65 : 0.2), lineWidth: 1))
-                    .shadow(color: ConcertStageTheme.gold.opacity(joined ? 0.45 : 0), radius: 4)
+                    .overlay(Circle().stroke(BeatLabStyle.Semantic.stageReward.opacity(joined ? 1 : active ? 0.65 : 0.2), lineWidth: 1))
+                    .shadow(color: BeatLabStyle.Semantic.stageReward.opacity(joined ? 0.45 : 0), radius: 4)
             }
         }
     }
@@ -259,13 +259,13 @@ struct DrummerHUD: View {
         Text(Self.collectionLabel(joinedCount: progress.friendsJoined))
             .font(.caption2.bold()).fixedSize()
             .padding(.horizontal, 6).padding(.vertical, 3)
-            .foregroundStyle(ConcertStageTheme.gold)
-            .background(ConcertStageTheme.gold.opacity(0.15), in: Capsule())
+            .foregroundStyle(BeatLabStyle.Semantic.stageReward)
+            .background(BeatLabStyle.Semantic.stageReward.opacity(0.15), in: Capsule())
     }
     private func control(_ image: String, label: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: image).frame(width: 44, height: 44)
-                .background(ConcertStageTheme.surfaceElevated.opacity(0.85), in: Circle())
+                .background(BeatLabStyle.Semantic.stageSurface.opacity(0.85), in: Circle())
         }.accessibilityLabel(label).accessibilityIdentifier(identifier)
     }
 
