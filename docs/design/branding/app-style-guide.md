@@ -40,3 +40,9 @@ HomeBrand 是首頁相容入口；canvas／surface／ink／muted／forest 指向
 當片 native 三頁、settings／companion sheets、首頁入口與設定 relaunch；light、dark、短螢幕、最大字級。量測列出的實際 solid color pairs；native screenshots 逐張檢視。VoiceOver／實機 timing／兒童理解与完整 Accessibility 不從色票或 simulator 推斷。
 
 下一輪 QA-01A／B／C 嵌入各片，Final 才做完整 regression。現況為「功能完整，產品級 timing validation 尚未完成」的產品化 alpha；TF-03 前四項接受 gate 以 QA-01 契約為準。
+
+## DRUM-08D 共用基礎
+
+Light 工具色更新為 canvas #F7F3E3、surface #FFFFFF、accent #245740、muted #405B50、accentSoft #E4EDE5；dark 保留原值。上方舊表是 UI-BRAND-01 歷史基準。`BeatLabStyle.Semantic` 提供 background、surface、primaryText、secondaryText、primaryAction、onPrimaryAction、reward、success、warning、selected、disabled、leftHand、rightHand、stageBackground、stageSurface、stageText、stageReward。舞台角色引用現有 `ConcertStageTheme`，不代表 08C 的舞台提案色已套用。
+
+共用元件為 `BLScreen`、`blPinnedActionBar`、`BLFeedbackBanner`、`BLLessonRow`、`BLStatChip`、`BLProgressBadge`、`BLStageCard`；繼續使用既有卡片和按鈕樣式。工具頁採用 `BLScreen` 與需要時的 `.blPinnedActionBar`，不要自訂底部覆蓋列或固定底部 padding；實際浮動 Tab、短螢幕及最大字級仍須逐頁驗證。狀態須配文字與圖示，非僅依顏色。

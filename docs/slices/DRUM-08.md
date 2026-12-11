@@ -49,6 +49,30 @@ Effective model／用量：UNKNOWN（Codex CLI 未回報）。Codex sandbox 無�
 - 稿件：`docs/design/drum08/mockups/`（首頁、節拍器、準備、遊戲 0/4・加入中・2/4・4/4・暫停・失誤、結算、375×667 首頁／節拍器、AX5 節拍器、總覽 `contact-sheet.png`），由 `docs/design/drum08/scripts/compose_drum08_gate.py` 以真實素材重現；缺字檢查 PASS。
 - 限制：靜態 Pillow 合成稿，畫面精緻度低於實際遊戲；節拍器設定與 AX5 僅摘要；加入動畫、Reduce Motion、VoiceOver、44 pt、十關捲動均未由靜態稿驗證。
 
+## Owner 決定（2026-12-11 第二輪）
+
+- 判定：08A PASS；08B 工程 PASS（自然度與真機待驗收）；08C **Conditional GO**（採用現有方向，不再重畫 13 張稿）。
+- 本輪只放行 **08D 共用設計基礎**；08E～08K 分階段放行，新 TestFlight HOLD，DRUM-07／MUSIC-01 暫時 HOLD，UI 穩定後優先恢復關卡與音樂。
+- 執行順序：08D → 08E 首頁／08F 節拍器／08H 角色動畫／08G 準備與結算（獨立檔案平行；08I 測試同步）→ 08J 整合與真機 → 回到 DRUM-07／MUSIC-01／08K。
+- 指定調整（交給對應 slice，不在 08D 做）：
+  - 08H：鼓棒需實際落在鼓面，鼓面回彈與打擊特效同步；不再向兩側水平揮出。
+  - 08E：保留清爽版型，加入章節代表角色與森林場景縮圖，增加冒險感；不重做整個首頁。
+  - 08G：結算要有森林樂團一起慶祝，4/4 全員加入要有明顯不同的高潮，不只是命中數報表。
+  - 全域：工具頁與遊戲頁不強制同背景；統一的是品牌語言與操作體驗。
+- 仍待補：08A 真機取證；`testDRUM08BaselineLargestText` 不穩定。
+- 本輪停止條件（UI 基礎收斂版）：頭身自然且鼓棒確實敲到鼓面、全 App 視覺與操作統一、夥伴等待／加入／演奏清楚、首頁與節拍器無遮擋、結算有成就感、真機效能與音訊／判分／存檔無退化。達成後停止無明確需求的美術重構。
+
+## 08D 共用設計基礎（結果）
+
+- 路由 T2 → `gpt-6.1-terra` medium；檔案：`BeatLab/Design/BeatLabStyle.swift`、`BeatLab/Design/BLComponents.swift`（新）、`BeatLabTests/DesignFoundationTests.swift`（新）、9 個 colorset 的 light 值、`docs/design/branding/app-style-guide.md`。整合者先登錄專案檔（`9e9dee2`）。
+- Token：`BeatLabStyle.Semantic` 語意角色（背景、表面、主次文字、主動作、獎勵、成功、失誤、選取、停用、左右手、舞台背景／表面／文字），對應既有 colorset 與 `ConcertStageTheme`，不複製數值；新增 display／number／caption 字級（Dynamic Type）。
+- Colorset light 值套用 08C：canvas #F7F3E3、surface #FFFFFF、accent #245740、muted #405B50、accentSoft #E4EDE5（Home* 同值）；dark 值與舞台色不變（舞台色歸 08H）。
+- 元件：`BLScreen`（工具頁骨架，底部保留浮動 Tab 空間）、`.blPinnedActionBar`（以 safeAreaInset 固定底部動作列、不蓋內容）、`BLFeedbackBanner`、`BLLessonRow`（完成／下一關／未解鎖＝圖示＋文字，可放縮圖）、`BLStatChip`／`BLProgressBadge`、`BLStageCard`；全部有 #Preview，舊元件與符號相容。頁面尚未採用（08E～08G）。
+- 整合修正：元件總覽測試原本包在 ScrollView 內，`ImageRenderer` 不繪製 ScrollView 內容而輸出空白，改為一般堆疊。
+- 證據：`docs/design/drum08/evidence/08D-component-gallery-light-dark-ax5.png`（亮／暗／AX5 實際渲染）。
+- 測試：DesignFoundationTests 4/4（語意角色解析、亮暗對比 ≥4.5、colorset 值與 Home 同步、large／AX5 渲染）；App 單元 225 執行、0 失敗、2 skip（環境變數控制的渲染測試）；Interface 2/2、Metronome 3/3、Foundation UI 通過。`testSharedBrandLargestTextSurfacesAndSheets` 在長時間合併執行中失敗一次、Xcode 重試通過，單獨重跑 3/3 通過、Build 27 基線 2/2 通過，記為間歇性。受保護路徑 0 diff。
+- 未驗證：浮動 Tab 底部空間是固定 80 pt 估計值，需頁面採用後於短螢幕／真機確認；VoiceOver 實際朗讀。
+
 ## 狀態
 
-`AWAITING_OWNER_DESIGN_GATE`：等待 owner 審 08B 影片與 08C 方案後決定 GO／修改。08D～08K、TestFlight 均未授權。
+`08D_DONE_AWAITING_OWNER`：08D 共用設計基礎完成；08E～08K、TestFlight 未授權，待 owner 放行下一批。

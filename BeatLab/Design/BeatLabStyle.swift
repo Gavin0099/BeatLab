@@ -21,7 +21,31 @@ enum BeatLabStyle {
     static let maxWidth: CGFloat = 680
     static let minimumTarget: CGFloat = 44
 
+    enum Semantic {
+        static let background = BeatLabStyle.canvas
+        static let surface = BeatLabStyle.surface
+        static let primaryText = BeatLabStyle.ink
+        static let secondaryText = BeatLabStyle.muted
+        static let primaryAction = BeatLabStyle.accent
+        static let onPrimaryAction = BeatLabStyle.onAccent
+        static let reward = BeatLabStyle.reward
+        static let success = BeatLabStyle.success
+        // Miss is paired with a symbol and explicit text, not color alone.
+        static let warning = BeatLabStyle.reward
+        static let selected = BeatLabStyle.accentSoft
+        static let disabled = BeatLabStyle.muted
+        static let leftHand = ConcertStageTheme.leftHand
+        static let rightHand = ConcertStageTheme.rightHand
+        static let stageBackground = ConcertStageTheme.skyBottom
+        static let stageSurface = ConcertStageTheme.surface
+        static let stageText = ConcertStageTheme.ink
+        static let stageReward = ConcertStageTheme.gold
+    }
+
     enum TypeScale {
+        static let display = Font.system(.largeTitle, design: .rounded).bold()
+        static let number = Font.system(.largeTitle, design: .rounded).bold()
+        static let caption = Font.caption
         static let title = Font.system(.title2, design: .rounded).bold()
         static let action = Font.headline.bold()
         static let secondaryAction = Font.headline
