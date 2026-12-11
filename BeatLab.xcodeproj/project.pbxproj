@@ -9,6 +9,20 @@
 		B10400000000000000000006 = { isa = PBXBuildFile; fileRef = B10400000000000000000005; };
 		B10400000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DrummerStageDemoTests.swift; sourceTree = SOURCE_ROOT; };
 		B10400000000000000000008 = { isa = PBXBuildFile; fileRef = B10400000000000000000007; };
+		B1E8000000000000000000F1 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08HomeTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B1 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F1; };
+		B1E8000000000000000000F2 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08MetronomeTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B2 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F2; };
+		B1E8000000000000000000F3 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08ResultTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B3 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F3; };
+		B1E8000000000000000000F4 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08StageContractTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B4 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F4; };
+		B1E8000000000000000000F5 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08NegativeFixtureTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B5 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F5; };
+		B1E8000000000000000000F6 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DRUM08ScaleFixtureTests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B6 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F6; };
+		B1E8000000000000000000F7 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabUITests/DRUM08ExperienceUITests.swift; sourceTree = SOURCE_ROOT; };
+		B1E8000000000000000000B7 = { isa = PBXBuildFile; fileRef = B1E8000000000000000000F7; };
 		B1D800000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLab/Design/BLComponents.swift; sourceTree = SOURCE_ROOT; };
 		B1D800000000000000000002 = { isa = PBXBuildFile; fileRef = B1D800000000000000000001; };
 		B1D800000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatLabTests/DesignFoundationTests.swift; sourceTree = SOURCE_ROOT; };
@@ -544,6 +558,12 @@
 				B10400000000000000000008,
 				B10500000000000000000004,
 				B1D800000000000000000004,
+				B1E8000000000000000000B1,
+				B1E8000000000000000000B2,
+				B1E8000000000000000000B3,
+				B1E8000000000000000000B4,
+				B1E8000000000000000000B5,
+				B1E8000000000000000000B6,
 				B10600000000000000000004,
 				B10600000000000000000006,
 				B10700000000000000000004,
@@ -688,6 +708,7 @@
 				7399AEBD4D2F6999940DC8D7,
 				F5A5ABD4500E07A2333641CD,
 				8B0ECF0604359BDBEC4E7078,
+				B1E8000000000000000000B7,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -839,6 +860,12 @@
 				B10400000000000000000007,
 				B10500000000000000000003,
 				B1D800000000000000000003,
+				B1E8000000000000000000F1,
+				B1E8000000000000000000F2,
+				B1E8000000000000000000F3,
+				B1E8000000000000000000F4,
+				B1E8000000000000000000F5,
+				B1E8000000000000000000F6,
 				B10600000000000000000003,
 				B10600000000000000000005,
 				B10700000000000000000003,
@@ -857,6 +884,7 @@
 				1541C493DCFD22E4A0145998,
 				BA2229EE5A48ABF7DC33F9C7,
 				91FEAA003673B1D5E51F65E5,
+				B1E8000000000000000000F7,
 			);
 			name = BeatLabUITests;
 			sourceTree = "<group>";
