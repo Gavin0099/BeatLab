@@ -75,4 +75,4 @@
 
 - QA-REVALIDATE-01 new local drummer candidate gates pass with407-file independent copy; original retention failure persists, no phone install/release; physical/owner/child/fullAX pending. <!-- memory_record_projection:active-task-summary:903c34709877ca05b0a4a4d5a92edb6d42cb584d6c51603046f4d52f7a98151a -->
 
-- DRUM-02 implemented locally (cafbfd2): demo bar + stage energy + forest friends; build 17 awaiting phone install and GX-03/05 playtest. <!-- memory_record_projection:active-task-summary:4b038f93bcc0cc672bef48265eff2caedeb03b4d266bb79b0d4fdbfdcaed2485 -->
+- DRUM-08 08A/08B/08C done (eb47b6a): neck-stretch fixed in rig, five-page design gate proposed; AWAITING_OWNER_DESIGN_GATE <!-- memory_record_projection:active-task-summary:bca8487201089c7a7242ab45d81e40b9743ce080b4ca3815b9495b0785d2daa3 -->
