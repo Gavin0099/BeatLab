@@ -964,4 +964,102 @@ final class PracticeUITests: XCTestCase {
         XCTAssertEqual(progress.label, "0 / 10 關完成")
     }
 
+    @MainActor
+    func testDRUM08BaselineFivePages() throws {
+        let app = freshApp()
+        capture(app, "DRUM08A Home top")
+
+        // Scroll to the final lesson node while retaining the floating tab bar in view.
+        let lastLesson = app.buttons["journeyLesson.mixed"]
+        for _ in 0..<20 where !lastLesson.isHittable { app.swipeUp() }
+        if lastLesson.exists { capture(app, "DRUM08A Home bottom last lesson and tab bar") }
+        else { capture(app, "DRUM08A Home bottom unavailable without seeded lessons") }
+
+        try selectTab("節拍器", in: app)
+        capture(app, "DRUM08A Metronome idle top")
+        for _ in 0..<12 { app.swipeUp() }
+        capture(app, "DRUM08A Metronome bottom fixed transport and beat cards")
+
+        // A fresh unseeded install exposes the first lesson through the journey.
+        try selectTab("練習", in: app)
+        let first = app.buttons["journeyLesson.first-beat"]
+        try reveal(first, in: app)
+        first.tap()
+        XCTAssertTrue(app.staticTexts["preparedLessonNumber"].waitForExistence(timeout: 5))
+        capture(app, "DRUM08A first lesson preparation")
+        // The owner's 65 BPM eighth-note alternating-hands lesson has an
+        // unseeded preview entry in the existing Practice Settings sheet.
+        try selectTab("練習", in: app)
+        app.buttons["practiceSettings"].tap()
+        let fourth = app.buttons["comparison.eighth-hands.drummer"]
+        try reveal(fourth, in: app)
+        fourth.tap()
+        // The preview entry may open preparation or go straight to the stage.
+        let prepared = app.staticTexts["preparedLessonNumber"]
+        if prepared.waitForExistence(timeout: 3) {
+            XCTAssertTrue(prepared.label.hasPrefix("第 4 關"))
+            capture(app, "DRUM08A Lesson 4 65 BPM preparation")
+            try reveal(app.buttons["startLesson"], in: app)
+            app.buttons["startLesson"].tap()
+        }
+        XCTAssertTrue(app.buttons["drummer.demo.skip"].waitForExistence(timeout: 5))
+        capture(app, "DRUM08A Lesson 4 drummer demo")
+        // The capture can outlast the short demo; skip only if it is still up.
+        if app.buttons["drummer.demo.skip"].exists { app.buttons["drummer.demo.skip"].tap() }
+        let right = app.buttons["practiceTapPad.right"]
+        let left = app.buttons["practiceTapPad.left"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5)); XCTAssertTrue(left.isHittable)
+        let cue = app.staticTexts["jumpCue"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "NOT label BEGINSWITH %@", "先聽"), object: cue)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 8), .completed)
+        let matches = app.staticTexts["jumpMatches"]
+        for _ in 0..<16 {
+            right.tap(); left.tap()
+            if matches.label.range(of: "命中 [1-9][0-9]* / 32", options: .regularExpression) != nil { break }
+        }
+        XCTAssertNotNil(matches.label.range(of: "命中 [1-9][0-9]* / 32", options: .regularExpression))
+        capture(app, "DRUM08A Lesson 4 judged preview after alternating taps")
+        app.buttons["stopPractice"].tap()
+        XCTAssertTrue(app.staticTexts["journeyProgress"].waitForExistence(timeout: 5))
+
+    }
+
+    @MainActor
+    func testDRUM08BaselineLargestText() throws {
+        let app = freshApp(largestText: true)
+        capture(app, "DRUM08A XXXL Home")
+        try selectTab("節拍器", in: app)
+        capture(app, "DRUM08A XXXL Metronome")
+        try selectTab("練習", in: app)
+        app.buttons["practiceSettings"].tap()
+        let fourth = app.buttons["comparison.eighth-hands.drummer"]
+        try reveal(fourth, in: app)
+        fourth.tap()
+        XCTAssertTrue(app.buttons["drummer.demo.skip"].waitForExistence(timeout: 5))
+        capture(app, "DRUM08A XXXL drummer stage demo")
+    }
+
+    /// DRUM-08 evidence only: lesson 4 (65 BPM eighth-note alternating hands)
+    /// played continuously so a screen recording shows the drummer motion.
+    @MainActor
+    func testDRUM08RecordLessonFourDrumming() throws {
+        let app = freshApp()
+        try selectTab("練習", in: app)
+        app.buttons["practiceSettings"].tap()
+        let fourth = app.buttons["comparison.eighth-hands.drummer"]
+        try reveal(fourth, in: app)
+        fourth.tap()
+        if app.staticTexts["preparedLessonNumber"].waitForExistence(timeout: 3) {
+            try reveal(app.buttons["startLesson"], in: app)
+            app.buttons["startLesson"].tap()
+        }
+        let skip = app.buttons["drummer.demo.skip"]
+        if skip.waitForExistence(timeout: 5) { Thread.sleep(forTimeInterval: 4); if skip.exists { skip.tap() } }
+        let left = app.buttons["practiceTapPad.left"], right = app.buttons["practiceTapPad.right"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5))
+        let end = Date().addingTimeInterval(20)
+        var useRight = true
+        while Date() < end, right.exists, right.isHittable { (useRight ? right : left).tap(); useRight.toggle() }
+        capture(app, "DRUM08 lesson 4 after continuous drumming")
+    }
 }

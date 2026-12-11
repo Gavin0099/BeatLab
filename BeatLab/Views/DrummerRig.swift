@@ -33,7 +33,6 @@ enum DrummerRigLayout {
     static let leftRotation: CGFloat = 1.10
     static let rightRotation: CGFloat = -1.10
     static let squash: CGFloat = 0.05
-    static let headBob: CGFloat = 0.05
 }
 
 final class DrummerRig: SKNode {
@@ -87,9 +86,18 @@ final class DrummerRig: SKNode {
         let bounce = reduced ? 0 : clamp(pose.bounce)
         left?.zRotation = reduced ? 0 : DrummerRigLayout.leftRotation * clamp(pose.leftStrike)
         right?.zRotation = reduced ? 0 : DrummerRigLayout.rightRotation * clamp(pose.rightStrike)
-        body?.yScale = 1 - DrummerRigLayout.squash * bounce
+        let bodyScale = 1 - DrummerRigLayout.squash * bounce
+        body?.yScale = bodyScale
+        // Squash the head around the body anchor so the neck stays joined.
+        let neckDip = (DrummerRigLayout.head.y - DrummerRigLayout.body.y) * canvasHeight * (1 - bodyScale)
+        let headY = (DrummerRigLayout.head.y - 0.5) * canvasHeight - neckDip
+        // Shoulders ride the same squash so the arms stay attached as well.
+        for (arm, pivot) in [(left, DrummerRigLayout.armLeft), (right, DrummerRigLayout.armRight)] {
+            arm?.position.y = (pivot.y - 0.5) * canvasHeight - (pivot.y - DrummerRigLayout.body.y) * canvasHeight * (1 - bodyScale)
+        }
         for head in heads {
-            head.position.y = (DrummerRigLayout.head.y - 0.5) * canvasHeight + bounce * canvasHeight * DrummerRigLayout.headBob
+            head.position.y = headY
+            head.yScale = bodyScale
         }
         let selected: Int = pose.mood == .happy ? 1 : (pose.mood == .oops ? 2 : 0)
         for (index, head) in heads.enumerated() { head.isHidden = index != selected }

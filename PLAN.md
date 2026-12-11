@@ -1,10 +1,12 @@
 # BeatLab — iOS MVP Roadmap
 <!-- governance-baseline: overridable -->
-> **最後更新**: 2026-12-09
+> **最後更新**: 2026-12-11
 > **Owner**: BeatLab owner
 > **Freshness**: Sprint (7d)
 
 ## Current Phase
+
+2026-12-11 owner 依 Issue #8 啟動 **[DRUM-08](docs/slices/DRUM-08.md) — Product Experience Unification（300×）**，本輪僅授權 `08A → 08B＋08C` 並停在 Design Gate（基準 `baf646c`／Build 27）：`08A` 以 Build 27 原始碼擷取五頁基線並重現首頁 Tab 遮擋、節拍器開始列遮擋與「森林樂團 0/4」語意不符；`08B` 證實主角脖子拉長根因為 `DrummerRig.apply` 身體下壓同時頭部上推（約 9.8 pt 相對漂移），修正為頭與肩跟隨身體壓縮，負例測試舊版失敗／新版通過，App 單元 221 執行 0 失敗，附同條件前後關鍵幀與錄影；`08C` 以真實素材產出五頁＋狀態變體設計稿與語意 token 提案（PROPOSED）。真機、60 FPS、兒童驗收未做；`08D～08K`、新 TestFlight、DRUM-07E2～K／MUSIC-01M6～M8 HOLD 皆未解除。狀態 `AWAITING_OWNER_DESIGN_GATE`。
 
 2026-12-11 owner 選擇「一次到位」後，授權並完成 **`DRUM-07E1`（第一章第 01～04 關正式接入恐龍鼓手舞台）＋ `MUSIC-01M4/M5`（以鼓為核心物理建模伴奏導入 App）**（基準 `76c1586`，3 路獨立 Codex worktree 零衝突整併，提交 `046543c`）：第 1～4 關（60/65/60/65 BPM、四分／八分、右手與左右交替）現走共用恐龍舞台並保留真實星星、解鎖與存檔，第 5～10 關維持既有舞台；「練習設定」另提供第 01～04 關免解鎖免存檔快速試玩。`DrummerBackingTrack` 導入真 Kick（205 Hz 手機喇叭衝擊）、Snare 反拍、Hi-Hat、中頻 Bass 與四位夥伴分軌，支援 60/65/70/75 BPM 與 5 種獨立調性風格，全 16 組遮罩 `<= 0.19` 零削峰，零改 `MetronomeAudio`／`Sources/BeatLabDSP`。全套回歸通過（Core **59/59**、全套無負載 App **219/219**、鼓手＋第一章 UI **4/4**、模擬器第 1 關實景截圖目視通過、受保護核心 0 diff）。經 owner 授權封存並分發 **Release Build 27（`0.1.0 (27)`，來源 `046543c`，Build ID `8bc6fb6d-8b24-4c20-987a-46cbe48aeb00`）** 至 TestFlight「本人試玩」（`processingState = VALID`、`usesNonExemptEncryption = false`、`internalBuildState = IN_BETA_TESTING`，Build 21～26 完整保留對照）。真機喇叭聽感、四關跨 BPM 手感與兒童驗收仍為 PENDING；`MUSIC-01M3E` 盲聽結果尚未取得，本版鼓樂音色為先行導入、可被後續選曲結果取代；`DRUM-07E2～K`、`MUSIC-01M6～M8` 維持 HOLD。
 

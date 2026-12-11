@@ -1,0 +1,54 @@
+# DRUM-08 — Product Experience Unification & Scalable Design System（300×）
+
+規格來源：GitHub Issue #8（owner 2026-12-11 真機回饋）。本檔是工程契約與本輪結果；完整 slice map、Gate 門檻與 300× 衡量方式以 Issue #8 為準，不在此重複。
+
+## 本輪範圍（owner 2026-12-11 授權）
+
+只執行 **08A → 08B ＋ 08C**，停在 **Design Gate**。08D～08K 未授權。
+
+- 基準：`product-alpha/drummer-stage` @ `baf646c`（Build 27 = 來源 `046543c` ＋ 分發紀錄 docs）。
+- 不做：新 TestFlight build／上傳、解除 DRUM-07E2～K／MUSIC-01M6～M8／M3E HOLD、改音訊引擎、付費 API。
+- 受保護路徑 0 diff：`Sources/BeatLabCore/**`、`Sources/BeatLabDSP/**`、`BeatLab/Audio/**`、判分／`PracticeStore`／`ConfigurationStore`／存檔／`lessons.json`、治理框架、既有 PNG 素材。
+
+## 模型路由與派工
+
+| Stage | Tier → 指派 | 檔案權責（互不重疊） |
+| --- | --- | --- |
+| 08A 盤點 | T1 → `gpt-6-luna` low | `BeatLabUITests/PracticeUITests.swift`（只附加測試）、`docs/design/drum08/08A-inventory.md` |
+| 08B 頸部修復 | T3 → `gpt-6.2-sol` xhigh | `BeatLab/Views/DrummerRig.swift`、`BeatLabTests/DrummerRigTests.swift` |
+| 08C 設計稿 | T2 → `gpt-6.1-terra` medium（含一輪修正） | `docs/design/drum08/**`（腳本、mockups、08C-design-system.md） |
+| 建置、截圖、錄影、整合 | T0（Claude 執行命令） | `docs/slices/DRUM-08.md`、`PLAN.md`、`docs/design/drum08/evidence/` |
+
+Effective model／用量：UNKNOWN（Codex CLI 未回報）。Codex sandbox 無法執行 xcodebuild／模擬器，所有建置與測試由整合者執行。
+
+## 08A 基準取證
+
+- 盤點：`docs/design/drum08/08A-inventory.md`（共用 token、硬編碼樣式計數、版面風險、rig 每幀變換、夥伴 HUD 來源、既有 HOLD、08B/08C 權責）。
+- 新 UI 測試（只用既有 accessibility ID，不加產品後門）：`testDRUM08BaselineFivePages`、`testDRUM08BaselineLargestText`、`testDRUM08RecordLessonFourDrumming`（錄影用，第 4 關 65 BPM 連續左右交替約 20 秒）。
+- 在 Build 27 原始碼（08A worktree，只加測試）上擷取：`docs/design/drum08/evidence/08A-baseline-build27-contact-sheet.png`。
+- 重現（模擬器 iPhone 16 Pro／iOS 27.2）：首頁浮動 Tab 遮住底部內容（大字級更嚴重）；節拍器固定「開始節拍」列遮住拍點卡下緣；遊戲 HUD 顯示「森林樂團 0/4」但四位夥伴已在舞台上。
+- 無法取得：未種子資料下首頁第 10 關（fallback 截圖已標示）；第 4 關免解鎖試玩不保存、無正式結算頁（錄影中有試玩結果畫面）。`testDRUM08BaselineLargestText` 第一次通過、第二次失敗（不穩定，未追查）。
+- 真機重現：未做（owner 手機未連線）。
+
+## 08B 頸部拉長（Gate A 第一段）
+
+**根因（已由測試與關鍵幀證實）**：`DrummerRig.apply` 每次擊打／每拍的 bounce 讓身體以底部為軸垂直壓縮 5%（頸部接點下降約 2.8 pt），同時把頭往上推 `bounce × 5% × 畫布高`（約 7 pt，140 pt 主角）。兩者相對漂移約 9.8 pt，露出身體圖中頸部那一段，看起來脖子被拉長。判分中 bounce = max(擊打 0～1, 每拍 idle 0.22～0.30)，示範中 max(idle 0.18, 擊打)，所以會隨每一拍反覆伸縮。
+
+**修正**：頭與雙臂跟著身體的壓縮一起下沉（頭以頸部接點跟隨並同比例壓縮），移除向上 head bob。打擊旋轉角、轉軸、Reduce Motion、純函式時間來源不變。整合時補上「肩膀跟著下沉」（Codex 版本只處理頭，肩膀會漂約 2 pt）。
+
+**證據**
+- 負例：新的 `testNeckRemainsAlignedAcrossBounceAndStrikes` 在舊 rig 上失敗（14 筆斷言），修正後通過。
+- 關鍵幀（SpriteKit 實際渲染、真素材）：`docs/design/drum08/evidence/08B-neck-keyframes-before-after.png`。
+- 同條件錄影（同模擬器、同測試、同點擊節奏）：`08B-lesson4-before-build27.mp4`、`08B-lesson4-after.mp4`。
+- 回歸：App 單元測試 221 執行、0 失敗、1 skip（關鍵幀渲染測試，需環境變數才跑）；鼓手 rig／示範測試 13/13。
+- 未驗證：真機錄影與 60 FPS；自然度須 owner 看影片判斷（不以 AI 自評宣告）。擊打時手臂向兩側水平揮出、夥伴等待／加入語意屬 08H，本輪未改。
+
+## 08C 設計稿（Design Gate，PROPOSED）
+
+- 設計系統提案：`docs/design/drum08/08C-design-system.md`（語意 token→既有 BeatLabStyle／colorset 對應、對比值、亮／暗／沉浸主題、字級、間距、元件、安全區、夥伴狀態映射、待 owner 決定事項）。
+- 稿件：`docs/design/drum08/mockups/`（首頁、節拍器、準備、遊戲 0/4・加入中・2/4・4/4・暫停・失誤、結算、375×667 首頁／節拍器、AX5 節拍器、總覽 `contact-sheet.png`），由 `docs/design/drum08/scripts/compose_drum08_gate.py` 以真實素材重現；缺字檢查 PASS。
+- 限制：靜態 Pillow 合成稿，畫面精緻度低於實際遊戲；節拍器設定與 AX5 僅摘要；加入動畫、Reduce Motion、VoiceOver、44 pt、十關捲動均未由靜態稿驗證。
+
+## 狀態
+
+`AWAITING_OWNER_DESIGN_GATE`：等待 owner 審 08B 影片與 08C 方案後決定 GO／修改。08D～08K、TestFlight 均未授權。

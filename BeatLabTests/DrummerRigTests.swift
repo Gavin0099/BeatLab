@@ -37,12 +37,17 @@ final class DrummerRigTests: XCTestCase {
         XCTAssertEqual(right.zRotation, -1.10, accuracy: 0.001)
         XCTAssertEqual(body.yScale, 0.95, accuracy: 0.001)
         XCTAssertEqual(body.position.y, -40, accuracy: 0.001)
-        XCTAssertEqual(try XCTUnwrap(rig.childNode(withName: "drummer.rig.head")).position.y, 4.7, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(rig.childNode(withName: "drummer.rig.head")).position.y, -2.285, accuracy: 0.001)
         XCTAssertFalse(happy.isHidden)
         rig.apply(DrummerRigPose(leftStrike: 1, rightStrike: 1, bounce: 1, mood: .oops), reduced: true)
         XCTAssertEqual(left.zRotation, 0); XCTAssertEqual(right.zRotation, 0)
         XCTAssertEqual(body.yScale, 1); XCTAssertEqual(body.position.y, -40, accuracy: 0.001)
         XCTAssertTrue(happy.isHidden)
+        for name in ["head", "headHappy", "headOops"] {
+            let head = try XCTUnwrap(rig.childNode(withName: "drummer.rig." + name))
+            XCTAssertEqual(head.position.y, -0.3, accuracy: 0.001)
+            XCTAssertEqual(head.yScale, 1, accuracy: 0.001)
+        }
         XCTAssertFalse(try XCTUnwrap(rig.childNode(withName: "drummer.rig.headOops")).isHidden)
     }
 
@@ -55,12 +60,84 @@ final class DrummerRigTests: XCTestCase {
             let pose = DrummerRigPose(leftStrike: 0.7, rightStrike: 0.3, bounce: 0.5, mood: mood)
             rig.apply(pose, reduced: false)
             let positions = heads.map(\.position)
+            let scales = heads.map(\.yScale)
             let visibility = heads.map(\.isHidden)
             XCTAssertEqual(visibility.filter { !$0 }.count, 1)
+            rig.apply(DrummerRigPose(leftStrike: 1, rightStrike: 1, bounce: 1, mood: .oops), reduced: false)
             rig.apply(DrummerRigPose(), reduced: true)
             rig.apply(pose, reduced: false)
             XCTAssertEqual(heads.map(\.position), positions)
+            XCTAssertEqual(heads.map(\.yScale), scales)
             XCTAssertEqual(heads.map(\.isHidden), visibility)
+        }
+    }
+
+    func testNeckRemainsAlignedAcrossBounceAndStrikes() throws {
+        let height: CGFloat = 140
+        let rig = try XCTUnwrap(DrummerRig.make(height: height, texture: texture))
+        let scene = SKScene(size: CGSize(width: 200, height: 200))
+        scene.addChild(rig)
+        defer { scene.removeAllChildren() }
+        let body = try XCTUnwrap(rig.childNode(withName: "drummer.rig.body") as? SKSpriteNode)
+        let heads = try ["head", "headHappy", "headOops"].map {
+            try XCTUnwrap(rig.childNode(withName: "drummer.rig." + $0) as? SKSpriteNode)
+        }
+        // The neck is the head anchor expressed in the body's local canvas.
+        let bodyNeck = CGPoint(x: (DrummerRigLayout.head.x - DrummerRigLayout.body.x) * height,
+                               y: (DrummerRigLayout.head.y - DrummerRigLayout.body.y) * height)
+        func gap(_ head: SKSpriteNode) -> CGPoint {
+            let bodyPoint = rig.convert(bodyNeck, from: body)
+            let headPoint = rig.convert(CGPoint.zero, from: head)
+            return CGPoint(x: headPoint.x - bodyPoint.x, y: headPoint.y - bodyPoint.y)
+        }
+        let initial = heads.map { gap($0) }
+        for point in initial {
+            XCTAssertEqual(point.x, 0, accuracy: 0.001)
+            XCTAssertEqual(point.y, 0, accuracy: 0.001)
+        }
+        for bounce: CGFloat in [0, 0.25, 0.5, 0.75, 1] {
+            for left: CGFloat in [0, 1] {
+                for right: CGFloat in [0, 1] {
+                    rig.apply(DrummerRigPose(leftStrike: left, rightStrike: right, bounce: bounce), reduced: false)
+                    for (index, head) in heads.enumerated() {
+                        let current = gap(head)
+                        let context = "bounce=\(bounce), left=\(left), right=\(right), part=\(head.name ?? "unknown")"
+                        XCTAssertLessThanOrEqual(hypot(current.x - initial[index].x, current.y - initial[index].y), 1, context)
+                        XCTAssertLessThanOrEqual(abs(head.xScale / body.xScale - 1), 0.03, context)
+                        XCTAssertLessThanOrEqual(abs(head.yScale / body.yScale - 1), 0.03, context)
+                    }
+                }
+            }
+        }
+    }
+
+    func testRenderNeckKeyframes() throws {
+        guard let directory = ProcessInfo.processInfo.environment["DRUM08_KEYFRAME_DIR"], !directory.isEmpty else {
+            throw XCTSkip("Set DRUM08_KEYFRAME_DIR to render neck keyframes")
+        }
+        let output = URL(fileURLWithPath: directory, isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let scene = SKScene(size: CGSize(width: 200, height: 200))
+        scene.scaleMode = .aspectFit
+        scene.backgroundColor = .clear
+        let view = SKView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        view.allowsTransparency = true
+        view.presentScene(scene)
+        let rig = try XCTUnwrap(DrummerRig.make(height: 140, texture: DrummerRig.bundleTexture))
+        rig.position = CGPoint(x: 100, y: 100)
+        scene.addChild(rig)
+        let frames: [(String, DrummerRigPose)] = [
+            ("bounce-0", DrummerRigPose()),
+            ("bounce-0.5", DrummerRigPose(bounce: 0.5)),
+            ("bounce-1", DrummerRigPose(bounce: 1)),
+            ("bounce-1-left", DrummerRigPose(leftStrike: 1, bounce: 1)),
+            ("bounce-1-right", DrummerRigPose(rightStrike: 1, bounce: 1))
+        ]
+        for (name, pose) in frames {
+            rig.apply(pose, reduced: false)
+            let rendered = try XCTUnwrap(view.texture(from: scene))
+            let png = try XCTUnwrap(UIImage(cgImage: rendered.cgImage()).pngData())
+            try png.write(to: output.appendingPathComponent(name + ".png"))
         }
     }
 
