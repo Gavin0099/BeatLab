@@ -929,4 +929,39 @@ final class PracticeUITests: XCTestCase {
         if skip.waitForExistence(timeout:3) { skip.tap() }
     }
 
+    @MainActor
+    func testChapterOneFormalLessonStartsOnDrummerStageAndHandsOverFromDemo() throws {
+        let app = freshApp()
+        try selectTab("練習", in: app)
+        let lesson = app.buttons["journeyLesson.first-beat"]
+        try reveal(lesson, in: app)
+        lesson.tap()
+        let start = app.buttons["startLesson"]
+        try reveal(start, in: app)
+        start.tap()
+
+        XCTAssertTrue(app.otherElements["drummerPlayfield"].waitForExistence(timeout: 5))
+        let skip = app.buttons["drummer.demo.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        capture(app, "Chapter 1 Lesson 1 drummer demo")
+
+        skip.tap()
+        let matches = app.staticTexts["jumpMatches"]
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "命中 0 / 16"), object: matches)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 5), .completed)
+        XCTAssertEqual(matches.label, "命中 0 / 16")
+        let right = app.buttons["practiceTapPad.right"]
+        XCTAssertTrue(right.waitForExistence(timeout: 5))
+        XCTAssertTrue(right.isHittable)
+        let number = app.staticTexts["activeLessonNumber"]
+        XCTAssertTrue(number.exists)
+        XCTAssertEqual(number.label, "第 1 關")
+        capture(app, "Chapter 1 Lesson 1 drummer playing")
+
+        app.buttons["stopPractice"].tap()
+        let progress = app.staticTexts["journeyProgress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.label, "0 / 10 關完成")
+    }
+
 }

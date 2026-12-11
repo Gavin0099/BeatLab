@@ -403,6 +403,14 @@ struct PracticeView: View {
                                 practice.startDrummerDemo(lesson, audio: audio)
                             }.buttonStyle(ConcertPrimaryButtonStyle()).accessibilityIdentifier("comparison.eighth.drummer")
                         }
+                        Text("試玩不影響進度").font(.caption.bold()).foregroundStyle(ConcertStageTheme.gold)
+                        ForEach(practice.lessons.filter { Self.usesDrummerStage($0) && $0.id != "eighth" }) { preview in
+                            Button("\(preview.title) · \(preview.bpm) BPM") {
+                                showSettings = false; showingJourney = false
+                                practice.startDrummerPreview(preview, audio: audio)
+                            }.buttonStyle(ConcertSecondaryButtonStyle())
+                                .accessibilityIdentifier("comparison.\(preview.id).drummer")
+                        }
                     }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
                         .background(ConcertStageTheme.backgroundGradient, in: RoundedRectangle(cornerRadius: 20))
                     #if DEBUG
@@ -436,7 +444,7 @@ struct PracticeView: View {
             Button { showingJourney = true } label: { Label("關卡", systemImage: "arrow.left") }
                 .frame(minHeight: 44).accessibilityIdentifier("backToJourney")
             if let lesson = practice.selected ?? practice.recommended {
-                if missionEligible(lesson) {
+                if Self.usesDrummerStage(lesson) || missionEligible(lesson) {
                     gamePreparation(lesson)
                 } else {
                 BLCard {
@@ -478,12 +486,19 @@ struct PracticeView: View {
         guard max(lesson.bpm, practice.practiceBPM) == lesson.bpm else { return false }
         return IslandLesson.profile(lesson) != nil
     }
-    private func startLesson(_ lesson: Lesson) {
-        practice.start(lesson, audio: audio, eggMission: missionEligible(lesson))
+    static func usesDrummerStage(_ lesson: Lesson) -> Bool {
+        DrummerLevelCatalog.spec(for: lesson).chapterNumber == 1
     }
-    private func gamePreparation(_ lesson: Lesson) -> some View {
+    private func startLesson(_ lesson: Lesson) {
+        if Self.usesDrummerStage(lesson) { practice.startDrummerLesson(lesson, audio: audio, includeDemo: true) }
+        else { practice.start(lesson, audio: audio, eggMission: missionEligible(lesson)) }
+    }
+    @ViewBuilder private func gamePreparation(_ lesson: Lesson) -> some View {
         let count = lesson.pattern.steps.filter { $0 != .rest }.count * lesson.bars
-        return VStack(alignment: .leading, spacing: 16) {
+        if Self.usesDrummerStage(lesson) {
+            concertPreparation(lesson, count: count)
+        } else {
+        VStack(alignment: .leading, spacing: 16) {
             Text("第 \(lessonNumber(lesson)) 關 · \(lesson.shortTitle)").font(.headline)
                 .accessibilityIdentifier("preparedLessonNumber")
             Text(missionTheme.mission).font(.system(.title, design: .rounded).bold())
@@ -516,13 +531,65 @@ struct PracticeView: View {
             Button { startLesson(lesson) } label: { Label("開始挑戰", systemImage: "play.fill") }
                 .buttonStyle(BLPrimaryButtonStyle()).disabled(!practice.canPractice).accessibilityIdentifier("startLesson")
         }
+        }
+    }
+
+    private func concertPreparation(_ lesson: Lesson, count: Int) -> some View {
+        let spec = DrummerLevelCatalog.spec(for: lesson)
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("第 \(spec.lessonNumber) 關 · \(lesson.shortTitle)").font(.headline)
+                .accessibilityIdentifier("preparedLessonNumber")
+            Text("第一章：\(spec.chapterTitle)").font(.title2.bold())
+            let headerLayout = textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 12))
+            headerLayout {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(spec.stageTitle).font(.title.bold()).foregroundStyle(ConcertStageTheme.gold)
+                    Text(spec.musicStyle.displayName).font(.headline)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .foregroundStyle(ConcertStageTheme.gold)
+                        .background(ConcertStageTheme.surfaceElevated, in: Capsule())
+                    Text("\(max(lesson.bpm, practice.practiceBPM)) BPM · \(lesson.bars) 小節")
+                        .font(.subheadline)
+                }
+                ZStack {
+                    ForEach(["DrumDinoBody", "DrumDinoHeadHappy", "DrumDinoArmLeft", "DrumDinoArmRight"], id: \.self) { asset in
+                        Image(asset).resizable().scaledToFit()
+                    }
+                }.frame(width: 120, height: 120).accessibilityHidden(true)
+            }
+            Text(spec.skillTag).font(.headline).foregroundStyle(ConcertStageTheme.gold)
+            Text(spec.pedagogicalTip).font(.subheadline)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 95))], spacing: 8) {
+                ForEach(0..<4, id: \.self) { beat in
+                    VStack(spacing: 6) {
+                        Text("第 \(beat + 1) 拍").font(.caption.bold())
+                        Text(lesson.pattern.steps[(beat * lesson.pattern.stepsPerBeat)..<((beat + 1) * lesson.pattern.stepsPerBeat)]
+                            .map { $0 == .rest ? "—" : $0 == .left ? "L" : "R" }.joined(separator: " "))
+                            .font(.headline).fixedSize(horizontal: false, vertical: true)
+                    }.padding(12).frame(maxWidth: .infinity)
+                        .background(ConcertStageTheme.surfaceElevated, in: RoundedRectangle(cornerRadius: 16))
+                }
+            }.accessibilityLabel("一小節節奏預覽")
+            Text("一星：至少跟上 \(Int(ceil(Double(count) * lesson.requiredHitRate))) / \(count) 拍；精準命中至少 \(Int(ceil(Double(count) * lesson.requiredPerfectRate))) 拍；多打最多 \(Int(floor(Double(count) * lesson.maxExtraRate))) 次。")
+                .font(.subheadline).accessibilityIdentifier("oneStarCriteria")
+            if practice.mode == .standard {
+                Stepper("挑戰速度：\(max(lesson.bpm, practice.practiceBPM)) BPM", value: Binding(
+                    get: { max(lesson.bpm, practice.practiceBPM) }, set: { practice.setPracticeBPM($0) }
+                ), in: lesson.bpm...240, step: 5)
+            }
+            Button { startLesson(lesson) } label: { Label("開始演奏", systemImage: "play.fill") }
+                .buttonStyle(ConcertPrimaryButtonStyle()).disabled(!practice.canPractice).accessibilityIdentifier("startLesson")
+        }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(ConcertStageTheme.ink)
+            .background(ConcertStageTheme.backgroundGradient, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func missionPreparation(_ lesson: Lesson) -> some View {
         let profile = IslandLesson.profile(lesson) ?? .first
         let seconds = Int(ceil(Double(4 + lesson.bars * 4) * 60 / Double(lesson.bpm)))
-        return
-        VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 16) {
             Text("第 \(profile.number) 關 · \(profile.preparation)").font(.subheadline.bold()).foregroundStyle(BeatLabStyle.muted)
                 .accessibilityIdentifier("preparedLessonNumber")
             Text(missionTheme.mission).font(.system(.title, design: .rounded).bold())
@@ -890,7 +957,7 @@ struct PracticeView: View {
     }
     private var gameNextAction: (() -> Void)? {
         #if DEBUG
-        if practice.isComparison, practice.selected?.id == practice.lessons.dropFirst().first?.id,
+        if practice.isComparison, practice.presentation != .drummer, practice.selected?.id == practice.lessons.dropFirst().first?.id,
            let next = practice.lessons.dropFirst(2).first {
             return { audio.stopDrummerFinale(); practice.startComparison(next, presentation: practice.presentation, audio: audio) }
         }
@@ -900,7 +967,7 @@ struct PracticeView: View {
     }
     private func restartGame(_ lesson: Lesson) {
         // DRUM-02: retrying the drummer replays the dinosaur's demo bar (skippable).
-        if practice.isComparison, practice.presentation == .drummer { practice.startDrummerDemo(lesson, audio: audio); return }
+        if practice.isComparison, practice.presentation == .drummer { practice.startDrummerPreview(lesson, audio: audio); return }
         #if DEBUG
         if practice.isComparison { practice.startComparison(lesson, presentation: practice.presentation, audio: audio); return }
         #endif

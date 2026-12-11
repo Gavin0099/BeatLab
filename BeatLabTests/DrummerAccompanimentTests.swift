@@ -31,6 +31,33 @@ final class DrummerAccompanimentTests: XCTestCase {
         }
     }
 
+    func testChapterOneDemosHaveStablePeakAndZeroEndpoints() throws {
+        for bpm in [60, 65] {
+            for style in [DrummerMusicStyle.forestMarch, .dinoRock] {
+                let demo = try XCTUnwrap(DrummerBackingTrack.demoSamples(sampleRate: 48_000, bpm: bpm, style: style))
+                XCTAssertEqual(demo.first, 0); XCTAssertEqual(demo.last, 0)
+                XCTAssertTrue(demo.allSatisfy(\.isFinite))
+                XCTAssertEqual(try XCTUnwrap(demo.map { abs($0) }.max()), 0.18, accuracy: 0.000001)
+            }
+        }
+    }
+
+    #if !DEBUG
+    func testChapterOnePackSynthesisMeetsReleaseBudget() throws {
+        // Warm the synthesis path; the measured interval contains only generation.
+        _ = try XCTUnwrap(DrummerBackingTrack.bandStems(sampleRate: 48_000, bpm: 60, bars: 4, style: .forestMarch))
+        for bpm in [60, 65] {
+            for style in [DrummerMusicStyle.forestMarch, .dinoRock] {
+                let start = ProcessInfo.processInfo.systemUptime
+                let generated = DrummerBackingTrack.bandStems(sampleRate: 48_000, bpm: bpm, bars: 4, style: style)
+                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                XCTAssertNotNil(generated)
+                XCTAssertLessThan(elapsed, 0.25, "Synthesis exceeded Release budget at \(bpm) BPM for \(style)")
+            }
+        }
+    }
+    #endif
+
     func testOfflineKernelMixesOnlyDuringTheBedAndHonorsMute() throws {
         let rate = 48_000
         let settings = BLSettings(bpm: 60, meter: 2, subdivision: 0, accent: 1, beatPattern: 0, timbre: 0)

@@ -150,6 +150,14 @@ final class PracticeStore: ObservableObject {
     }
     func startDrummerDemo(_ lesson: Lesson, audio: MetronomeAudio) {
         guard canPractice, !isActive, !needsSaveRetry, lesson.id == lessons.dropFirst(2).first?.id else { return }
+        startDrummerComparisonDemo(lesson, audio: audio)
+    }
+    func startDrummerPreview(_ lesson: Lesson, audio: MetronomeAudio) {
+        guard canPractice, !isActive, !needsSaveRetry,
+              DrummerLevelCatalog.spec(for: lesson).chapterNumber == 1 else { return }
+        startDrummerComparisonDemo(lesson, audio: audio)
+    }
+    private func startDrummerComparisonDemo(_ lesson: Lesson, audio: MetronomeAudio) {
         selected = lesson; practiceBPM = lesson.bpm; presentation = .drummer
         isComparison = true; isCalibrating = false; isEggMission = IslandLesson.profile(lesson) != nil
         session = nil; summary = nil; latestHit = nil; pressedStroke = nil; pressSerial = 0

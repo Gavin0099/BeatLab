@@ -115,4 +115,97 @@ final class DrummerScalableFoundationTests: XCTestCase {
         XCTAssertTrue(restored.unlocked(second))
         XCTAssertFalse(restored.unlocked(third))
     }
+
+    @MainActor
+    func testChapterOneUsesDrummerStageAndChaptersTwoThreeStayIsolated() throws {
+        let lessons = try LessonCatalog.bundled().lessons
+        let ids = ["first-beat", "quarter-hands", "eighth", "eighth-hands", "quarter-rest", "eighth-rest", "sixteenth", "sixteenth-hands", "offbeat", "mixed"]
+        XCTAssertEqual(lessons.map(\.id), ids, "Bundled catalog must match the chapter boundary")
+        for (index, lesson) in lessons.enumerated() {
+            XCTAssertEqual(PracticeView.usesDrummerStage(lesson), index < 4, "Unexpected stage for lesson \(lesson.id) at index \(index)")
+        }
+    }
+
+    @MainActor
+    func testChapterOneFormalLessonsSupportSixtyAndSixtyFiveBPMDynamicAudio() async throws {
+        let name = "BeatLabTests.ChapterOneFormal.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let repository = ProgressRepository(defaults: defaults)
+        let lessons = try LessonCatalog.bundled().lessons
+        let first = try XCTUnwrap(lessons.first { $0.id == "first-beat" })
+        let second = try XCTUnwrap(lessons.first { $0.id == "quarter-hands" })
+        let audio = MetronomeAudio()
+        defer { audio.stop() }
+
+        @MainActor
+        func assertFormalStart(_ lesson: Lesson, at bpm: Int, in store: PracticeStore) async throws {
+            defer { store.cancel(audio: audio) }
+            XCTAssertTrue(store.unlocked(lesson), lesson.id)
+            XCTAssertEqual(lesson.bpm, bpm, lesson.id)
+            XCTAssertEqual(DrummerLevelCatalog.spec(for: lesson).musicStyle, .forestMarch, lesson.id)
+            XCTAssertFalse(audio.drummerDynamicStemsAvailable, "Audio must reset before \(lesson.id)")
+            store.startDrummerLesson(lesson, audio: audio, includeDemo: false)
+            for _ in 0..<100 where store.phase == .preparing {
+                try await Task.sleep(nanoseconds: 25_000_000)
+            }
+            XCTAssertEqual(store.phase, .playing, store.notice ?? lesson.id)
+            XCTAssertEqual(store.selected?.id, lesson.id)
+            XCTAssertEqual(store.presentation, .drummer, lesson.id)
+            XCTAssertFalse(store.isComparison, lesson.id)
+            XCTAssertTrue(audio.drummerDynamicStemsAvailable, lesson.id)
+            let snapshot = try XCTUnwrap(store.gameSnapshot, lesson.id)
+            let firstBeat = try XCTUnwrap(audio.displayBeat(now: snapshot.epoch + 0.25), lesson.id)
+            XCTAssertEqual(firstBeat.configuration.tempo.bpm, bpm, lesson.id)
+        }
+
+        let freshStore = PracticeStore(repository: repository)
+        XCTAssertFalse(freshStore.unlocked(second))
+        try await assertFormalStart(first, at: 60, in: freshStore)
+
+        var session = try TimingSession(targets: first.pattern.targets(bpm: first.bpm, bars: first.bars, epoch: 100))
+        for target in session.targets { session.tap(at: target.time) }
+        var progress = PracticeProgress()
+        progress.record(first, summary: session.summary)
+        try repository.save(progress)
+        let unlockedStore = PracticeStore(repository: repository)
+        try await assertFormalStart(second, at: 65, in: unlockedStore)
+    }
+
+    @MainActor
+    func testChapterOneDrummerPreviewAllowsAllFourLessonsWithoutSavingProgress() throws {
+        let name = "BeatLabTests.ChapterOnePreview.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let repository = ProgressRepository(defaults: defaults)
+        var initialProgress = PracticeProgress()
+        initialProgress.mode = .standard
+        try repository.save(initialProgress)
+        let store = PracticeStore(repository: repository)
+        let audio = MetronomeAudio()
+        defer { audio.stop() }
+        defer { store.cancel(audio: audio) }
+        let lessons = try LessonCatalog.bundled().lessons
+        let ids = ["first-beat", "quarter-hands", "eighth", "eighth-hands"]
+        store.demoPlayer = { _, steps, subdivision, bpm in
+            DrummerDemoTiming(start: PracticeStore.now(), steps: steps, stepDuration: 60 / Double(bpm * subdivision))
+        }
+        let initialData = try XCTUnwrap(defaults.data(forKey: ProgressRepository.storageKey))
+        for (index, id) in ids.enumerated() {
+            let lesson = try XCTUnwrap(lessons.first { $0.id == id })
+            if index > 0 { XCTAssertFalse(store.unlocked(lesson), id) }
+            store.startDrummerPreview(lesson, audio: audio)
+            XCTAssertEqual(store.selected?.id, id)
+            XCTAssertEqual(store.presentation, .drummer, id)
+            XCTAssertTrue(store.isComparison, id)
+            XCTAssertEqual(store.phase, .demo, id)
+            XCTAssertNotNil(store.demo, id)
+            XCTAssertEqual(repository.load().0, initialProgress, id)
+            XCTAssertEqual(defaults.data(forKey: ProgressRepository.storageKey), initialData, id)
+            store.cancel(audio: audio)
+            XCTAssertEqual(repository.load().0, initialProgress, id)
+            XCTAssertEqual(defaults.data(forKey: ProgressRepository.storageKey), initialData, id)
+        }
+    }
+
 }

@@ -167,21 +167,33 @@ struct DrummerHUD: View {
     var body: some View {
         let spec = DrummerLevelCatalog.spec(for: lesson, fallbackNumber: lessonNumber)
         VStack(spacing: 4) {
-            HStack(spacing: 6) {
-                if !textSize.isAccessibilitySize {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(spec.stageTitle).font(.headline.bold()).fixedSize(horizontal: false, vertical: true)
+                    Text("第 \(spec.lessonNumber) 關").font(.caption2.bold())
+                        .accessibilityIdentifier("activeLessonNumber")
+                    HStack {
+                        tempo
+                        Spacer(minLength: 0)
+                        control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
+                        control("xmark", label: "退出", identifier: "stopPractice", action: exit)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 6) {
                     Text(spec.stageTitle).font(.headline.bold()).lineLimit(1)
-                }
-                Text("第 \(spec.lessonNumber) 關")
-                    .font(.caption2.bold()).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 6).padding(.vertical, 3)
-                    .foregroundStyle(ConcertStageTheme.muted)
-                    .background(ConcertStageTheme.surface.opacity(0.55), in: Capsule())
-                    .accessibilityIdentifier("activeLessonNumber")
-                if !textSize.isAccessibilitySize { tempo }
-                Spacer(minLength: 0)
-                control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
-                control("xmark", label: "退出", identifier: "stopPractice", action: exit)
-            }.frame(height: 44)
+                    Text("第 \(spec.lessonNumber) 關")
+                        .font(.caption2.bold()).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 6).padding(.vertical, 3)
+                        .foregroundStyle(ConcertStageTheme.muted)
+                        .background(ConcertStageTheme.surface.opacity(0.55), in: Capsule())
+                        .accessibilityIdentifier("activeLessonNumber")
+                    tempo
+                    Spacer(minLength: 0)
+                    control("pause.fill", label: "暫停", identifier: "pausePractice", action: pause)
+                    control("xmark", label: "退出", identifier: "stopPractice", action: exit)
+                }.frame(height: 44)
+            }
             Group {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {
