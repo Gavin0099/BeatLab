@@ -75,4 +75,4 @@
 
 - QA-REVALIDATE-01 new local drummer candidate gates pass with407-file independent copy; original retention failure persists, no phone install/release; physical/owner/child/fullAX pending. <!-- memory_record_projection:active-task-summary:903c34709877ca05b0a4a4d5a92edb6d42cb584d6c51603046f4d52f7a98151a -->
 
-- DRUM-08D shared design foundation done (73a4e69); 08C Conditional GO; 08E-08K and TestFlight await owner <!-- memory_record_projection:active-task-summary:b43e73ef8d61cbbf032cfab498d8c555348c08a8e38dad97147bd3f2231865d8 -->
+- DRUM-08E-08K done on simulator (4462658); Build 28 TestFlight upload authorized by owner; real-device/child acceptance pending; DRUM-07/MUSIC-01 HOLD <!-- memory_record_projection:active-task-summary:004acf4509f3b3d8e436d818d72c2d1e6aeebbbb0c11afdce2f7ec8d73b5ad5f -->

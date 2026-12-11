@@ -41,4 +41,4 @@
 - Symptom: at the largest Dynamic Type, Home's 「開始冒險」 (dailyPractice) was visible and reported hittable, but tapping it did nothing; FoundationUITests.testHomepageLargestTextKeepsBothEntryPointsReachable failed after the chapter map was added.
 - Root cause: chapter thumbnails use `Image(...).scaledToFill().frame(height: 72).clipped()`. `clipped()` only clips drawing; the tall foliage image's overflow kept its full hit area and covered the button above it.
 - Fix: decorative artwork gets `.allowsHitTesting(false)` (HomeChapterCard, HomeAdventureArtwork).
-- Fix commit: FIXCOMMIT. Test evidence: the test PASS 2/2 on iPhone 16 Pro simulator (iOS 27.2) with the test unchanged.
+- Fix commit: 4462658. Test evidence: the test PASS 2/2 on iPhone 16 Pro simulator (iOS 27.2) with the test unchanged.
